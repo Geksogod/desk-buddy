@@ -62,3 +62,12 @@ DB_SCENE_OUT=/tmp/show/hello DB_SCENE=show-hello DB_SCENE_SIZE=720 "build/Desk B
 swift tools/make_gif.swift /tmp/show/hello docs/media/hello.gif 360 0.92 25     # size, crop, frames per second
 swift tools/make_banner.swift /tmp/show/hello/052-wave.png /tmp/banner.png      # 1280 x 640 at 2x
 ```
+
+## Repository settings
+
+`main` is protected by [`.github/rulesets/protect-main.json`](../.github/rulesets/protect-main.json): only the
+owner pushes to it directly; everyone else opens a pull request that passes CI. Apply or update it with:
+
+```bash
+gh api -X POST repos/Geksogod/desk-buddy/rulesets --input .github/rulesets/protect-main.json
+```
