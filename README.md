@@ -71,7 +71,7 @@ All of it in detail: **[Features](docs/FEATURES.md)**.
 
 ## Install
 
-1. Download **Desk Buddy.zip** from the [latest release](https://github.com/Geksogod/desk-buddy/releases/latest) and unzip it.
+1. Download **Desk-Buddy.zip** from the [latest release](https://github.com/Geksogod/desk-buddy/releases/latest) and unzip it.
 2. Move **Desk Buddy.app** to your Applications folder.
 3. The app is not notarized yet, so the first time, **right-click it and choose Open**, then Open again.
    (Or run `xattr -dr com.apple.quarantine "/Applications/Desk Buddy.app"`.)
