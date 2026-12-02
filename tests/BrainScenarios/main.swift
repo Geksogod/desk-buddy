@@ -1,0 +1,502 @@
+import Foundation
+
+// Scripted checks of the brain's logic and physics, without any UI.
+// Build: swiftc -O Sources/Model/*.swift tests/BrainScenarios/main.swift -o build/brain-scenarios && build/brain-scenarios
+
+final class FixedRandom: BuddyRandomizing {
+    private var _values: [Double]
+    private var _index = 0
+    init(_ values: [Double]) { _values = values }
+    func next() -> Double {
+        defer { _index += 1 }
+        return _values[_index % _values.count]
+    }
+}
+
+struct Scenario {
+    var failures: [String] = []
+    mutating func expect(_ condition: Bool, _ message: String) {
+        if !condition { failures.append(message) }
+    }
+}
+
+func world() -> BuddyWorld {
+    var world = BuddyWorld()
+    world.areas = [BuddyArea(minX: 0, minY: 74, maxX: 2560, maxY: 1410), BuddyArea(minX: -1728, minY: -185, maxX: 0, maxY: 900)]
+    world.surfaces = [
+        BuddySurface(owner: -1, minX: 0, maxX: 2560, y: 74),
+        BuddySurface(owner: -2, minX: -1728, maxX: 0, y: -185),
+        BuddySurface(owner: 42, minX: 900, maxX: 1700, y: 600),
+    ]
+    return world
+}
+
+func run(_ brain: BuddyBrain, seconds: Double, input: BuddyInput = BuddyInput(pointerX: 5000, pointerY: 5000), each: ((Double) -> Void)? = nil) {
+    var t = 0.0
+    while t < seconds {
+        each?(t)
+        brain.advance(dt: 1.0 / 120, input: input)
+        t += 1.0 / 120
+    }
+}
+
+var results: [(String, [String])] = []
+
+do {
+    var s = Scenario()
+    let brain = BuddyBrain(random: FixedRandom([0.99]))
+    brain.setBodyHeight(150)
+    brain.updateWorld(world())
+    brain.isRoaming = false
+    brain.place(x: 1200, y: 74)
+    s.expect(brain.state == BuddyMotionState.grounded, "starts grounded, got \(brain.state)")
+    // Grab and throw hard to the right: it must bounce off the right edge and come down on the floor.
+    brain.grab(pointerX: 1200, pointerY: 150)
+    var input = BuddyInput(pointerX: 1200, pointerY: 150)
+    for step in 0..<12 {
+        input.pointerX = 1200 + Double(step) * 40
+        input.pointerY = 150 + Double(step) * 25
+        brain.advance(dt: 1.0 / 120, input: input)
+    }
+    brain.release()
+    s.expect(brain.state == BuddyMotionState.airborne, "thrown is airborne, got \(brain.state)")
+    s.expect(brain.body.airMood == BuddyAirMood.thrown, "thrown mood, got \(brain.body.airMood)")
+    var bumped = false
+    var maxX = 0.0
+    run(brain, seconds: 4, input: input) { _ in
+        maxX = max(maxX, brain.body.x)
+        if brain.drainEvents().contains(where: { $0.kind == BuddyBodyEventKind.bump }) { bumped = true }
+    }
+    s.expect(bumped, "bounced off a wall")
+    s.expect(maxX <= 2560, "stayed inside the screen, max x \(Int(maxX))")
+    s.expect(brain.state == BuddyMotionState.grounded, "landed, got \(brain.state)")
+    s.expect(abs(brain.body.y - 74) < 1 || abs(brain.body.y - 600) < 1, "on the floor or the window, y \(Int(brain.body.y))")
+    results.append(("throw right", s.failures))
+}
+
+do {
+    var s = Scenario()
+    let brain = BuddyBrain(random: FixedRandom([0.99]))
+    brain.setBodyHeight(150)
+    brain.updateWorld(world())
+    brain.isRoaming = false
+    brain.place(x: 1200, y: 74)
+    // Carry it over the window and let go gently: it falls onto the window top.
+    brain.grab(pointerX: 1200, pointerY: 150)
+    var input = BuddyInput(pointerX: 1200, pointerY: 900)
+    run(brain, seconds: 0.3, input: input)
+    brain.release()
+    s.expect(brain.body.airMood == BuddyAirMood.fall, "gentle release falls, got \(brain.body.airMood)")
+    run(brain, seconds: 2, input: input)
+    s.expect(abs(brain.body.y - 600) < 1, "landed on the window top, y \(Int(brain.body.y))")
+    s.expect(brain.standingWindow == 42, "stands on window 42, got \(String(describing: brain.standingWindow))")
+    // The window moves: the buddy rides along.
+    brain.moveStandingWindow(to: (900, 1700, 600))
+    brain.moveStandingWindow(to: (1000, 1800, 650))
+    run(brain, seconds: 0.1, input: input)
+    s.expect(abs(brain.body.y - 650) < 1, "rode up with the window, y \(Int(brain.body.y))")
+    s.expect(abs(brain.body.x - (1200 + 100)) < 2, "rode sideways with the window, x \(Int(brain.body.x))")
+    // The window closes: it falls to the floor.
+    brain.moveStandingWindow(to: nil)
+    input.pointerX = 5000
+    run(brain, seconds: 2, input: input)
+    s.expect(abs(brain.body.y - 74) < 1, "fell to the floor, y \(Int(brain.body.y))")
+    results.append(("carry, ride, fall", s.failures))
+}
+
+do {
+    var s = Scenario()
+    let brain = BuddyBrain(random: FixedRandom([0.35, 0.1, 0.5, 0.5]))
+    brain.setBodyHeight(150)
+    brain.updateWorld(world())
+    brain.place(x: 1300, y: 74)
+    // With roaming on it should eventually go up onto the window.
+    var reachedWindow = false
+    var flew = false
+    run(brain, seconds: 40) { _ in
+        if brain.state == BuddyMotionState.floating { flew = true }
+        if brain.standingWindow == 42 { reachedWindow = true }
+        _ = brain.drainEvents()
+    }
+    s.expect(reachedWindow || flew, "went up to the window (flew: \(flew))")
+    results.append(("roams up", s.failures))
+}
+
+do {
+    var s = Scenario()
+    let brain = BuddyBrain(random: FixedRandom([0.99]))
+    brain.setBodyHeight(150)
+    brain.updateWorld(world())
+    brain.isRoaming = false
+    brain.place(x: 1200, y: 74)
+    run(brain, seconds: 3)
+    _ = brain.drainEvents()
+    // Pointer strokes back and forth over the head: petting.
+    brain.setHovered(true)
+    var input = BuddyInput(pointerX: 1200, pointerY: 74 + 120)
+    var petted = false
+    var t = 0.0
+    while t < 1.5 {
+        input.pointerX = 1200 + 45 * sin(t * 14)
+        brain.advance(dt: 1.0 / 120, input: input)
+        if brain.drainEvents().contains(where: { $0.name == BuddyGestureKind.petted }) { petted = true }
+        t += 1.0 / 120
+    }
+    s.expect(petted, "petting is noticed")
+    s.expect(brain.body.affection > 0.9, "affection after petting, \(brain.body.affection)")
+    // A click makes it giggle; a quick second click makes it hop.
+    brain.click()
+    let first = brain.drainEvents()
+    s.expect(first.contains(where: { $0.name == BuddyGestureKind.giggle }), "click giggles")
+    brain.advance(dt: 0.2, input: input)
+    brain.click()
+    run(brain, seconds: 0.2, input: input)
+    s.expect(brain.state == BuddyMotionState.airborne || brain.state == BuddyMotionState.crouching, "double click hops, got \(brain.state)")
+    run(brain, seconds: 2, input: input)
+    s.expect(brain.state == BuddyMotionState.grounded && abs(brain.body.y - 74) < 1, "lands back, \(brain.state) y \(Int(brain.body.y))")
+    results.append(("petting and clicks", s.failures))
+}
+
+do {
+    var s = Scenario()
+    let brain = BuddyBrain(random: FixedRandom([0.99]))
+    brain.setBodyHeight(150)
+    brain.updateWorld(world())
+    brain.place(x: 2000, y: 74)
+    s.expect(brain.jumpToOtherScreen(), "can go to the other screen")
+    run(brain, seconds: 8)
+    s.expect(brain.body.x < 0 && abs(brain.body.y + 185) < 1, "arrived on the other screen's floor, at \(Int(brain.body.x)),\(Int(brain.body.y))")
+    results.append(("other screen", s.failures))
+}
+
+do {
+    var s = Scenario()
+    let brain = BuddyBrain(random: FixedRandom([0.99]))
+    brain.setBodyHeight(150)
+    brain.updateWorld(world())
+    brain.place(x: 1200, y: 74)
+    brain.setMode(BuddyMode.focus)
+    run(brain, seconds: 1)
+    s.expect(brain.body.activity == BuddyActivity.work, "focus works, got \(brain.body.activity)")
+    brain.setMode(BuddyMode.asleep)
+    run(brain, seconds: 3)
+    s.expect(brain.body.activity == BuddyActivity.nap, "naps after the yawn, got \(brain.body.activity)")
+    brain.setMode(BuddyMode.deepAsleep)
+    run(brain, seconds: 1)
+    s.expect(brain.body.activity == BuddyActivity.deepSleep, "deep sleep, got \(brain.body.activity)")
+    brain.setMode(BuddyMode.idle)
+    let woke = brain.drainEvents().contains { $0.name == BuddyGestureKind.startle }
+    s.expect(woke, "wakes with a start")
+    results.append(("modes", s.failures))
+}
+
+do {
+    var s = Scenario()
+    let brain = BuddyBrain(random: FixedRandom([0.1, 0.9]))
+    brain.setBodyHeight(150)
+    brain.updateWorld(world())
+    brain.place(x: 1200, y: 74)
+    let report = URL(fileURLWithPath: "/tmp/report.pdf")
+    let photo = URL(fileURLWithPath: "/tmp/photo.png")
+    // A file dragged over a walking buddy: it stops and waits for it.
+    run(brain, seconds: 6) { _ in _ = brain.drainEvents() }
+    brain.offer(true)
+    run(brain, seconds: 0.2)
+    let x = brain.body.x
+    run(brain, seconds: 5)
+    s.expect(brain.body.isOffered, "reaches out while offered")
+    s.expect(abs(brain.body.x - x) < 1 && brain.state == BuddyMotionState.grounded, "waits in place, moved \(Int(brain.body.x - x)) \(brain.state)")
+    // Dropped: it catches it and holds it.
+    _ = brain.drainEvents()
+    brain.take([report])
+    let caught = brain.drainEvents()
+    run(brain, seconds: 0.1)
+    s.expect(caught.contains { $0.kind == BuddyBodyEventKind.catchItem && $0.amount == 1 }, "catches the file")
+    s.expect(!brain.body.isOffered && brain.body.holding == 1, "holds 1, offered \(brain.body.isOffered), holding \(brain.body.holding)")
+    // More files join the ones it holds; the same file twice is held once.
+    brain.take([report, photo])
+    run(brain, seconds: 0.1)
+    s.expect(brain.heldItems == [report, photo], "holds both files once, \(brain.heldItems.count)")
+    // Dragged out and dropped nowhere: the files come back. Dropped somewhere: they are gone.
+    brain.startHandingOver()
+    run(brain, seconds: 0.1)
+    s.expect(brain.body.holding == 0, "arms empty while handing over")
+    brain.endHandingOver(isTaken: false)
+    run(brain, seconds: 0.1)
+    s.expect(brain.body.holding == 2, "files come back after a cancelled drag, \(brain.body.holding)")
+    brain.startHandingOver()
+    brain.endHandingOver(isTaken: true)
+    run(brain, seconds: 0.1)
+    s.expect(brain.heldItems.isEmpty && brain.body.holding == 0, "files handed over")
+    brain.take([photo])
+    brain.letGo()
+    run(brain, seconds: 0.1)
+    s.expect(brain.heldItems.isEmpty && brain.body.holding == 0, "lets go")
+    // Carried and thrown, it keeps holding on.
+    brain.take([report])
+    brain.grab(pointerX: 1200, pointerY: 150)
+    run(brain, seconds: 0.2, input: BuddyInput(pointerX: 1400, pointerY: 500))
+    brain.release()
+    run(brain, seconds: 3)
+    s.expect(brain.body.holding == 1 && brain.state == BuddyMotionState.grounded, "still holds after a throw, \(brain.body.holding) \(brain.state)")
+    results.append(("holding files", s.failures))
+}
+
+final class SeededRandom: BuddyRandomizing {
+    private var _state: UInt64
+    init(_ seed: UInt64) { _state = seed }
+    func next() -> Double {
+        _state = _state &* 6364136223846793005 &+ 1442695040888963407
+        return Double(_state >> 11) / Double(UInt64(1) << 53)
+    }
+}
+
+/// Half an hour of roaming while the world misbehaves: the window it may stand on moves and is resized, the floor
+/// moves (the Dock hides), it is thrown at walls and let go above the screen. It must never jump from place to place:
+/// no frame may move it faster than a hard throw, except riding a window that the user moved.
+for (seed, energy) in [(UInt64(7), 1.0), (UInt64(11), 1.0), (UInt64(23), 0.4)] {
+    var s = Scenario()
+    let brain = BuddyBrain(random: SeededRandom(seed))
+    brain.setBodyHeight(150)
+    brain.setMood(BuddyMood(energy: energy, isGroggy: false, weather: nil))
+    var window = (minX: 900.0, maxX: 1700.0, y: 600.0)
+    var floorY = 74.0
+    func currentWorld() -> BuddyWorld {
+        var world = BuddyWorld()
+        world.areas = [BuddyArea(minX: 0, minY: floorY, maxX: 2560, maxY: 1410), BuddyArea(minX: -1728, minY: -185, maxX: 0, maxY: 900)]
+        world.surfaces = [
+            BuddySurface(owner: -1, minX: 0, maxX: 2560, y: floorY),
+            BuddySurface(owner: -2, minX: -1728, maxX: 0, y: -185),
+            BuddySurface(owner: 42, minX: window.minX, maxX: window.maxX, y: window.y),
+        ]
+        return world
+    }
+    brain.updateWorld(currentWorld())
+    brain.place(x: 1300, y: floorY)
+    let dt = 1.0 / 120
+    var worstStep = 0.0
+    var worstWhat = ""
+    var worldAge = 0.0
+    var pointer = BuddyInput(pointerX: 5000, pointerY: 5000)
+    var carried = false
+    var frame = 0
+    while Double(frame) * dt < 1800 {
+        let t = Double(frame) * dt
+        var windowMoved = false
+        if frame % Int(37 / dt) == 0, frame > 0 {
+            window = (window.minX + 150, window.maxX + 150, window.y + 40)
+            if window.maxX > 2500 { window = (300, 1100, 500) }
+            windowMoved = true
+        }
+        if frame % Int(71 / dt) == 0, frame > 0 { window.minX += 200; if window.maxX - window.minX < 400 { window.minX = window.maxX - 800 } }
+        if frame % Int(53 / dt) == 0, frame > 0 { floorY = floorY == 74 ? 0 : 74; brain.updateWorld(currentWorld()) }
+        // Picked up, carried to the right edge or up above the screen, and thrown or let go.
+        let cycle = t.truncatingRemainder(dividingBy: 97)
+        if cycle > 60, cycle < 60 + dt, brain.state == BuddyMotionState.grounded {
+            brain.grab(pointerX: brain.body.x, pointerY: brain.body.y + 60)
+            pointer = BuddyInput(pointerX: brain.body.x, pointerY: brain.body.y + 60)
+            carried = true
+        }
+        if carried {
+            let high = Int(t / 97) % 2 == 0
+            pointer.pointerX += high ? 0 : 12
+            pointer.pointerY += high ? 14 : 4
+            if cycle > 61.5 || pointer.pointerX > 2700 || pointer.pointerY > 1500 {
+                brain.release()
+                carried = false
+                pointer = BuddyInput(pointerX: 5000, pointerY: 5000)
+            }
+        }
+        let ridingBefore = brain.standingWindow == 42
+        if let number = brain.standingWindow, number == 42 { brain.moveStandingWindow(to: window) }
+        worldAge += dt
+        if worldAge >= 0.25 {
+            worldAge = 0
+            brain.updateWorld(currentWorld())
+        }
+        let before = (brain.body.x, brain.body.y, brain.state)
+        brain.advance(dt: dt, input: pointer)
+        _ = brain.drainEvents()
+        let step = hypot(brain.body.x - before.0, brain.body.y - before.1) / dt
+        if !(windowMoved && ridingBefore), !carried, step > worstStep {
+            worstStep = step
+            worstWhat = "\(before.2) -> \(brain.state) at t \(Int(t)) s"
+        }
+        frame += 1
+    }
+    s.expect(worstStep < 150 * 23, "fastest move \(Int(worstStep)) pt/s (\(worstWhat))")
+    results.append(("no jumps in place (seed \(seed), energy \(energy)): fastest \(Int(worstStep)) pt/s", s.failures))
+}
+
+do {
+    var s = Scenario()
+    // A window dragged at a hand's pace is ridden; one yanked away (snapped, tiled) is not: it falls instead.
+    let brain = BuddyBrain(random: FixedRandom([0.99]))
+    brain.setBodyHeight(150)
+    brain.isRoaming = false
+    brain.updateWorld(world())
+    brain.place(x: 1200, y: 600)
+    run(brain, seconds: 1)
+    var top = (minX: 900.0, maxX: 1700.0, y: 600.0)
+    for _ in 0..<120 {
+        top.minX += 2
+        top.maxX += 2
+        brain.moveStandingWindow(to: top)
+        brain.advance(dt: 1.0 / 120, input: BuddyInput(pointerX: 5000, pointerY: 5000))
+    }
+    s.expect(brain.standingWindow == 42 && abs(brain.body.x - 1440) < 4, "rides a slow drag, x \(Int(brain.body.x)) on \(String(describing: brain.standingWindow))")
+    // Yanked to the left, 60 pt a frame: the window slides out from under it and it drops to the floor.
+    var fastest = 0.0
+    var startled = false
+    var fell = false
+    for _ in 0..<24 {
+        let x = brain.body.x
+        top.minX -= 60
+        top.maxX -= 60
+        if brain.standingWindow == 42 { brain.moveStandingWindow(to: top) }
+        brain.advance(dt: 1.0 / 120, input: BuddyInput(pointerX: 5000, pointerY: 5000))
+        if brain.drainEvents().contains(where: { $0.name == BuddyGestureKind.startle }) { startled = true }
+        if brain.state == BuddyMotionState.airborne { fell = true }
+        fastest = max(fastest, abs(brain.body.x - x) * 120)
+    }
+    s.expect(startled && fell, "startled, and falls once the window is gone from under it (startled \(startled), fell \(fell))")
+    s.expect(fastest < 150 * 23, "no teleport with the window, \(Int(fastest)) pt/s")
+    run(brain, seconds: 3)
+    s.expect(brain.state == BuddyMotionState.grounded && abs(brain.body.y - 74) < 1, "lands on the floor, \(brain.state) at \(Int(brain.body.x)),\(Int(brain.body.y))")
+    // Lands on a window that is already far below where it was seen (being minimized): it falls, no snap.
+    brain.updateWorld(world())
+    brain.place(x: 1200, y: 600)
+    var top2 = (minX: 900.0, maxX: 1700.0, y: 140.0)
+    var biggest = 0.0
+    for _ in 0..<60 {
+        let before = (brain.body.x, brain.body.y)
+        top2.y = max(80, top2.y - 10)
+        if brain.standingWindow == 42 { brain.moveStandingWindow(to: top2) }
+        brain.advance(dt: 1.0 / 120, input: BuddyInput(pointerX: 5000, pointerY: 5000))
+        biggest = max(biggest, hypot(brain.body.x - before.0, brain.body.y - before.1))
+    }
+    s.expect(biggest < 40, "no snap onto a window that moved away, biggest step \(Int(biggest)) pt")
+    // The window shrinks from under its feet while it lands: it falls off, not pulled back on.
+    brain.updateWorld(world())
+    brain.place(x: 1650, y: 600)
+    var top3 = (minX: 900.0, maxX: 1700.0, y: 600.0)
+    biggest = 0
+    for _ in 0..<60 {
+        let before = (brain.body.x, brain.body.y)
+        top3.maxX = max(1300, top3.maxX - 40)
+        if brain.standingWindow == 42 { brain.moveStandingWindow(to: top3) }
+        brain.advance(dt: 1.0 / 120, input: BuddyInput(pointerX: 5000, pointerY: 5000))
+        biggest = max(biggest, abs(brain.body.x - before.0))
+    }
+    s.expect(biggest < 40, "no sideways snap when the window shrinks away, biggest step \(Int(biggest)) pt")
+    // Sitting on a window that is minimized: it shrinks and sinks to the Dock in half a second, then is gone.
+    // The buddy is left in the air and falls; it never slides down with it or snaps anywhere.
+    brain.updateWorld(world())
+    brain.place(x: 1300, y: 600)
+    run(brain, seconds: 0.5)
+    var genie = (minX: 900.0, maxX: 1700.0, y: 600.0)
+    biggest = 0
+    var rode = 0
+    for frame in 0..<240 {
+        let before = (brain.body.x, brain.body.y)
+        if frame < 60 {
+            genie = (genie.minX + 6, genie.maxX - 6, genie.y - 8.8)
+            if brain.standingWindow == 42 { brain.moveStandingWindow(to: genie); if brain.standingWindow == 42 { rode += 1 } }
+        } else if brain.standingWindow == 42 {
+            brain.moveStandingWindow(to: nil)
+        }
+        brain.advance(dt: 1.0 / 120, input: BuddyInput(pointerX: 5000, pointerY: 5000))
+        biggest = max(biggest, hypot(brain.body.x - before.0, brain.body.y - before.1))
+    }
+    s.expect(rode < 3, "does not ride a minimizing window down, rode \(rode) frames")
+    s.expect(biggest < 40, "no snap while it is minimized, biggest step \(Int(biggest)) pt")
+    s.expect(brain.state == BuddyMotionState.grounded && abs(brain.body.y - 74) < 1, "ends on the floor, \(brain.state) y \(Int(brain.body.y))")
+    results.append(("window yanked away", s.failures))
+}
+
+do {
+    var s = Scenario()
+    // Thrown spinning: it comes down on its side, lies there, gets up. Dropped from high up: on its bottom. A hop: feet.
+    func fall(_ brain: BuddyBrain, seconds: Double) -> (sides: Set<Int>, fallen: Double) {
+        var sides = Set<Int>()
+        var fallen = 0.0
+        run(brain, seconds: seconds) { _ in
+            if brain.state == BuddyMotionState.fallen { sides.insert(brain.body.fallSide); fallen += 1.0 / 120 }
+            _ = brain.drainEvents()
+        }
+        return (sides, fallen)
+    }
+    let brain = BuddyBrain(random: FixedRandom([0.99]))
+    brain.setBodyHeight(150)
+    brain.isRoaming = false
+    brain.updateWorld(world())
+    brain.place(x: 400, y: 74)
+    brain.grab(pointerX: 400, pointerY: 150)
+    var input = BuddyInput(pointerX: 400, pointerY: 150)
+    for step in 0..<12 {
+        input.pointerX = 400 + Double(step) * 30
+        input.pointerY = 150 + Double(step) * 12
+        brain.advance(dt: 1.0 / 120, input: input)
+    }
+    brain.release()
+    let thrown = fall(brain, seconds: 6)
+    s.expect(thrown.sides.contains(1) || thrown.sides.contains(-1), "a spinning throw lands on its side, sides \(thrown.sides)")
+    s.expect(thrown.fallen > 2.5 && thrown.fallen < 3.2, "lies there and gets up in about 3 s, \(thrown.fallen)")
+    s.expect(brain.state == BuddyMotionState.grounded && brain.body.tumble == 0 && brain.body.fallSide == 0, "back on its feet, \(brain.state)")
+    // Let go high above the floor, upright: it lands on its bottom.
+    brain.grab(pointerX: brain.body.x, pointerY: brain.body.y + 60)
+    run(brain, seconds: 0.3, input: BuddyInput(pointerX: 1200, pointerY: 1300))
+    brain.release()
+    let dropped = fall(brain, seconds: 5)
+    s.expect(dropped.sides == [0], "a high drop lands on its bottom, sides \(dropped.sides)")
+    s.expect(brain.state == BuddyMotionState.grounded, "gets up after the drop, \(brain.state)")
+    // Clicked twice: a hop, which always lands on its feet.
+    brain.click()
+    brain.advance(dt: 0.2, input: BuddyInput(pointerX: 5000, pointerY: 5000))
+    brain.click()
+    let hopped = fall(brain, seconds: 2)
+    s.expect(hopped.sides.isEmpty, "a hop lands on its feet, sides \(hopped.sides)")
+    results.append(("knocked over and up again", s.failures))
+}
+
+do {
+    var s = Scenario()
+    // Lively in the day, groggy in the morning, a bit tired in the evening, tired at night.
+    var calendar = Calendar(identifier: .gregorian)
+    calendar.timeZone = TimeZone(identifier: "UTC")!
+    let rules = BuddyDayMood(calendar: calendar)
+    func at(_ hour: Int, _ minute: Int = 0, _ weather: BuddyWeather? = nil) -> BuddyMood {
+        rules.mood(at: calendar.date(from: DateComponents(year: 2026, month: 12, day: 1, hour: hour, minute: minute))!, weather: weather)
+    }
+    s.expect(at(14).energy > 0.95 && !at(14).isTired, "afternoon lively, \(at(14).energy)")
+    s.expect(at(7, 30).isGroggy && at(7, 30).isTired, "morning groggy and sleepy, \(at(7, 30).energy)")
+    s.expect(at(19).energy < 0.85 && at(19).energy > at(22).energy, "evening a bit tired, \(at(19).energy)")
+    s.expect(at(23).isTired && !at(23).isGroggy, "night tired, \(at(23).energy)")
+    s.expect(at(14, 0, BuddyWeather(sky: BuddySky.rain, celsius: 12)).energy < at(14).energy, "rain takes a little energy")
+    // Tired, it jumps and flies much less, and walks slower.
+    var flights: [Double: Int] = [:]
+    for energy in [1.0, 0.35] {
+        let brain = BuddyBrain(random: SeededRandom(5))
+        brain.setBodyHeight(150)
+        brain.updateWorld(world())
+        brain.setMood(BuddyMood(energy: energy, isGroggy: false, weather: nil))
+        brain.place(x: 1300, y: 74)
+        var count = 0
+        run(brain, seconds: 1200) { _ in count += brain.drainEvents().filter { $0.kind == BuddyBodyEventKind.takeOff }.count }
+        flights[energy] = count
+    }
+    s.expect((flights[0.35] ?? 0) * 2 < (flights[1.0] ?? 0), "tired jumps less: \(flights[0.35] ?? 0) vs \(flights[1.0] ?? 0)")
+    results.append(("time of day", s.failures))
+}
+
+var failed = 0
+for (name, failures) in results {
+    if failures.isEmpty {
+        print("PASS  \(name)")
+    } else {
+        failed += 1
+        print("FAIL  \(name)")
+        for failure in failures { print("      - \(failure)") }
+    }
+}
+exit(failed == 0 ? 0 : 1)

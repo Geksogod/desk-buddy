@@ -1,0 +1,14 @@
+# Build output (./build.sh)
+build/
+
+# Blender renders and caches
+Blender/out/
+*.blend1
+__pycache__/
+*.pyc
+
+# Old prototype, kept locally only
+Archive/
+
+# macOS
+.DS_Store

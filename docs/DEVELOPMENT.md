@@ -1,0 +1,64 @@
+# Development
+
+← Back to the [README](../README.md).
+
+## Build
+
+- `./build.sh` compiles with `swiftc` (no Xcode project), installs to `~/Applications/Desk Buddy.app` and starts it.
+  `--no-install` builds only (`build/Desk Buddy.app`, universal); `--dev` builds for this Mac's processor only.
+- Re-export the character after changing it in Blender (about 2 minutes; `--skip-matcaps` skips the material balls):
+
+  ```bash
+  /Applications/Blender.app/Contents/MacOS/Blender -b --factory-startup --python Blender/export_assets.py -- --out Resources/Buddy
+  ```
+
+## Tests
+
+`tests/run.sh` compiles the model with the scenario tests and runs them. They cover throwing and bouncing, riding and
+falling off windows, roaming, petting and clicks, moving between screens, sleep and focus modes, holding files, the time
+of day, falls and getting up, and a half-hour simulation of a misbehaving desktop (windows moved, resized and hidden,
+the Dock showing and hiding) that fails on any frame in which the buddy would jump from place to place.
+
+## Off-screen probe
+
+Plays a scripted scene through the real poser and saves frames, so motion can be checked without a window:
+
+```bash
+./build.sh --dev
+DB_SCENE_OUT=/tmp/scene DB_SCENE=tour "build/Desk Buddy.app/Contents/MacOS/DeskBuddy"
+```
+
+| `DB_SCENE` | Shows |
+| --- | --- |
+| `tour` | every activity |
+| `gestures` | the classic gestures |
+| `variety` | every style of standing, sitting, walking, jumping, carrying, flying and napping, and the newer gestures |
+| `look` | looking around |
+| `fly` | flying |
+| `hold` | holding files (the files in `DB_HOLD`) |
+| `mood` | tiredness and weather |
+| `fall` | falls and getting up |
+| `show-…` | the README animations: `show-hello`, `show-walk`, `show-jump`, `show-fall`, `show-hold`, `show-focus`, `show-sleep`, `show-pet`, `show-party` (25 frames a second) |
+
+`DB_SCENE_SIZE=720` sets the picture size in pixels (480 by default).
+
+## Live trace and switches
+
+| Variable | Effect |
+| --- | --- |
+| `DB_TRACE=/folder` | Writes the frame rate and state every 2 s with a picture, and a `JUMP` line for any frame in which the buddy moved suspiciously far. |
+| `DB_TIMER=1` | Ticks on a timer instead of the display link (display links stop while the displays sleep). |
+| `DB_AWAKE=1` | Keeps the buddy from falling asleep. |
+| `DB_HOLD=/a:/b` | Drops those files on it 2 s after start, as if dragged there. |
+| `DB_WEATHER=rain:12` | Replaces the real weather (`clear`, `cloudy`, `fog`, `rain`, `snow`, `storm`, then °C). |
+| `DB_SECONDS_PER_MINUTE=1` | Makes a "25 minute" focus session last 25 seconds. |
+
+## README media
+
+The animations and the banner are made from the probe:
+
+```bash
+DB_SCENE_OUT=/tmp/show/hello DB_SCENE=show-hello DB_SCENE_SIZE=720 "build/Desk Buddy.app/Contents/MacOS/DeskBuddy"
+swift tools/make_gif.swift /tmp/show/hello docs/media/hello.gif 360 0.92 25     # size, crop, frames per second
+swift tools/make_banner.swift /tmp/show/hello/052-wave.png /tmp/banner.png      # 1280 x 640 at 2x
+```

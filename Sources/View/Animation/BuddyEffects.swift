@@ -1,0 +1,191 @@
+import AppKit
+import SceneKit
+import simd
+
+/// Little things that pop up around the buddy: sparkles, hearts, a question mark, sleepy letters, sweat, confetti,
+/// a raindrop, snowflakes.
+/// They live in the figure's own space, so they travel with the buddy.
+@MainActor
+final class BuddyEffects {
+    private struct Particle {
+        let node: SCNNode
+        let kind: String
+        var age: Float = 0
+        let life: Float
+        let origin: SIMD3<Float>
+        var position: SIMD3<Float>
+        var velocity: SIMD3<Float>
+        let size: Float
+        var angle: Float
+        let spin: Float
+    }
+
+    private let _figure: BuddyFigure
+    private let _root = SCNNode()
+    private var _free: [String: [SCNNode]] = [:]
+    private var _live: [Particle] = []
+    private var _random = SystemRandomNumberGenerator()
+    /// Icy white with a touch of blue, so flakes show on light and dark desktops alike.
+    private let _snowColour = NSColor(srgbRed: 0.78, green: 0.88, blue: 1.0, alpha: 1)
+    private let _confettiColours = [
+        NSColor(srgbRed: 1.0, green: 0.45, blue: 0.62, alpha: 1), NSColor(srgbRed: 1.0, green: 0.80, blue: 0.25, alpha: 1),
+        NSColor(srgbRed: 0.36, green: 0.62, blue: 1.0, alpha: 1), NSColor(srgbRed: 0.62, green: 0.45, blue: 1.0, alpha: 1),
+        NSColor(srgbRed: 0.35, green: 0.88, blue: 0.75, alpha: 1),
+    ]
+
+    init(figure: BuddyFigure, parent: SCNNode) {
+        _figure = figure
+        parent.addChildNode(_root)
+    }
+
+    var isIdle: Bool { _live.isEmpty }
+
+    func spawn(_ cue: BuddyEffectCue) {
+        if cue.kind == BuddyEffectKind.dizzy {
+            for index in 0..<3 {
+                add(kind: cue.kind, prop: "sparkle", life: 1.4, at: cue.position, velocity: .zero, size: cue.size, spin: 0)
+                _live[_live.count - 1].angle = Float(index) * 2 * .pi / 3
+            }
+            return
+        }
+        if cue.kind == BuddyEffectKind.confetti {
+            for index in 0..<44 {
+                let colour = _confettiColours[index % _confettiColours.count]
+                let velocity = SIMD3<Float>(Float.random(in: -1.6...1.6, using: &_random), Float.random(in: 1.8...3.2, using: &_random),
+                                            Float.random(in: -0.4...1.0, using: &_random))
+                add(kind: cue.kind, prop: "confetti", tint: colour, life: Float.random(in: 1.2...1.7, using: &_random),
+                    at: cue.position, velocity: velocity, size: 1, spin: Float.random(in: -9...9, using: &_random))
+            }
+            return
+        }
+        switch cue.kind {
+        case BuddyEffectKind.sparkle:
+            add(kind: cue.kind, prop: "sparkle", life: 0.65, at: cue.position, velocity: SIMD3(0, 0.15, 0), size: cue.size, spin: 3.5)
+        case BuddyEffectKind.heart:
+            add(kind: cue.kind, prop: "heart", life: 1.4, at: cue.position, velocity: SIMD3(0, 0.75, 0), size: cue.size, spin: 0)
+        case BuddyEffectKind.question:
+            add(kind: cue.kind, prop: "glyph.question", life: 2.4, at: cue.position, velocity: .zero, size: cue.size, spin: 0)
+        case BuddyEffectKind.sleepy, BuddyEffectKind.sleepyBig:
+            let prop = cue.kind == BuddyEffectKind.sleepyBig ? "glyph.Z" : "glyph.z"
+            add(kind: cue.kind, prop: prop, life: 2.6, at: cue.position, velocity: .zero, size: cue.size, spin: 0)
+        case BuddyEffectKind.sweat:
+            let side: Float = cue.position.x >= 0 ? 1 : -1
+            add(kind: cue.kind, prop: "drop", life: 0.7, at: cue.position, velocity: SIMD3(side * 0.9, 1.3, 0.3), size: cue.size, spin: 0)
+        case BuddyEffectKind.rain:
+            // Falls `rainFall` units in `rainTime` seconds onto the spot the cue names.
+            add(kind: cue.kind, prop: "drop", life: rainTime, at: cue.position + SIMD3(0, rainFall, 0), velocity: SIMD3(0, -1, 0),
+                size: cue.size, spin: 0)
+        case BuddyEffectKind.snow:
+            add(kind: cue.kind, prop: "sparkle", tint: _snowColour, life: 6, at: cue.position, velocity: SIMD3(0, -0.3, 0),
+                size: cue.size, spin: Float.random(in: -1.5...1.5, using: &_random))
+        default:
+            break
+        }
+    }
+
+    /// How long a raindrop falls, and how far, with gravity pulling at 9 units per second squared.
+    let rainTime: Float = 0.4
+    var rainFall: Float { 1 * rainTime + 0.5 * 9 * rainTime * rainTime }
+
+    func update(dt: Float) {
+        var index = 0
+        while index < _live.count {
+            _live[index].age += dt
+            if _live[index].age >= _live[index].life {
+                release(_live[index])
+                _live.remove(at: index)
+                continue
+            }
+            move(&_live[index], dt: dt)
+            index += 1
+        }
+    }
+
+    // MARK: - Particles
+
+    private func add(kind: String, prop: String, tint: NSColor? = nil, life: Float, at position: SIMD3<Float>,
+                     velocity: SIMD3<Float>, size: Float, spin: Float) {
+        let key = tint.map { "\(prop)#\($0)" } ?? prop
+        let node: SCNNode
+        if var pool = _free[key], let reused = pool.popLast() {
+            _free[key] = pool
+            node = reused
+        } else {
+            node = SCNNode()
+            node.name = key
+            let shape = _figure.makeProp(prop, tint: tint)
+            // Flat props were modelled lying down; stand them up to face the camera.
+            if prop != "drop" { shape.simdOrientation = simd_quatf(angle: .pi / 2, axis: SIMD3(1, 0, 0)) }
+            node.addChildNode(shape)
+            if prop != "confetti" && prop != "drop" { node.constraints = [SCNBillboardConstraint()] }
+            _root.addChildNode(node)
+        }
+        node.isHidden = false
+        node.simdScale = SIMD3(repeating: 0.001)
+        _live.append(Particle(node: node, kind: kind, life: life, origin: position, position: position, velocity: velocity,
+                              size: size, angle: Float.random(in: 0...6, using: &_random), spin: spin))
+    }
+
+    private func release(_ particle: Particle) {
+        particle.node.isHidden = true
+        _free[particle.node.name ?? "", default: []].append(particle.node)
+    }
+
+    private func move(_ p: inout Particle, dt: Float) {
+        let progress = p.age / p.life
+        var scale = p.size
+        var turn = simd_quatf(angle: 0, axis: SIMD3(0, 0, 1))
+        switch p.kind {
+        case BuddyEffectKind.sparkle:
+            p.position += p.velocity * dt
+            p.angle += p.spin * dt
+            scale = p.size * pow(progress.hump, 0.7)
+            turn = simd_quatf(angle: p.angle, axis: SIMD3(0, 0, 1))
+        case BuddyEffectKind.heart:
+            p.position.y += p.velocity.y * dt
+            p.position.x = p.origin.x + 0.08 * sin(p.age * 5)
+            scale = p.size * (p.age / 0.25).overshoot * (1 - p.age.ramp(p.life - 0.35, p.life))
+            turn = simd_quatf(angle: 0.25 * sin(p.age * 6), axis: SIMD3(0, 0, 1))
+        case BuddyEffectKind.question:
+            scale = p.size * (p.age / 0.3).overshoot * (1 - p.age.ramp(p.life - 0.3, p.life))
+            turn = simd_quatf(angle: 0.15 * sin(p.age * 5), axis: SIMD3(0, 0, 1))
+        case BuddyEffectKind.sleepy, BuddyEffectKind.sleepyBig:
+            p.position = p.origin + SIMD3(0.45 * progress + 0.05 * sin(progress * 7), 0.95 * progress, 0)
+            scale = p.size * (0.45 + 0.6 * progress) * (progress / 0.15).smoothStep * ((1 - progress) / 0.25).smoothStep
+            turn = simd_quatf(angle: 0.2 * sin(p.age * 3), axis: SIMD3(0, 0, 1))
+        case BuddyEffectKind.sweat:
+            p.velocity.y -= 5 * dt
+            p.position += p.velocity * dt
+            scale = p.size * 1.6 * (progress / 0.15).smoothStep * (1 - progress)
+        case BuddyEffectKind.rain:
+            p.velocity.y -= 9 * dt
+            p.position += p.velocity * dt
+            scale = p.size * (p.age / 0.06).smoothStep * (1 - p.age.ramp(p.life - 0.04, p.life) * 0.7)
+        case BuddyEffectKind.snow:
+            p.position = p.origin + SIMD3(0.16 * sin(p.age * 1.3 + p.angle), p.velocity.y * p.age, 0)
+            p.angle += p.spin * dt
+            scale = p.size * (p.age / 0.8).smoothStep * (1 - p.age.ramp(p.life - 1.2, p.life))
+            turn = simd_quatf(angle: p.angle, axis: SIMD3(0, 0, 1))
+        case BuddyEffectKind.dizzy:
+            // Round and round above the head, in a flat ring seen a little from above.
+            p.angle += 5.5 * dt
+            p.position = p.origin + SIMD3(0.45 * cos(p.angle), 0.07 * sin(2 * p.angle), 0.45 * sin(p.angle))
+            scale = p.size * (p.age / 0.2).smoothStep * (1 - p.age.ramp(p.life - 0.35, p.life))
+            turn = simd_quatf(angle: p.age * 7, axis: SIMD3(0, 0, 1))
+        case BuddyEffectKind.confetti:
+            p.velocity *= exp(-1.3 * dt)
+            p.velocity.y -= 6.4 * dt
+            p.position += p.velocity * dt
+            p.angle += p.spin * dt
+            scale = 1 - p.age.ramp(p.life - 0.3, p.life)
+            p.node.simdOrientation = simd_quatf(angle: p.angle, axis: simd_normalize(SIMD3(0.3, 1, 0.5)))
+        default:
+            break
+        }
+        p.node.simdPosition = p.position
+        p.node.simdScale = SIMD3(repeating: max(0.001, scale))
+        if p.kind != BuddyEffectKind.confetti {
+            p.node.childNodes.first?.simdOrientation = turn * simd_quatf(angle: .pi / 2, axis: SIMD3(1, 0, 0))
+        }
+    }
+}

@@ -1,0 +1,412 @@
+"""Exports the character for the live app: meshes, skeleton, baked shadows in the creases, and matcaps.
+
+A matcap is a ball of each material rendered by Cycles under the studio lights, seen from the app's camera.
+The app shades every surface by looking up its facing direction in that picture, so the live character
+gets the soft, film-quality light of the Blender render at any pose.
+
+    Blender -b --factory-startup --python export_assets.py -- --out ../Resources/Buddy
+"""
+
+import argparse
+import json
+import math
+import os
+import sys
+import time
+
+import bpy
+import numpy as np
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from buddy import anatomy, materials, space  # noqa: E402
+from buddy.character import Character  # noqa: E402
+from buddy.props import Props  # noqa: E402
+from buddy.studio import Studio  # noqa: E402
+
+parser = argparse.ArgumentParser()
+parser.add_argument("--out", required=True)
+parser.add_argument("--matcap-size", type=int, default=512)
+parser.add_argument("--matcap-samples", type=int, default=192)
+parser.add_argument("--skip-matcaps", action="store_true")
+parser.add_argument("--reference", action="store_true", help="also render the rest pose with Cycles from the app camera")
+arguments = parser.parse_args(sys.argv[sys.argv.index("--") + 1:])
+OUT = os.path.abspath(arguments.out)
+os.makedirs(os.path.join(OUT, "matcaps"), exist_ok=True)
+
+FRAME_WIDTH = 3.6
+GROUND_FRACTION = 0.12
+
+# Blender (x, y, z) -> model (x, z, -y)
+AXES = np.array([[1, 0, 0], [0, 0, 1], [0, -1, 0]], dtype=np.float64)
+
+
+def model_matrix(obj):
+    world = np.array(obj.matrix_world, dtype=np.float64)
+    result = np.eye(4)
+    result[:3, :3] = AXES @ world[:3, :3] @ AXES.T
+    result[:3, 3] = AXES @ world[:3, 3]
+    return result
+
+
+started = time.time()
+bpy.ops.wm.read_factory_settings(use_empty=True)
+scene = bpy.context.scene
+collection = scene.collection
+character = Character(collection, cell=0.02)
+studio = Studio(scene, collection)
+props = Props(character, studio, collection)
+studio.frame_ortho(FRAME_WIDTH, GROUND_FRACTION)
+props.bubble.scale = (1, 1, 1)
+for obj in bpy.data.objects:
+    obj.hide_viewport = False
+    obj.hide_render = False
+bpy.context.view_layer.update()
+print(f"scene built in {time.time() - started:.1f}s")
+
+blob = bytearray()
+parts = []
+anchors = {}
+
+
+def store(array, dtype):
+    data = np.ascontiguousarray(array, dtype=dtype).tobytes()
+    while len(blob) % 16:
+        blob.append(0)
+    offset = len(blob)
+    blob.extend(data)
+    return {"offset": offset, "length": len(data)}
+
+
+def add_anchor(name, matrix, parent, kind):
+    """`kind` is "bone" (parent is a bone name) or "anchor" (parent is another anchor). The matrix is in model space."""
+    anchors[name] = {"matrix": matrix.T.ravel().tolist(), "parent": parent, "kind": kind}
+
+
+def mesh_of(obj, depsgraph):
+    """Triangles, positions and normals of an object's evaluated mesh, in model space."""
+    evaluated = obj.evaluated_get(depsgraph)
+    mesh = evaluated.to_mesh()
+    mesh.calc_loop_triangles()
+    count = len(mesh.vertices)
+    positions = np.empty(count * 3, dtype=np.float64)
+    mesh.vertices.foreach_get("co", positions)
+    normals = np.empty(count * 3, dtype=np.float64)
+    mesh.vertices.foreach_get("normal", normals)
+    triangles = np.empty(len(mesh.loop_triangles) * 3, dtype=np.int64)
+    mesh.loop_triangles.foreach_get("vertices", triangles)
+    evaluated.to_mesh_clear()
+    world = np.array(obj.matrix_world, dtype=np.float64)
+    positions = positions.reshape(-1, 3) @ world[:3, :3].T + world[:3, 3]
+    normals = normals.reshape(-1, 3) @ np.linalg.inv(world[:3, :3])
+    normals /= np.maximum(np.linalg.norm(normals, axis=1, keepdims=True), 1e-9)
+    return positions @ AXES.T, normals @ AXES.T, triangles
+
+
+def add_part(name, objects, anchor, shading, group=None, paint=None, emission=None):
+    """One drawable piece. Its vertices are stored in the anchor's own frame."""
+    depsgraph = bpy.context.evaluated_depsgraph_get()
+    all_positions, all_normals, all_triangles = [], [], []
+    base = 0
+    for obj in objects:
+        positions, normals, triangles = mesh_of(obj, depsgraph)
+        all_positions.append(positions)
+        all_normals.append(normals)
+        all_triangles.append(triangles + base)
+        base += len(positions)
+    positions = np.concatenate(all_positions)
+    normals = np.concatenate(all_normals)
+    triangles = np.concatenate(all_triangles)
+    matrix = np.array(anchors[anchor]["matrix"]).reshape(4, 4).T
+    inverse = np.linalg.inv(matrix)
+    local = positions @ inverse[:3, :3].T + inverse[:3, 3]
+    local_normals = normals @ matrix[:3, :3]
+    local_normals /= np.maximum(np.linalg.norm(local_normals, axis=1, keepdims=True), 1e-9)
+    if paint is None:
+        paint = np.zeros((len(local), 4))
+        paint[:, 3] = 1.0
+    entry = {
+        "name": name, "anchor": anchor, "group": group, "shading": shading,
+        "vertexCount": len(local), "triangleCount": len(triangles) // 3,
+        "positions": store(local, np.float32), "normals": store(local_normals, np.float32),
+        "paint": store(paint(local, positions) if callable(paint) else paint, np.float32),
+        "triangles": store(triangles, np.uint32),
+    }
+    if emission is not None:
+        entry["emission"] = store(emission(local, positions), np.float32)
+    parts.append(entry)
+    return entry
+
+
+# ---- skeleton -------------------------------------------------------------------------------
+
+bones = []
+for name in anatomy.BONES:
+    bones.append({"name": name, "pivot": list(anatomy.PIVOTS[name]), "parent": anatomy.PARENTS.get(name)})
+
+
+def identity_anchor(name, bone):
+    add_anchor(name, np.eye(4), bone, "bone")
+
+
+# ---- skin -----------------------------------------------------------------------------------
+
+started = time.time()
+depsgraph = bpy.context.evaluated_depsgraph_get()
+skin_source = character.skin
+skin_source.modifiers["skeleton"].show_viewport = False
+skin_source.modifiers["smooth"].levels = 1
+bpy.context.view_layer.update()
+depsgraph = bpy.context.evaluated_depsgraph_get()
+skin_mesh = bpy.data.meshes.new_from_object(skin_source.evaluated_get(depsgraph), preserve_all_data_layers=True,
+                                            depsgraph=depsgraph)
+skin = bpy.data.objects.new("SkinBake", skin_mesh)
+collection.objects.link(skin)
+skin.matrix_world = skin_source.matrix_world
+skin_source.hide_render = True
+skin_source.hide_viewport = True
+print(f"skin: {len(skin_mesh.vertices)} vertices, {len(skin_mesh.polygons)} faces ({time.time() - started:.1f}s)")
+
+# Bake the soft shadow in the creases (ambient occlusion) into the vertices.
+started = time.time()
+scene.render.engine = "CYCLES"
+scene.cycles.device = "GPU"
+scene.cycles.samples = 128
+scene.world.light_settings.distance = 0.45
+# Only the body and what it wears casts the crease shadows; props and face parts must not.
+wearing = {skin.name, "Scarf", "Pearl", "Strap", "Pouch"} | {child.name for pivot in character.tails for child in pivot.children}
+hidden_for_bake = [obj for obj in bpy.data.objects if obj.type in ("MESH", "CURVE", "FONT") and obj.name not in wearing]
+for obj in hidden_for_bake:
+    obj.hide_render = True
+ao = skin_mesh.color_attributes.new("ao", "FLOAT_COLOR", "POINT")
+skin_mesh.color_attributes.active_color = ao
+bpy.ops.object.select_all(action="DESELECT")
+skin.select_set(True)
+bpy.context.view_layer.objects.active = skin
+bpy.ops.object.bake(type="AO", target="VERTEX_COLORS")
+occlusion = np.empty(len(skin_mesh.vertices) * 4, dtype=np.float32)
+skin_mesh.color_attributes["ao"].data.foreach_get("color", occlusion)
+occlusion = occlusion.reshape(-1, 4)[:, 0]
+for obj in hidden_for_bake:
+    obj.hide_render = False
+print(f"AO baked in {time.time() - started:.1f}s, range {occlusion.min():.2f}..{occlusion.max():.2f}")
+
+paint_layer = np.empty(len(skin_mesh.vertices) * 4, dtype=np.float32)
+skin_mesh.color_attributes["paint"].data.foreach_get("color", paint_layer)
+paint_layer = paint_layer.reshape(-1, 4)
+
+positions, normals, triangles = mesh_of(skin, depsgraph)
+group_names = [group.name for group in skin.vertex_groups]
+indices = np.zeros((len(positions), 4), dtype=np.uint16)
+weights = np.zeros((len(positions), 4), dtype=np.float32)
+for vertex in skin_mesh.vertices:
+    pairs = sorted(((g.weight, anatomy.BONES.index(group_names[g.group])) for g in vertex.groups), reverse=True)[:4]
+    total = sum(weight for weight, _ in pairs) or 1.0
+    for slot, (weight, bone) in enumerate(pairs):
+        indices[vertex.index, slot] = bone
+        weights[vertex.index, slot] = weight / total
+skin_paint = np.stack([paint_layer[:, 0], paint_layer[:, 1], np.zeros(len(positions)), occlusion], axis=1)
+identity_anchor("model", None)
+skin_entry = {
+    "name": "skin", "anchor": "model", "group": None, "shading": "skin",
+    "vertexCount": len(positions), "triangleCount": len(triangles) // 3,
+    "positions": store(positions, np.float32), "normals": store(normals, np.float32),
+    "paint": store(skin_paint, np.float32), "triangles": store(triangles, np.uint32),
+    "boneIndices": store(indices, np.uint16), "boneWeights": store(weights, np.float32),
+}
+parts.append(skin_entry)
+
+# ---- face -----------------------------------------------------------------------------------
+
+
+def eye_glow(local, model):
+    """The warm glow in the lower half of the eye, as linear emission per vertex (matches materials.eye)."""
+    # The ball is a unit sphere scaled (0.112, 0.052, 0.142) in Blender; its own height is the anchor's z (model y).
+    height = np.clip((local[:, 1] / 0.142 + 1) / 2, 0, 1)
+    stops = [(0.0, np.array([0.95, 0.42, 0.10])), (0.30, np.array([0.30, 0.10, 0.30])), (0.55, np.zeros(3))]
+    colour = np.zeros((len(local), 3))
+    for (p0, c0), (p1, c1) in zip(stops, stops[1:]):
+        inside = (height >= p0) & (height <= p1)
+        t = ((height - p0) / (p1 - p0))[:, None]
+        colour[inside] = (c0 + (c1 - c0) * t)[inside]
+    colour[height < stops[0][0]] = stops[0][1]
+    result = np.zeros((len(local), 4))
+    result[:, :3] = colour * 1.6
+    return result
+
+
+for side in ("Left", "Right"):
+    eye = bpy.data.objects["Eye" + side]
+    add_anchor("eye" + side, model_matrix(eye), "head", "bone")
+    group = bpy.data.objects["EyeOpen" + side]
+    ball = bpy.data.objects["EyeBall" + side]
+    shines = [child for child in group.children if child is not ball]
+    add_part("eyeBall" + side, [ball], "eye" + side, "eye", group="eyeOpen" + side, emission=eye_glow)
+    add_part("eyeShine" + side, shines, "eye" + side, "white", group="eyeOpen" + side)
+    add_part("eyeUp" + side, [bpy.data.objects["EyeUp" + side]], "eye" + side, "ink", group="eyeUp" + side)
+    add_part("eyeDown" + side, [bpy.data.objects["EyeDown" + side]], "eye" + side, "ink", group="eyeDown" + side)
+    brow = bpy.data.objects["Brow" + side]
+    add_anchor("brow" + side, model_matrix(brow), "head", "bone")
+    add_part("brow" + side, [bpy.data.objects["BrowLine" + side]], "brow" + side, "ink", group="brow" + side)
+
+mouth = bpy.data.objects["Mouth"]
+add_anchor("mouth", model_matrix(mouth), "head", "bone")
+for key, obj_name in (("smile", "MouthSmile"), ("big", "MouthBig")):
+    shape = bpy.data.objects[obj_name]
+    tongue = bpy.data.objects[obj_name + "Tongue"]
+    add_part("mouth." + key, [shape], "mouth", "mouth", group="mouth." + key)
+    add_part("mouth." + key + ".tongue", [tongue], "mouth", "tongue", group="mouth." + key)
+for key, obj_name, shading in (("line", "MouthLine", "mouth"), ("flat", "MouthFlat", "ink"), ("dot", "MouthDot", "mouth"),
+                               ("o", "MouthO", "mouth"), ("wide", "MouthWide", "mouth")):
+    add_part("mouth." + key, [bpy.data.objects[obj_name]], "mouth", shading, group="mouth." + key)
+
+bubble_anchor = bpy.data.objects["BubbleAnchor"]
+add_anchor("bubble", model_matrix(bubble_anchor), "head", "bone")
+add_part("bubble", list(props.bubble.children), "bubble", "bubble", group="bubble")
+
+# ---- outfit ---------------------------------------------------------------------------------
+
+identity_anchor("torsoRest", "torso")
+
+
+def scarf_paint(local, model):
+    """Blue on the right, violet on the left: matcap A to B along x."""
+    paint = np.zeros((len(local), 4))
+    paint[:, 0] = np.clip((model[:, 0] + 0.5) / 1.0, 0, 1)
+    paint[:, 3] = 1
+    return paint
+
+
+add_part("scarf", [bpy.data.objects["Scarf"]], "torsoRest", "scarf", paint=scarf_paint)
+add_part("pearl", [bpy.data.objects["Pearl"]], "torsoRest", "pearl")
+add_part("strap", [bpy.data.objects["Strap"]], "torsoRest", "strap")
+add_part("pouch", [bpy.data.objects["Pouch"]], "torsoRest", "pouch")
+add_part("pouchMark", [bpy.data.objects["PouchFrame"], bpy.data.objects["PouchTick"]], "torsoRest", "white")
+
+for index, pivot in enumerate(character.tails):
+    side = "Left" if index == 0 else "Right"
+    add_anchor("tail" + side, model_matrix(pivot), "torso", "bone")
+    tail_objects = list(pivot.children)
+    length = 0.72
+
+    def tail_paint(local, model, length=length):
+        """Pink at the tip, violet, blue at the knot: A to B by red, then to C by green."""
+        s = np.clip(1 + local[:, 1] / length, 0, 1)
+        paint = np.zeros((len(local), 4))
+        paint[:, 0] = np.clip(s / 0.5, 0, 1)
+        paint[:, 1] = np.clip((s - 0.5) / 0.5, 0, 1)
+        paint[:, 3] = 1
+        return paint
+
+    add_part("tail" + side, tail_objects, "tail" + side, "tail", paint=tail_paint)
+
+# ---- props ----------------------------------------------------------------------------------
+
+for index, hand in enumerate(character.hands):
+    side = "Left" if index == 0 else "Right"
+    add_anchor("hand" + side, model_matrix(hand), "arm" + side, "bone")
+    dumbbell = props.dumbbells[index]
+    pieces = list(dumbbell.children)
+    bars = [piece for piece in pieces if "Bar" in piece.data.materials[0].name]
+    weights_ = [piece for piece in pieces if piece not in bars]
+    add_part("dumbbellBar" + side, bars, "hand" + side, "strap", group="dumbbell" + side)
+    add_part("dumbbellWeights" + side, weights_, "hand" + side, "dumbbell", group="dumbbell" + side)
+
+add_anchor("laptop", model_matrix(props.laptop), None, "free")
+add_anchor("laptopLid", model_matrix(props.lid), "laptop", "anchor")
+add_part("laptopBase", [bpy.data.objects["LaptopBase"]], "laptop", "laptopShell", group="laptop")
+add_part("laptopLid", [bpy.data.objects["LaptopLidShell"]], "laptopLid", "laptopShell", group="laptop")
+add_part("laptopScreen", [bpy.data.objects["LaptopScreen"]], "laptopLid", "screen", group="laptop")
+add_part("laptopMark", [bpy.data.objects["LaptopMark"]], "laptopLid", "white", group="laptop")
+
+
+def free_part(name, obj, shading):
+    """A loose prop, stored around its own origin with its own rotation removed."""
+    obj.location = (0, 0, 0)
+    obj.rotation_mode = "XYZ"
+    obj.rotation_euler = (0, 0, 0)
+    obj.scale = (1, 1, 1)
+    bpy.context.view_layer.update()
+    add_anchor(name, np.eye(4), None, "free")
+    add_part(name, [obj], name, shading)
+
+
+free_part("glyph.z", props.letters["z"][0], "letter")
+free_part("glyph.Z", props.letters["Z"][0], "letter")
+free_part("glyph.question", props.question, "letter")
+free_part("sparkle", props.sparkles[0], "sparkle")
+free_part("drop", props.drops[0], "sweat")
+free_part("confetti", props.confetti[0], "matte")
+free_part("heart", props.heart, "heart")
+
+manifest = {
+    "frame": {"width": FRAME_WIDTH, "groundFraction": GROUND_FRACTION, "tiltDegrees": Studio.TILT,
+              "bodyHeight": 2.3},
+    "bones": bones,
+    "anchors": anchors,
+    "parts": parts,
+    "matcapCrop": 0.98,
+}
+
+# ---- matcaps --------------------------------------------------------------------------------
+
+MATCAPS = {
+    "skinWhite": lambda: materials.solid("mSkinWhite", materials.WHITE, materials.SKIN),
+    "skinCool": lambda: materials.solid("mSkinCool", materials.COOL, materials.SKIN),
+    "skinBlush": lambda: materials.solid("mSkinBlush", materials.BLUSH, materials.SKIN),
+    "eye": lambda: materials.solid("mEye", (0.012, 0.012, 0.045, 1), dict(Roughness=0.05, Coat_Weight=1.0, Coat_Roughness=0.02)),
+    "ink": lambda: materials.soft("mInk", materials.INK, roughness=0.45),
+    "mouth": lambda: materials.soft("mMouth", materials.MOUTH, roughness=0.4, subsurface=0.4),
+    "tongue": lambda: materials.soft("mTongue", materials.TONGUE, roughness=0.45, subsurface=0.5),
+    "scarfBlue": lambda: materials.solid("mScarfBlue", materials.SCARF_BLUE, materials.SATIN),
+    "scarfViolet": lambda: materials.solid("mScarfViolet", materials.SCARF_VIOLET, materials.SATIN),
+    "pearl": lambda: materials.glossy("mPearl", materials.PEARL),
+    "strap": lambda: materials.soft("mStrap", materials.STRAP, roughness=0.5),
+    "pouch": lambda: materials.soft("mPouch", materials.POUCH, roughness=0.42, subsurface=0.2),
+    "tailPink": lambda: materials.solid("mTailPink", materials.SCARF_PINK, materials.TAIL, emission=True),
+    "tailViolet": lambda: materials.solid("mTailViolet", materials.SCARF_VIOLET, materials.TAIL, emission=True),
+    "tailBlue": lambda: materials.solid("mTailBlue", materials.SCARF_BLUE, materials.TAIL, emission=True),
+    "laptopShell": lambda: materials.soft("mLaptop", (0.80, 0.80, 0.90, 1), roughness=0.3),
+    "dumbbell": lambda: materials.glossy("mDumbbell", (0.40, 0.42, 0.98, 1), coat=0.6),
+    "letter": lambda: bpy.data.materials["Letterz"],
+    "sweat": lambda: materials.glossy("mSweat", (0.55, 0.80, 1.0, 1), coat=1.0),
+    "matte": lambda: materials.soft("mMatte", (1, 1, 1, 1), roughness=0.5),
+    "bubble": lambda: bpy.data.materials["BubbleFilm"],
+    "heart": lambda: bpy.data.materials["HeartPink"],
+}
+
+if not arguments.skip_matcaps:
+    started = time.time()
+    studio.setup_render(arguments.matcap_size, arguments.matcap_size, arguments.matcap_samples)
+    scene.cycles.film_transparent_glass = True
+    for obj in list(bpy.data.objects):
+        if obj.type in ("MESH", "CURVE", "FONT"):
+            obj.hide_render = True
+    radius = 0.6
+    centre = space.point((0, 1.15, 0))
+    bpy.ops.mesh.primitive_uv_sphere_add(segments=192, ring_count=96, radius=radius, location=centre)
+    ball = bpy.context.active_object
+    ball.data.shade_smooth()
+    ball.hide_render = False
+    camera = studio.camera
+    direction = camera.matrix_world.to_3x3() @ space.Vector((0, 0, -1))
+    camera.location = centre - direction * 10
+    camera.data.ortho_scale = 2 * radius * manifest["matcapCrop"]
+    camera.data.shift_x = 0
+    camera.data.shift_y = 0
+    for key, build in MATCAPS.items():
+        ball.data.materials.clear()
+        ball.data.materials.append(build())
+        scene.render.filepath = os.path.join(OUT, "matcaps", key + ".png")
+        bpy.ops.render.render(write_still=True)
+    print(f"{len(MATCAPS)} matcaps in {time.time() - started:.1f}s")
+
+with open(os.path.join(OUT, "buddy.bin"), "wb") as handle:
+    handle.write(blob)
+with open(os.path.join(OUT, "buddy.json"), "w") as handle:
+    json.dump(manifest, handle, indent=1)
+print(f"exported {len(parts)} parts, {len(blob) / 1e6:.1f} MB")
+
+if arguments.reference:
+    for obj in bpy.data.objects:
+        obj.hide_render = obj.type == "MESH" and obj.name not in ("SkinBake",) and obj.parent is None and obj.name != "ContactShadow"
+    print("reference render skipped: use render_still.py")

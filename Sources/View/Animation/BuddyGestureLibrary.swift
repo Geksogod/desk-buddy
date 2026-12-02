@@ -1,0 +1,8 @@
+/// Every gesture the buddy knows. A new gesture needs a class and one line here.
+final class BuddyGestureLibrary {
+    func gestures() -> [BuddyGesture] {
+        [WaveGesture(), GiggleGesture(), CelebrateGesture(), YawnGesture(), LookAroundGesture(), ThinkGesture(),
+         DanceGesture(), StartleGesture(), PettedGesture(), NodGesture(), StretchGesture(), ShiverGesture(), FanGesture(),
+         DozeGesture(), TiltGesture(), PeekGesture(), ClapGesture(), BounceGesture(), SneezeGesture()]
+    }
+}

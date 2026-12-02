@@ -1,0 +1,32 @@
+name: Bug report
+description: Something the buddy does that it shouldn't (or doesn't do that it should).
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What did you do, what did you expect, and what did the buddy do instead?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: How can we see it?
+      description: Steps to make it happen again, as exactly as you can.
+      placeholder: |
+        1. Put the buddy on a window
+        2. Minimize the window
+        3. …
+  - type: input
+    id: macos
+    attributes:
+      label: macOS version and Mac
+      placeholder: macOS 15.2, MacBook Air M2, one external display
+    validations:
+      required: true
+  - type: textarea
+    id: trace
+    attributes:
+      label: Trace or recording
+      description: A screen recording, or `trace.log` from running the app with `DB_TRACE=/tmp/trace` (see docs/DEVELOPMENT.md).

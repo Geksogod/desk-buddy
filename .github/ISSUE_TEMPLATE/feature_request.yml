@@ -1,0 +1,16 @@
+name: Idea
+description: Something new the buddy could do.
+labels: [idea]
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: The idea
+      description: What would the buddy do, and when? What would make it feel more alive or more helpful?
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: Why
+      description: The moment in your day when this would make you smile or help you.

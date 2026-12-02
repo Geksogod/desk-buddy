@@ -1,0 +1,66 @@
+# Features
+
+Everything Desk Buddy does, in one place. ← Back to the [README](../README.md).
+
+## Living with it
+
+- **Look**: its eyes and head follow your pointer. Clicks elsewhere on the screen get a glance.
+- **Click** it: it giggles. Click twice quickly: it hops. Three times: it celebrates.
+- **Pet** it: stroke back and forth over its head with the pointer. It blushes, melts, and hearts float up.
+- **Pick it up**: drag it. It dangles and swings from the pointer, kicking at first, sometimes calming down to just
+  dangle. Let go gently and it drops; fling it and it flies, tumbles, bounces off the screen edges and lands on whatever
+  is below (a window top or the floor).
+- **Falls**: coming down tumbling, it hits the ground on its side and lies there dazed with stars circling its head,
+  then props itself up, sits up, hops to its feet and shakes it off. Dropped from high up, it lands on its bottom with
+  its legs in the air. Jumps always land on the feet.
+- **Windows**: it stands on window tops. Move the window and it rides along. Yank it away, hide it or close it, and the
+  buddy is left in the air and falls to whatever is below.
+- **Other screens**: it flies over to your other display now and then, or when you ask it to.
+- **Away**: after 5 minutes without input it yawns and naps sitting up; after 20 minutes it lies down, curled up, with
+  a nose bubble. Any input wakes it.
+
+## Your files
+
+- Drag files from Finder (or anywhere) onto it. It stops, reaches up for them, catches them with a giggle and holds them
+  in its arms, showing a preview. Several files make a little stack with a count.
+- It keeps them while it walks, jumps, flies and gets thrown around, and sets them down beside it while it works on its
+  laptop or works out.
+- Drag them off it to drop them anywhere (Finder moves or copies them as usual). Right-click for **Open**,
+  **Show in Finder** and **Let Go**. The files themselves stay where they are until you drag them somewhere.
+
+## Focus and breaks
+
+- Right-click it (or click the smiling face in the menu bar) for the menu: focus sessions, breaks, today's progress,
+  work out, go to the other screen, roam on/off, size, sound, launch at login, hide, quit.
+- **Focus for 25 / 50 minutes**: it sits down with its laptop and types, glancing up at you now and then. When the
+  session ends it celebrates and starts a break: a workout with jumping jacks, squats and dumbbells.
+- After 50 minutes at the computer without a pause, it suggests a stretch.
+
+## Personality
+
+- **Never the same twice**: every activity comes in several styles, often mirrored:
+  - standing with its weight on one leg, hands behind its back, or leaning in curiously;
+  - sitting with legs out, swinging its feet, leaning back on its hands, hugging its knees, or cross-legged;
+  - a bouncy walk when lively, a tired shuffle when not; tucked or star jumps; landings as deep as the impact;
+  - gliding or paddling through the air; napping chin down or with its head fallen to one side.
+- Every gesture plays with either hand, a little bigger or smaller, quicker or slower: waving, giggling, celebrating,
+  dancing, thinking, stretching, a curious head tilt, peeking over its shoulder, clapping, happy bounces, a sneeze.
+- **Never quite still**: weight, sway and head drift without ever repeating. It fidgets (taps a foot, tilts its head,
+  looks down, rocks on its heels, sighs, stretches its neck, changes how it stands or sits), meets your eyes with a slow
+  blink, and its resting face changes. Its ears flick on their own and perk up or droop with its mood; its eyes dart
+  and blink on big glances.
+- **A mind of its own**: it looks where it is going before it goes, never does the same idle thing twice in a row, picks
+  places close by more often than far ones, and stays a while once it arrives. Far places are flown to at an easy pace.
+
+## Time of day and weather
+
+- **Time of day**: mornings it is groggy and sleepy: heavy eyelids, yawns, stretches, nodding off and jerking awake. In
+  the day it is lively. In the evening it gets a bit tired and at night tired: it roams and jumps less, walks slower,
+  sits more and longer, slouches a little and blinks slowly.
+- **Weather**: it knows the weather outside ([Open-Meteo](https://open-meteo.com), for the main city of your Mac's time
+  zone; no location permission, only those approximate coordinates are sent, every 30 minutes).
+  - Rain: now and then a drop lands on its head and it blinks. Snow: icy flakes drift past.
+  - Thunderstorm: a clap makes it jump now and then.
+  - Hot: it sweats and fans itself. Cold: rosy cheeks, shivers and the odd sneeze.
+  - Grey, wet and hot days take a little energy, sunny ones give some. It mentions rain, snow and storms when they
+    start, and the weather in its greeting.

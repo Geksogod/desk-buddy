@@ -1,0 +1,120 @@
+import Foundation
+
+/// What the body is doing, as decided by the brain. The view has a pose for each.
+struct BuddyActivity {
+    static let stand = "stand"
+    static let walk = "walk"
+    static let sit = "sit"
+    static let work = "work"
+    static let workout = "workout"
+    static let nap = "nap"
+    static let deepSleep = "deepSleep"
+    /// Crouching before a jump.
+    static let crouch = "crouch"
+    /// In the air: jumping, falling, thrown.
+    static let air = "air"
+    /// Just landed: absorbing the impact.
+    static let land = "land"
+    /// Picked up by the pointer.
+    static let held = "held"
+    /// Knocked off its feet by a fall: lies on its side (or sits where it landed), dazed, then gets up.
+    static let fallen = "fallen"
+    /// Flying on its little ear-wings, to places too high or too far to jump to.
+    static let float = "float"
+
+    private init() {}
+}
+
+/// Short things the body does on top of what it is doing.
+struct BuddyGestureKind {
+    static let wave = "wave"
+    static let giggle = "giggle"
+    static let celebrate = "celebrate"
+    static let yawn = "yawn"
+    static let lookAround = "lookAround"
+    static let think = "think"
+    static let dance = "dance"
+    static let startle = "startle"
+    static let petted = "petted"
+    static let nod = "nod"
+    static let stretch = "stretch"
+    /// Cold: hugs itself and trembles.
+    static let shiver = "shiver"
+    /// Hot: fans its face with a hand.
+    static let fan = "fan"
+    /// Tired: the eyes close, the head drops, and it jerks awake.
+    static let doze = "doze"
+    /// Tips its head to one side, curious.
+    static let tilt = "tilt"
+    /// Looks back over its shoulder.
+    static let peek = "peek"
+    /// Claps its little hands.
+    static let clap = "clap"
+    /// A couple of happy bounces on the spot.
+    static let bounce = "bounce"
+    /// Ah... ah... choo!
+    static let sneeze = "sneeze"
+
+    private init() {}
+}
+
+/// Moments the view reacts to: a gesture starts, the body lands, takes off, is grabbed, hits a wall.
+struct BuddyBodyEventKind {
+    static let gesture = "gesture"
+    static let land = "land"
+    static let takeOff = "takeOff"
+    static let grab = "grab"
+    static let bump = "bump"
+    static let boop = "boop"
+    /// Caught files dropped on it (`amount` is how many), or got them back after a drag that went nowhere.
+    static let catchItem = "catchItem"
+
+    private init() {}
+}
+
+struct BuddyBodyEvent {
+    let kind: String
+    /// The gesture name for `gesture`.
+    let name: String
+    /// Strength: impact speed in body heights per second, and so on.
+    let amount: Double
+}
+
+/// How the body feels in the air: a happy jump, or a surprised fall or throw.
+struct BuddyAirMood {
+    static let jump = "jump"
+    static let fall = "fall"
+    static let thrown = "thrown"
+
+    private init() {}
+}
+
+/// The state of the body for one frame. Positions are screen points, y up; the point is under the feet.
+struct BuddyBody {
+    var x: Double = 0
+    var y: Double = 0
+    var velocityX: Double = 0
+    var velocityY: Double = 0
+    var activity = BuddyActivity.stand
+    /// -1 faces left, 1 faces right, 0 faces the viewer.
+    var facing = 0
+    /// Roll of the body in the air, radians. Knocked off its feet: the roll it hit the ground with, within ±π.
+    var tumble: Double = 0
+    /// Knocked off its feet: 1 or -1 lies on that side (the sign of the roll), 0 landed on its bottom.
+    var fallSide = 0
+    /// 0...1 before a jump.
+    var crouch: Double = 0
+    var airMood = BuddyAirMood.jump
+    /// Where the buddy looks, in screen points; nil looks at the viewer.
+    var lookAt: (x: Double, y: Double)?
+    /// The pointer is over the buddy.
+    var isHovered = false
+    /// The user is being affectionate (petting): cheeks glow, face melts.
+    var affection: Double = 0
+    /// How many files the buddy holds in its arms; 0 when its hands are empty.
+    var holding = 0
+    /// Files are being dragged over the buddy: it reaches out for them.
+    var isOffered = false
+    /// How lively it feels (time of day, weather), and the weather it knows about.
+    var mood = BuddyMood()
+}
