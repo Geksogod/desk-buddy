@@ -35,6 +35,10 @@ struct BuddyEffectKind {
     static let pollen = "pollen"
     /// Forest fairy: a butterfly flitting along `BuddyButterflyFlight` around the cue's position (the head).
     static let butterfly = "butterfly"
+    /// Bellplume: a music note floating up, swaying, in gold, coral or pink.
+    static let note = "note"
+    /// Bellplume: a gold chime sparkling off a ringing bell.
+    static let glow = "glow"
 
     private init() {}
 }

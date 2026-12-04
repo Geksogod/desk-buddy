@@ -91,7 +91,7 @@ final class BuddyMatcapMaterials {
 
     /// Pinker cheeks while the buddy is being petted: 0 is normal, 1 is fully flushed.
     func setBlush(_ amount: Float) {
-        for skin in ["skin", "skinFairy"] {
+        for skin in ["skin", "skinFairy", "skinBellplume"] {
             _cache[skin]?.setValue(NSNumber(value: 1 + amount * 0.8), forKey: "blushBoost")
         }
     }
@@ -101,6 +101,9 @@ final class BuddyMatcapMaterials {
         switch shading {
         case "skin": return ("skinWhite", "skinCool", "skinBlush", 0.75)
         case "skinFairy": return ("skinWhite", "skinCream", "skinBlush", 0.75)
+        case "skinBellplume": return ("skinWhite", "skinWhite", "skinBlush", 0.75)
+        case "hair": return ("hairPink", "hairPeach", "hairGold", 0)
+        case "plume": return ("plumeGold", "plumeLight", nil, 0)
         case "leaf": return ("leafDark", "leafLight", nil, 0)
         case "wing": return ("wingFilm", "wingGlow", nil, 0)
         case "wingVein": return ("matte", nil, nil, 0)

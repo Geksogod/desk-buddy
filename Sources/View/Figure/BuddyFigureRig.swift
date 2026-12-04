@@ -84,6 +84,7 @@ final class BuddyFigureRig {
         setExpression(BuddyExpression.smile)
         setOutfit(BuddySkin.classic)
         setWings(sweep: 0, lift: 0)
+        setBellMics(left: 0, right: 0)
         setLaptop(scale: 0, lid: 0, facing: 0)
         setDumbbells(0)
         setBubble(0)
@@ -192,7 +193,26 @@ final class BuddyFigureRig {
         }
     }
 
+    /// Bellplume's twin tails, turned where they are tied: `outward` swings each away from the head (radians, level with
+    /// it near 1.4), `back` swings it behind the head.
+    func setPigtails(left: (outward: Float, back: Float), right: (outward: Float, back: Float)) {
+        for (name, side, angles) in [("pigtailLeft", Float(1), left), ("pigtailRight", Float(-1), right)] {
+            guard let node = _figure.anchors[name], let rest = _rest[name] else { continue }
+            let turn = simd_quatf(angle: angles.back, axis: SIMD3(1, 0, 0)) * simd_quatf(angle: angles.outward * side, axis: SIMD3(0, 0, 1))
+            node.simdTransform = rest * simd_float4x4(turn)
+        }
+    }
+
     // MARK: - Props
+
+    /// Bellplume's bell mics, one for each hand: they pop in and out with a little overshoot.
+    func setBellMics(left: Float, right: Float) {
+        for (side, amount) in [("Left", left), ("Right", right)] {
+            guard let group = _figure.groups["bellMic\(side)"] else { continue }
+            group.isHidden = amount <= 0.002
+            group.simdScale = SIMD3(repeating: max(0.001, amount.overshoot))
+        }
+    }
 
     /// Sits on the lap, screen towards the buddy; `lid` 0 is shut, 1 open.
     func setLaptop(scale: Float, lid: Float, facing: Float) {
