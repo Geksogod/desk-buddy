@@ -25,6 +25,18 @@ struct BuddyActivity {
     private init() {}
 }
 
+/// The outfits the buddy can wear. Each has its own look, and a few things only it does.
+struct BuddySkin {
+    /// The scarf, the pouch and little ear-wings.
+    static let classic = "classic"
+    /// A cape of leaves, an acorn bag, a sprout on its head, and real wings it flies on.
+    static let forestFairy = "forestFairy"
+    /// In the order the menu lists them.
+    static let all = [classic, forestFairy]
+
+    private init() {}
+}
+
 /// Short things the body does on top of what it is doing.
 struct BuddyGestureKind {
     static let wave = "wave"
@@ -54,6 +66,16 @@ struct BuddyGestureKind {
     static let bounce = "bounce"
     /// Ah... ah... choo!
     static let sneeze = "sneeze"
+    /// Forest fairy: rises on its wings, hovers a moment with its legs dangling, and floats back down.
+    static let flutter = "flutter"
+    /// Forest fairy: a leaf drifts down; it watches it all the way and catches it.
+    static let catchLeaf = "catchLeaf"
+    /// Forest fairy: a butterfly flits around its head, boops its nose and flies off; it waves goodbye.
+    static let butterfly = "butterfly"
+    /// Forest fairy: swirls a hand like a wand, trailing fairy dust, and petals rain down.
+    static let fairyDust = "fairyDust"
+    /// Forest fairy: spreads its wings wide, stretches, and gives them a shake.
+    static let wingStretch = "wingStretch"
 
     private init() {}
 }

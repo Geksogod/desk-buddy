@@ -15,6 +15,20 @@ PEARL = (0.86, 0.90, 1.0, 1)
 POUCH = (0.36, 0.30, 0.84, 1)
 STRAP = (0.10, 0.10, 0.22, 1)
 
+# The forest fairy: leaf greens, cream, acorn brown, a daisy, and wings like a dragonfly's.
+CREAM = (1.0, 0.93, 0.80, 1)
+LEAF_DARK = (0.155, 0.323, 0.076, 1)
+LEAF_LIGHT = (0.462, 0.604, 0.195, 1)
+LEAF_VEIN = (0.50, 0.66, 0.22, 1)
+PETAL = (1.0, 0.985, 0.95, 1)
+DAISY_CENTRE = (1.0, 0.66, 0.08, 1)
+ACORN = (0.485, 0.195, 0.048, 1)
+ACORN_CAP = (0.23, 0.11, 0.04, 1)
+LEATHER = (0.20, 0.085, 0.03, 1)
+WING_FILM = (0.86, 0.96, 0.93, 1)
+WING_GLOW = (1.0, 0.84, 0.52, 1)
+BUTTERFLY = (1.0, 0.42, 0.55, 1)
+
 
 def _principled(name):
     material = bpy.data.materials.new(name)
@@ -34,6 +48,10 @@ SKIN = dict(Roughness=0.46, Subsurface_Weight=1.0, Subsurface_Radius=(1.0, 0.72,
             Sheen_Weight=0.25, Sheen_Tint=(0.78, 0.80, 1.0, 1), Coat_Weight=0.06)
 SATIN = dict(Roughness=0.62, Sheen_Weight=1.0, Sheen_Tint=(0.75, 0.85, 1.0, 1), Subsurface_Weight=0.3,
              Subsurface_Radius=(0.4, 0.5, 1.0), Subsurface_Scale=0.03)
+LEAF = dict(Roughness=0.48, Subsurface_Weight=0.3, Subsurface_Radius=(0.6, 1.0, 0.3), Subsurface_Scale=0.03,
+            Sheen_Weight=0.35, Sheen_Tint=(0.9, 1.0, 0.8, 1), Coat_Weight=0.12)
+FILM = dict(Roughness=0.12, Coat_Weight=1.0, Coat_Roughness=0.03, Sheen_Weight=0.6, Sheen_Tint=(1.0, 0.9, 1.0, 1),
+            Emission_Strength=0.35)
 TAIL = dict(Roughness=0.5, Sheen_Weight=1.0, Emission_Strength=0.25, Subsurface_Weight=0.4,
             Subsurface_Radius=(1.0, 0.6, 1.0), Subsurface_Scale=0.05)
 

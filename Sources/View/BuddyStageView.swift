@@ -111,6 +111,10 @@ final class BuddyStageView: NSView, BuddyViewing {
         _caption.setBottom(max(2, size.height * groundFraction - 26))
     }
 
+    func setSkin(_ skin: String, animated: Bool) {
+        _poser.setSkin(skin, animated: animated)
+    }
+
     func setVisible(_ isVisible: Bool) {
         _isVisible = isVisible
         if isVisible {

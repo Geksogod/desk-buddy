@@ -59,7 +59,8 @@ final class BuddyGesturePlayer {
         pose = moved(pose, by: current, at: clock)
         for cue in current.gesture.cues(from: t - step * current.style.tempo, to: t) {
             let position = current.style.isMirrored ? SIMD3(-cue.position.x, cue.position.y, cue.position.z) : cue.position
-            _effects.spawn(BuddyEffectCue(kind: cue.kind, position: position, size: cue.size))
+            _effects.spawn(BuddyEffectCue(kind: cue.kind, position: position, size: cue.size,
+                                          isMirrored: current.style.isMirrored, tempo: current.style.tempo))
         }
     }
 
