@@ -489,6 +489,45 @@ do {
     results.append(("time of day", s.failures))
 }
 
+do {
+    var s = Scenario()
+    // The forest fairy flies on its wings more often than the classic buddy, does its own little things, and like
+    // any flight its flights never jump from place to place.
+    let fairyGestures: Set<String> = [BuddyGestureKind.flutter, BuddyGestureKind.catchLeaf, BuddyGestureKind.butterfly,
+                                      BuddyGestureKind.fairyDust, BuddyGestureKind.wingStretch]
+    var flights: [String: Int] = [:]
+    var seen: [String: Set<String>] = [:]
+    var fastest = 0.0
+    for skin in BuddySkin.all {
+        let brain = BuddyBrain(random: SeededRandom(9))
+        brain.skin = skin
+        brain.setBodyHeight(150)
+        brain.updateWorld(world())
+        brain.place(x: 1300, y: 74)
+        var count = 0
+        var kinds: Set<String> = []
+        var last = (x: brain.body.x, y: brain.body.y)
+        var wasFloating = false
+        run(brain, seconds: 1800) { _ in
+            for event in brain.drainEvents() where event.kind == BuddyBodyEventKind.gesture { kinds.insert(event.name) }
+            let floating = brain.state == BuddyMotionState.floating
+            if floating && !wasFloating { count += 1 }
+            if floating { fastest = max(fastest, hypot(brain.body.x - last.x, brain.body.y - last.y) * 120) }
+            wasFloating = floating
+            last = (brain.body.x, brain.body.y)
+        }
+        flights[skin] = count
+        seen[skin] = kinds
+    }
+    let fairyFlights = flights[BuddySkin.forestFairy] ?? 0, classicFlights = flights[BuddySkin.classic] ?? 0
+    s.expect(fairyFlights > classicFlights * 2 && fairyFlights >= 6, "fairy flies more: \(fairyFlights) vs \(classicFlights)")
+    let fairyOwn = (seen[BuddySkin.forestFairy] ?? []).intersection(fairyGestures)
+    s.expect(fairyOwn.count >= 3, "fairy does its own gestures, saw \(fairyOwn.sorted())")
+    s.expect((seen[BuddySkin.classic] ?? []).intersection(fairyGestures).isEmpty, "classic never does fairy gestures")
+    s.expect(fastest < 150 * 23, "flights stay smooth, fastest \(Int(fastest)) pt/s")
+    results.append(("forest fairy: \(fairyFlights) flights vs \(classicFlights), own gestures \(fairyOwn.count)", s.failures))
+}
+
 var failed = 0
 for (name, failures) in results {
     if failures.isEmpty {

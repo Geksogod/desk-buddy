@@ -80,7 +80,7 @@ final class BuddyMatcapMaterials {
         material.setValue(NSValue(scnVector4: SCNVector4(colour.redComponent.linear, colour.greenComponent.linear,
                                                          colour.blueComponent.linear, colour.alphaComponent)),
                           forKey: "tint")
-        if shading == "bubble" {
+        if shading == "bubble" || shading == "wing" {
             material.blendMode = .alpha
             material.writesToDepthBuffer = false
             material.transparencyMode = .singleLayer
@@ -91,13 +91,19 @@ final class BuddyMatcapMaterials {
 
     /// Pinker cheeks while the buddy is being petted: 0 is normal, 1 is fully flushed.
     func setBlush(_ amount: Float) {
-        _cache["skin"]?.setValue(NSNumber(value: 1 + amount * 0.8), forKey: "blushBoost")
+        for skin in ["skin", "skinFairy"] {
+            _cache[skin]?.setValue(NSNumber(value: 1 + amount * 0.8), forKey: "blushBoost")
+        }
     }
 
     /// Matcaps A, B, C and how strongly the baked occlusion darkens it.
     private func recipe(for shading: String) -> (String, String?, String?, Float) {
         switch shading {
         case "skin": return ("skinWhite", "skinCool", "skinBlush", 0.75)
+        case "skinFairy": return ("skinWhite", "skinCream", "skinBlush", 0.75)
+        case "leaf": return ("leafDark", "leafLight", nil, 0)
+        case "wing": return ("wingFilm", "wingGlow", nil, 0)
+        case "wingVein": return ("matte", nil, nil, 0)
         case "scarf": return ("scarfBlue", "scarfViolet", nil, 0)
         case "tail": return ("tailPink", "tailViolet", "tailBlue", 0)
         case "white", "screen", "sparkle": return ("matte", nil, nil, 0)
@@ -111,6 +117,9 @@ final class BuddyMatcapMaterials {
         case "white": return NSColor(white: 1.25, alpha: 1)
         case "screen": return NSColor(srgbRed: 0.80, green: 0.90, blue: 1.0, alpha: 1)
         case "sparkle": return NSColor(srgbRed: 1.0, green: 0.88, blue: 0.48, alpha: 1)
+        // The wings are thin film: mostly see-through, the veins a warm glow.
+        case "wing": return NSColor(srgbRed: 1.0, green: 1.0, blue: 1.0, alpha: 0.42)
+        case "wingVein": return NSColor(srgbRed: 1.2, green: 1.1, blue: 0.82, alpha: 1)
         default: return nil
         }
     }

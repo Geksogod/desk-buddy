@@ -41,7 +41,8 @@ SCARF_Y = 0.69
 HAND = (0.67, 0.19, 0.11)
 
 
-def body():
+def body(ears=True):
+    """The soft shapes of the body. Without ears for the forest fairy, who flies on real wings instead."""
     shapes = [
         Ellipsoid("head", (0, 1.25, 0), (0.70, 0.59, 0.63)),
         Ellipsoid("torso", (0, 0.47, 0), (0.33, 0.36, 0.29), blend=0.07),
@@ -58,7 +59,7 @@ def body():
         # Cheeks widen the lower half of the head.
         shapes.append(Ellipsoid("head", (0.29 * side, 1.10, 0.08), (0.43, 0.37, 0.46), blend=0.14))
         # Ears: small flat wings swept back and a little down.
-        ear = [((0.58 * side, 1.31, -0.08), 0.17), ((0.78 * side, 1.27, -0.24), 0.12),
+        ear = [] if not ears else [((0.58 * side, 1.31, -0.08), 0.17), ((0.78 * side, 1.27, -0.24), 0.12),
                ((0.90 * side, 1.19, -0.38), 0.07), ((0.95 * side, 1.10, -0.46), 0.03)]
         for index in range(len(ear) - 1):
             (a, ra), (b, rb) = ear[index], ear[index + 1]

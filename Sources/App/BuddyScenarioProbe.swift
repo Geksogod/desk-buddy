@@ -3,7 +3,8 @@ import Metal
 import SceneKit
 
 /// Plays a scripted scene through the real poser off screen and saves frames, to check motion without a window.
-///   DB_SCENE_OUT=/folder DB_SCENE=tour|gestures|look|fly|hold|mood|fall|variety "…/DeskBuddy"
+///   DB_SCENE_OUT=/folder DB_SCENE=tour|gestures|look|fly|hold|mood|fall|variety|fairy "…/DeskBuddy"
+/// DB_SKIN=forestFairy dresses it in another outfit (the fairy scene wears the forest fairy anyway).
 /// The hold scene shows the icons of the files in DB_HOLD (paths separated by ":"). DB_SCENE_SIZE sets the
 /// picture size in pixels (480). The show-… scenes (show-hello, show-walk, show-jump, show-fall, show-hold,
 /// show-focus, show-sleep, show-pet, show-party) save 25 frames a second, for the animations in the README.
@@ -43,6 +44,8 @@ final class BuddyScenarioProbe {
         let kinematics = BuddyKinematics(torsoPivot: figure.pivots["torso"] ?? .zero, headPivot: figure.pivots["head"] ?? .zero)
         let poser = BuddyPoser(rig: rig, effects: effects, kinematics: kinematics, gestures: BuddyGestureLibrary().gestures(),
                                onAffection: { materials.setBlush($0) })
+        let skin = scene == "fairy" ? BuddySkin.forestFairy : (environment["DB_SKIN"] ?? BuddySkin.classic)
+        poser.setSkin(BuddySkin.all.contains(skin) ? skin : BuddySkin.classic, animated: false)
         let renderer = SCNRenderer(device: MTLCreateSystemDefaultDevice(), options: nil)
         renderer.scene = stage.scene
         renderer.pointOfView = stage.camera
@@ -324,6 +327,27 @@ final class BuddyScenarioProbe {
                 Step(label: "landing", duration: 0.6, shots: 2, setup: { b, _ in b.activity = BuddyActivity.land; b.facing = 0 },
                      events: [BuddyBodyEvent(kind: BuddyBodyEventKind.land, name: "", amount: 1.5)]),
             ]
+        case "fairy":
+            let stand: (inout BuddyBody, Double) -> Void = { b, _ in
+                b.activity = BuddyActivity.stand; b.velocityX = 0; b.velocityY = 0; b.facing = 0; b.x = 0; b.y = 0
+            }
+            var steps = [Step(label: "stand", duration: 1.5, shots: 1, setup: stand)]
+            for (kind, length, shots) in [(BuddyGestureKind.wingStretch, 2.9, 5), (BuddyGestureKind.flutter, 3.7, 6),
+                                          (BuddyGestureKind.catchLeaf, 4.5, 9), (BuddyGestureKind.butterfly, 5.6, 11),
+                                          (BuddyGestureKind.fairyDust, 3.1, 6)] {
+                steps.append(Step(label: kind, duration: length, shots: shots, setup: stand, events: gesture(kind)))
+            }
+            steps.append(Step(label: "fly", duration: 1.6, shots: 4, setup: { b, _ in b.activity = BuddyActivity.float; b.facing = 1 }))
+            steps.append(Step(label: "fly-front", duration: 1.2, shots: 2, setup: { b, _ in b.activity = BuddyActivity.float; b.facing = 0 }))
+            steps.append(Step(label: "land", duration: 0.8, shots: 1, setup: { b, _ in b.activity = BuddyActivity.land; b.facing = 0 },
+                              events: [BuddyBodyEvent(kind: BuddyBodyEventKind.land, name: "", amount: 1.5)]))
+            steps.append(Step(label: "jump", duration: 0.7, shots: 3, setup: { b, t in
+                b.activity = BuddyActivity.air; b.airMood = BuddyAirMood.jump; b.velocityY = 520 - 1500 * t }))
+            steps.append(Step(label: "dangle", duration: 1.4, shots: 2, setup: { b, t in
+                b.activity = BuddyActivity.held; b.velocityY = 0; b.x = 600 + 30 * sin(t * 3) }))
+            steps.append(Step(label: "celebrate", duration: 2.5, shots: 3, setup: stand, events: gesture(BuddyGestureKind.celebrate)))
+            steps.append(Step(label: "deep", duration: 3.5, shots: 1, setup: { b, _ in b.activity = BuddyActivity.deepSleep }))
+            return steps
         case "look":
             return [
                 Step(label: "look-right", duration: 1.0, shots: 1, setup: { b, _ in b.lookAt = (b.x + 500, b.y + 150) }),

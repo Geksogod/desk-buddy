@@ -44,6 +44,8 @@ struct BuddyAssetManifest: Decodable {
         let triangles: Slice
         let boneIndices: Slice?
         let boneWeights: Slice?
+        /// The outfit (`BuddySkin`) the part belongs to; nil for parts every outfit has (the face, the props).
+        let outfit: String?
     }
 
     let frame: Frame

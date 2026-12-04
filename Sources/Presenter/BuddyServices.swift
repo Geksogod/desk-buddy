@@ -12,6 +12,8 @@ protocol BuddySettingsStoring: AnyObject {
     var isSoundOn: Bool { get set }
     var isVisible: Bool { get set }
     var isRoaming: Bool { get set }
+    /// The outfit it wears (`BuddySkin`).
+    var skin: String { get set }
     /// Where the buddy stood last time, in screen points; nil on the first start.
     var lastPlace: (x: Double, y: Double)? { get set }
 }
