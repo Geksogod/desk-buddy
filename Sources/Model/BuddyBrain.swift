@@ -21,7 +21,7 @@ final class BuddyBrain {
     private(set) var body = BuddyBody()
     /// When off, the buddy never wanders or jumps on its own.
     var isRoaming = true
-    /// The outfit it wears (`BuddySkin`): the forest fairy flies more, and has gestures of its own.
+    /// The outfit it wears (`BuddySkin`): the forest fairy flies more; it and Bellplume have gestures of their own.
     var skin = BuddySkin.classic
     /// The files the buddy holds in its arms, in the order it caught them.
     private(set) var heldItems: [URL] = []
@@ -633,6 +633,13 @@ final class BuddyBrain {
                 : [BuddyGestureKind.flutter, BuddyGestureKind.catchLeaf, BuddyGestureKind.butterfly, BuddyGestureKind.fairyDust,
                    BuddyGestureKind.wingStretch, BuddyGestureKind.flutter, BuddyGestureKind.butterfly, BuddyGestureKind.catchLeaf]
         }
+        if skin == BuddySkin.bellplume {
+            // Music all day: dancing, listening, singing, ringing its bells. Quieter songs when tired.
+            choices += _mood.isTired
+                ? [BuddyGestureKind.listenMusic, BuddyGestureKind.listenMusic, BuddyGestureKind.sing]
+                : [BuddyGestureKind.idolDance, BuddyGestureKind.listenMusic, BuddyGestureKind.ringBells, BuddyGestureKind.sing,
+                   BuddyGestureKind.tailTwirl, BuddyGestureKind.idolDance, BuddyGestureKind.ringBells, BuddyGestureKind.listenMusic]
+        }
         if let weather = _mood.weather {
             if weather.isHot { choices += [BuddyGestureKind.fan, BuddyGestureKind.fan] }
             if weather.isCold { choices += [BuddyGestureKind.shiver, BuddyGestureKind.shiver, BuddyGestureKind.sneeze] }
@@ -1052,6 +1059,8 @@ final class BuddyBrain {
     private let _gestureLengths: [String: Double] = [
         BuddyGestureKind.flutter: 3.7, BuddyGestureKind.catchLeaf: 4.5, BuddyGestureKind.butterfly: 5.6,
         BuddyGestureKind.fairyDust: 3.1, BuddyGestureKind.wingStretch: 2.9,
+        BuddyGestureKind.idolDance: 6.1, BuddyGestureKind.listenMusic: 6.1, BuddyGestureKind.ringBells: 5.7,
+        BuddyGestureKind.sing: 5.3, BuddyGestureKind.tailTwirl: 3.5,
     ]
 
     private func event(_ kind: String, amount: Double) {

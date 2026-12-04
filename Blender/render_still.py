@@ -1,7 +1,7 @@
 """Renders one still of the character.
 
     Blender -b --factory-startup --python render_still.py -- --out out/still.png [--size 900] [--samples 128]
-        [--outfit classic|fairy] [--turn degrees]
+        [--outfit classic|fairy|bellplume] [--turn degrees]
 """
 
 import argparse
@@ -15,6 +15,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from buddy import space  # noqa: E402
 from buddy.character import Character  # noqa: E402
 from buddy.fairy import FairyOutfit  # noqa: E402
+from buddy.bellplume import BellplumeOutfit  # noqa: E402
 from buddy.studio import Studio  # noqa: E402
 
 parser = argparse.ArgumentParser()
@@ -23,7 +24,7 @@ parser.add_argument("--size", type=int, default=900)
 parser.add_argument("--samples", type=int, default=128)
 parser.add_argument("--pose", default="wave")
 parser.add_argument("--save")
-parser.add_argument("--outfit", default="classic", choices=["classic", "fairy"])
+parser.add_argument("--outfit", default="classic", choices=["classic", "fairy", "bellplume"])
 parser.add_argument("--turn", type=float, default=0.0, help="extra turn of the whole body, degrees (180 shows the back)")
 arguments = parser.parse_args(sys.argv[sys.argv.index("--") + 1:])
 
@@ -33,8 +34,14 @@ scene = bpy.context.scene
 collection = scene.collection
 character = Character(collection)
 studio = Studio(scene, collection)
-if arguments.outfit == "fairy":
-    FairyOutfit(character)
+if arguments.outfit != "classic":
+    outfit = FairyOutfit(character) if arguments.outfit == "fairy" else BellplumeOutfit(character)
+    if arguments.outfit == "bellplume":
+        for mic in outfit.mics.values():
+            for obj in mic.values():
+                obj.hide_render = True
+        for obj in (outfit.prop_note, outfit.prop_notes):
+            obj.hide_render = True
     classic = [character.skin] + [bpy.data.objects[name] for name in ("Scarf", "Pearl", "Strap", "Pouch")]
     classic += [child for pivot in character.tails for child in pivot.children_recursive]
     for obj in classic:

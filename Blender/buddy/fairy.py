@@ -4,11 +4,11 @@ character's left, y up, z towards the face) and hung on the same skeleton as the
 
 import math
 
-import bmesh
 import bpy
 import numpy as np
 
 from . import anatomy, materials, space
+from .shapes import OutfitShapes, normal as _normal
 
 # Where the wings grow from the back, and how far they sweep back at rest (radians).
 WING_ROOT = (0.10, 0.62, -0.21)
@@ -19,11 +19,6 @@ CAPE_CENTRE = (0.0, 0.71, 0.03)
 DAISY_CENTRE = (0.0, 0.665, 0.50)
 ACORN_CENTRE = (-0.30, 0.30, 0.25)
 SPROUT_BASE = (-0.11, 1.84, 0.07)
-
-
-def _normal(v):
-    v = np.asarray(v, dtype=np.float64)
-    return v / np.linalg.norm(v)
 
 
 def wing_matrix(side):
@@ -42,7 +37,7 @@ def lobe_radius(fraction, length):
     return length * math.sin(math.pi * fraction) ** 0.55
 
 
-class FairyOutfit:
+class FairyOutfit(OutfitShapes):
     def __init__(self, character, cell=0.02):
         self.character = character
         self.collection = character.collection
@@ -72,72 +67,6 @@ class FairyOutfit:
         """Everything on the body that casts the soft shadow in its creases, as the scarf and pouch do."""
         return self.cape_low + self.cape_high + self.cape_veins + self.daisy_petals + [self.daisy_centre,
                                                                                          self.strap, self.acorn, self.acorn_cap]
-
-    # ---- helpers -------------------------------------------------------------------------
-
-    def _mesh(self, name, vertices, faces, material, smooth=True, merge=False):
-        """A mesh from model-space vertices."""
-        mesh = bpy.data.meshes.new(name)
-        mesh.from_pydata([space.point(v) for v in vertices], [], faces)
-        if merge:
-            bm = bmesh.new()
-            bm.from_mesh(mesh)
-            bmesh.ops.remove_doubles(bm, verts=bm.verts[:], dist=1e-5)
-            bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:])
-            bm.to_mesh(mesh)
-            bm.free()
-        if smooth:
-            mesh.shade_smooth()
-        obj = bpy.data.objects.new(name, mesh)
-        self.collection.objects.link(obj)
-        obj.data.materials.append(material)
-        return obj
-
-    def _grid(self, rows, columns, point):
-        """Vertices and quads of a (rows+1) by (columns+1) grid, `point(i, j)` giving each vertex."""
-        vertices = [point(i, j) for i in range(rows + 1) for j in range(columns + 1)]
-        faces = []
-        for i in range(rows):
-            for j in range(columns):
-                a = i * (columns + 1) + j
-                faces.append((a, a + 1, a + columns + 2, a + columns + 1))
-        return vertices, faces
-
-    def _ellipsoid(self, name, centre, radii, material, axes=None, shape=None, segments=32, rings=16):
-        """A UV ellipsoid in model space. `axes` turns it (columns: its own x, y, z); `shape` may bend each unit point."""
-        axes = np.eye(3) if axes is None else np.asarray(axes, dtype=np.float64)
-
-        def point(i, j):
-            theta = math.pi * i / rings
-            phi = 2 * math.pi * j / segments
-            unit = np.array([math.sin(theta) * math.cos(phi), math.cos(theta), math.sin(theta) * math.sin(phi)])
-            if shape is not None:
-                unit = shape(unit)
-            return np.asarray(centre) + axes @ (unit * np.asarray(radii))
-
-        vertices, faces = self._grid(rings, segments, point)
-        # Merging the doubled points closes the seam and the poles.
-        return self._mesh(name, vertices, faces, material, merge=True)
-
-    def _tube(self, name, points, thickness, material):
-        """A round tube through model-space points."""
-        data = bpy.data.curves.new(name, "CURVE")
-        data.dimensions = "3D"
-        data.bevel_depth = thickness / 2
-        data.bevel_resolution = 4
-        data.use_fill_caps = True
-        spline = data.splines.new("NURBS")
-        spline.points.add(len(points) - 1)
-        for spline_point, p in zip(spline.points, points):
-            b = space.point(p)
-            spline_point.co = (b.x, b.y, b.z, 1)
-        spline.use_endpoint_u = True
-        spline.order_u = min(4, len(points))
-        data.resolution_u = 10
-        obj = bpy.data.objects.new(name, data)
-        self.collection.objects.link(obj)
-        obj.data.materials.append(material)
-        return obj
 
     def _leaf(self, name, root, along, across, normal, length, width, fold=0.3, curl=0.12, material=None,
               thickness=0.012, vein=True):
@@ -293,20 +222,6 @@ class FairyOutfit:
                        self._ellipsoid("SproutCalyx1", twig_end + (0, 0.006, 0), (0.037, 0.028, 0.037), green, segments=16, rings=8)]
         calyx = self._join("SproutCalyx", calyx_parts)
         return stem, leaves, buds, calyx
-
-    def _tilt_z(self, angle):
-        c, s = math.cos(angle), math.sin(angle)
-        return np.array([[c, -s, 0], [s, c, 0], [0, 0, 1]])
-
-    def _join(self, name, objects):
-        bpy.ops.object.select_all(action="DESELECT")
-        for obj in objects:
-            obj.select_set(True)
-        bpy.context.view_layer.objects.active = objects[0]
-        bpy.ops.object.join()
-        joined = bpy.context.active_object
-        joined.name = name
-        return joined
 
     # ---- wings ---------------------------------------------------------------------------
 

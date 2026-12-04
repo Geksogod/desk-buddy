@@ -3,7 +3,8 @@ import SceneKit
 import simd
 
 /// Little things that pop up around the buddy: sparkles, hearts, a question mark, sleepy letters, sweat, confetti,
-/// a raindrop, snowflakes, and the forest fairy's leaves, petals, fairy dust and butterfly.
+/// a raindrop, snowflakes, the forest fairy's leaves, petals, fairy dust and butterfly, and Bellplume's music notes
+/// and chimes.
 /// They live in the figure's own space, so they travel with the buddy.
 @MainActor
 final class BuddyEffects {
@@ -41,6 +42,20 @@ final class BuddyEffects {
         NSColor(srgbRed: 0.96, green: 0.88, blue: 0.63, alpha: 1), NSColor(srgbRed: 1.0, green: 0.78, blue: 0.25, alpha: 1),
         NSColor(srgbRed: 0.97, green: 0.66, blue: 0.71, alpha: 1),
     ]
+    /// Bellplume celebrates in its palette: cream, peach, coral, mulberry and gold.
+    private let _bellplumeConfetti = [
+        NSColor(srgbRed: 0.99, green: 0.94, blue: 0.88, alpha: 1), NSColor(srgbRed: 0.98, green: 0.69, blue: 0.53, alpha: 1),
+        NSColor(srgbRed: 0.92, green: 0.37, blue: 0.41, alpha: 1), NSColor(srgbRed: 0.45, green: 0.13, blue: 0.25, alpha: 1),
+        NSColor(srgbRed: 0.96, green: 0.74, blue: 0.29, alpha: 1),
+    ]
+    /// Music notes in gold, coral and pink, bright enough to read on light and dark desktops.
+    private let _noteColours = [
+        NSColor(srgbRed: 1.0, green: 0.76, blue: 0.27, alpha: 1), NSColor(srgbRed: 0.96, green: 0.42, blue: 0.45, alpha: 1),
+        NSColor(srgbRed: 1.0, green: 0.55, blue: 0.70, alpha: 1),
+    ]
+    private var _nextNote = 0
+    /// A bell's chime: warm gold.
+    private let _glowColour = NSColor(srgbRed: 1.0, green: 0.86, blue: 0.5, alpha: 1)
     private lazy var _confettiColours = _classicConfetti
     /// Pale gold, so fairy dust glows on light and dark desktops alike.
     private let _pollenColour = NSColor(srgbRed: 1.0, green: 0.95, blue: 0.72, alpha: 1)
@@ -58,7 +73,11 @@ final class BuddyEffects {
 
     /// Effects in the colours of an outfit (`BuddySkin`).
     func setSkin(_ skin: String) {
-        _confettiColours = skin == BuddySkin.forestFairy ? _forestConfetti : _classicConfetti
+        switch skin {
+        case BuddySkin.forestFairy: _confettiColours = _forestConfetti
+        case BuddySkin.bellplume: _confettiColours = _bellplumeConfetti
+        default: _confettiColours = _classicConfetti
+        }
     }
 
     func spawn(_ cue: BuddyEffectCue) {
@@ -104,6 +123,17 @@ final class BuddyEffects {
             let velocity = SIMD3<Float>(Float.random(in: -0.12...0.12, using: &_random), -0.3, 0)
             add(kind: cue.kind, prop: "sparkle", tint: _pollenColour, life: 1.3, at: cue.position, velocity: velocity,
                 size: cue.size, spin: Float.random(in: -3...3, using: &_random))
+        case BuddyEffectKind.note:
+            // Each note a different colour from the last, now and then two beamed together.
+            let colour = _noteColours[_nextNote % _noteColours.count]
+            let prop = _nextNote % 3 == 2 ? "notes" : "note"
+            _nextNote += 1
+            add(kind: cue.kind, prop: prop, tint: colour, life: 1.9, at: cue.position, velocity: SIMD3(0, 0.6, 0),
+                size: cue.size, spin: Float.random(in: -1...1, using: &_random))
+        case BuddyEffectKind.glow:
+            add(kind: cue.kind, prop: "sparkle", tint: _glowColour, life: 0.45, at: cue.position,
+                velocity: SIMD3(Float.random(in: -0.1...0.1, using: &_random), -0.15, 0), size: cue.size,
+                spin: Float.random(in: -4...4, using: &_random))
         case BuddyEffectKind.sparkle:
             add(kind: cue.kind, prop: "sparkle", life: 0.65, at: cue.position, velocity: SIMD3(0, 0.15, 0), size: cue.size, spin: 3.5)
         case BuddyEffectKind.heart:
@@ -217,6 +247,17 @@ final class BuddyEffects {
             p.position = p.origin + SIMD3(0.45 * cos(p.angle), 0.07 * sin(2 * p.angle), 0.45 * sin(p.angle))
             scale = p.size * (p.age / 0.2).smoothStep * (1 - p.age.ramp(p.life - 0.35, p.life))
             turn = simd_quatf(angle: p.age * 7, axis: SIMD3(0, 0, 1))
+        case BuddyEffectKind.note:
+            // Rises, swaying from side to side and rocking, then fades.
+            p.position.y += p.velocity.y * dt * (1 - 0.4 * progress)
+            p.position.x = p.origin.x + 0.12 * sin(p.age * 3.4 + p.angle)
+            scale = p.size * (p.age / 0.3).overshoot * (1 - p.age.ramp(p.life - 0.45, p.life))
+            turn = simd_quatf(angle: 0.3 * sin(p.age * 4 + p.angle) + 0.1 * p.spin, axis: SIMD3(0, 0, 1))
+        case BuddyEffectKind.glow:
+            p.position += p.velocity * dt
+            p.angle += p.spin * dt
+            scale = p.size * pow(1 - progress, 0.8)
+            turn = simd_quatf(angle: p.angle, axis: SIMD3(0, 0, 1))
         case BuddyEffectKind.pollen:
             p.position += p.velocity * dt
             p.angle += p.spin * dt
