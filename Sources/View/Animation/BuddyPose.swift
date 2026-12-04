@@ -34,11 +34,22 @@ struct BuddyPose {
     var lookX: Float = 0
     var lookY: Float = 0
     var shadow: Float = 1
+    /// Forest fairy: how hard the wings beat (0 still, 1 flying), and how far they open (positive spreads them wide,
+    /// negative folds them back). Other outfits have no wings to move.
+    var wingBeat: Float = 0
+    var wingSpread: Float = 0
+    /// Bellplume: how far the twin tails fly out from the head (1 is level with it), and how hard they beat like wings.
+    var tailSpread: Float = 0
+    var tailFlap: Float = 0
+    /// Bellplume: a bell mic in each hand (`bells`) or only in the right (`mic`), 0 hidden, 1 shown.
+    var bells: Float = 0
+    var mic: Float = 0
 
     private static let channels: [WritableKeyPath<BuddyPose, Float>] = [
         \.shiftX, \.shiftY, \.facing, \.spin, \.tumble, \.flip, \.lift, \.squash, \.pitch, \.twist, \.roll,
         \.headPitch, \.headYaw, \.headRoll, \.headSquash, \.armLeftSwing, \.armLeftRaise, \.armRightSwing, \.armRightRaise,
         \.legLeftSwing, \.legLeftSpread, \.legRightSwing, \.legRightSpread, \.eyeOpen, \.lookX, \.lookY, \.shadow,
+        \.wingBeat, \.wingSpread, \.tailSpread, \.tailFlap, \.bells, \.mic,
     ]
 
     func mixed(with other: BuddyPose, amount: Float) -> BuddyPose {

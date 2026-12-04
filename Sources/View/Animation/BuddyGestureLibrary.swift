@@ -3,6 +3,8 @@ final class BuddyGestureLibrary {
     func gestures() -> [BuddyGesture] {
         [WaveGesture(), GiggleGesture(), CelebrateGesture(), YawnGesture(), LookAroundGesture(), ThinkGesture(),
          DanceGesture(), StartleGesture(), PettedGesture(), NodGesture(), StretchGesture(), ShiverGesture(), FanGesture(),
-         DozeGesture(), TiltGesture(), PeekGesture(), ClapGesture(), BounceGesture(), SneezeGesture()]
+         DozeGesture(), TiltGesture(), PeekGesture(), ClapGesture(), BounceGesture(), SneezeGesture(),
+         FlutterGesture(), CatchLeafGesture(), ButterflyGesture(), FairyDustGesture(), WingStretchGesture(),
+         IdolDanceGesture(), ListenMusicGesture(), RingBellsGesture(), SingGesture(), TailTwirlGesture()]
     }
 }

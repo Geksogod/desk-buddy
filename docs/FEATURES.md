@@ -52,6 +52,42 @@ Everything Desk Buddy does, in one place. ← Back to the [README](../README.md)
 - **A mind of its own**: it looks where it is going before it goes, never does the same idle thing twice in a row, picks
   places close by more often than far ones, and stays a while once it arrives. Far places are flown to at an easy pace.
 
+## Skins
+
+Right-click it (or use the menu-bar icon) and pick **Skin**: the choice is remembered.
+
+<img src="media/forest-fairy.png" alt="The Forest Fairy skin: standing, stretching its wings, fluttering, catching a leaf, visited by a butterfly, fairy dust, flying and asleep" width="100%">
+
+- **Classic**: the scarf, the pouch and little ear-wings.
+- **Forest Fairy**: a cape of layered leaves with a daisy clasp, an acorn bag on a leather strap, a sprout with two
+  flower buds on its head, and translucent, veined wings.
+  - It flies on its wings, and flies much more often: up onto anything more than a hop above it, and now and then
+    even where it could jump. The wings beat fast in flight and shed golden fairy dust, flutter at the top of a jump,
+    flap frantically when it falls or is thrown, buzz while it dangles from the pointer, fold back while it sleeps,
+    and flex now and then while it stands about.
+  - Things only the fairy does: **flutter** up and hover with its legs dangling; **catch a leaf** that drifts down,
+    watching it all the way; a **butterfly** visits, circles its head, lands on its nose and is waved goodbye;
+    **fairy dust** swirled from one hand like a wand, then a shower of petals; a **wing stretch** and shake.
+  - It celebrates in leaf greens, cream, daisy yellow and blossom pink.
+- **Bellplume**, a magical idol: pink hair fading through peach to gold, soft pointed bangs swept to one side, long
+  locks framing the face that end in small curls, and high twin tails made all of corkscrew ringlets, from the bows
+  down to the floor, tied with mulberry bows and little gold bells. Two translucent gold chime plumes
+  rise from the top of its head. It wears a mulberry capelet in two scalloped tiers with gold piping, a gold bell at
+  the collar between two pearls, a coral ribbon bow whose long tails cascade down one side, and a cream dress with a
+  scalloped mulberry over-layer, a gold flourish and a peach under-layer peeping out under the hem.
+
+  <img src="media/bellplume.png" alt="The Bellplume skin: standing, an idol dance, listening to music, ringing bells, singing, a twin-tail twirl, flying and humming at the laptop" width="100%">
+
+  - Its twin tails swing on springs: they keep hanging down while its head tips, trail behind on the move, stream up
+    in a jump, fly out when it spins, beat like wings when it flies (leaving a trail of music notes), and rest behind
+    it while it sleeps. The chime plumes sway like the classic tuft.
+  - Things only Bellplume does: an **idol dance** on the beat, pointing up with one hand then the other, clapping,
+    twirling and ending in a pose; **listening to music** with its hands together and eyes closed, swaying and
+    tapping a foot while notes drift up; **ringing bells**, a brass bell mic in each hand swung from side to side
+    with gold chimes sparkling off them; **singing** into its bell mic with the other hand reaching out, holding the
+    last note and taking a bow; a **twin-tail twirl** on its toes.
+  - It hums along at the laptop now and then, and celebrates in cream, peach, coral, mulberry and gold.
+
 ## Time of day and weather
 
 - **Time of day**: mornings it is groggy and sleepy: heavy eyelids, yawns, stretches, nodding off and jerking awake. In

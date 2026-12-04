@@ -25,6 +25,21 @@ struct BuddyActivity {
     private init() {}
 }
 
+/// The outfits the buddy can wear. Each has its own look, and a few things only it does.
+struct BuddySkin {
+    /// The scarf, the pouch and little ear-wings.
+    static let classic = "classic"
+    /// A cape of leaves, an acorn bag, a sprout on its head, and real wings it flies on.
+    static let forestFairy = "forestFairy"
+    /// Bellplume, a magical idol: pink curls fading to gold, chime plumes, bells, a mulberry capelet and a bell mic;
+    /// it dances, sings and rings its bells.
+    static let bellplume = "bellplume"
+    /// In the order the menu lists them.
+    static let all = [classic, forestFairy, bellplume]
+
+    private init() {}
+}
+
 /// Short things the body does on top of what it is doing.
 struct BuddyGestureKind {
     static let wave = "wave"
@@ -54,6 +69,26 @@ struct BuddyGestureKind {
     static let bounce = "bounce"
     /// Ah... ah... choo!
     static let sneeze = "sneeze"
+    /// Forest fairy: rises on its wings, hovers a moment with its legs dangling, and floats back down.
+    static let flutter = "flutter"
+    /// Forest fairy: a leaf drifts down; it watches it all the way and catches it.
+    static let catchLeaf = "catchLeaf"
+    /// Forest fairy: a butterfly flits around its head, boops its nose and flies off; it waves goodbye.
+    static let butterfly = "butterfly"
+    /// Forest fairy: swirls a hand like a wand, trailing fairy dust, and petals rain down.
+    static let fairyDust = "fairyDust"
+    /// Forest fairy: spreads its wings wide, stretches, and gives them a shake.
+    static let wingStretch = "wingStretch"
+    /// Bellplume: an idol dance on the beat, its twin tails swinging, ending in a pose.
+    static let idolDance = "idolDance"
+    /// Bellplume: hands clasped, eyes closed, swaying and tapping its foot to the music; notes drift up.
+    static let listenMusic = "listenMusic"
+    /// Bellplume: rings a bell in each hand, swinging them in time, gold chimes sparkling off them.
+    static let ringBells = "ringBells"
+    /// Bellplume: sings into its bell mic, one arm flung out, holding the last note.
+    static let sing = "sing"
+    /// Bellplume: twirls round on the spot so its twin tails fly out.
+    static let tailTwirl = "tailTwirl"
 
     private init() {}
 }

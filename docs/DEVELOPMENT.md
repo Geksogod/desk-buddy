@@ -38,9 +38,17 @@ DB_SCENE_OUT=/tmp/scene DB_SCENE=tour "build/Desk Buddy.app/Contents/MacOS/DeskB
 | `hold` | holding files (the files in `DB_HOLD`) |
 | `mood` | tiredness and weather |
 | `fall` | falls and getting up |
+| `fairy` | the forest fairy: its gestures, flying on its wings, a jump, dangling, celebrating and sleeping |
+| `bellplume` | Bellplume: its gestures, walking, flying on its twin tails, a jump, dangling, sitting, working, celebrating and sleeping |
 | `show-…` | the README animations: `show-hello`, `show-walk`, `show-jump`, `show-fall`, `show-hold`, `show-focus`, `show-sleep`, `show-pet`, `show-party` (25 frames a second) |
 
-`DB_SCENE_SIZE=720` sets the picture size in pixels (480 by default).
+`DB_SCENE_SIZE=720` sets the picture size in pixels (480 by default). `DB_SKIN=forestFairy` (or `bellplume`) shows any scene in another outfit.
+
+A still of the character from Blender (`--outfit fairy` for the forest fairy, `--outfit bellplume` for Bellplume, `--turn 180` from behind):
+
+```bash
+/Applications/Blender.app/Contents/MacOS/Blender -b --factory-startup --python Blender/render_still.py -- --out /tmp/still.png --outfit fairy --pose rest
+```
 
 ## Live trace and switches
 

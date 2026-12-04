@@ -21,6 +21,8 @@ final class BuddyPresenter {
     private let _dayMood: BuddyDayMood
     private let _onQuit: () -> Void
     private let _sizes: [(title: String, height: Int)] = [("Small", 110), ("Medium", 150), ("Large", 200)]
+    private let _skinTitles: [String: String] = [BuddySkin.classic: "Classic", BuddySkin.forestFairy: "Forest Fairy",
+                                                   BuddySkin.bellplume: "Bellplume"]
     private var _subscription: Subscription?
     private var _worldAge: Double = 0
     /// A remark shown under the buddy for a moment: what it just caught, the weather turning.
@@ -66,6 +68,7 @@ final class BuddyPresenter {
         }
         _subscription = _model.subscribe { [weak self] event in self?.handle(event) }
         applyBodyHeight(_settings.bodyHeight)
+        applySkin(_settings.skin, animated: false)
         _brain.isRoaming = _settings.isRoaming
         _brain.setMood(_dayMood.mood(at: Date(), weather: nil))
         _brain.updateWorld(_world.world(bodyHeight: Double(_settings.bodyHeight)))
@@ -258,6 +261,11 @@ final class BuddyPresenter {
         String(format: "%d:%02d", seconds / 60, seconds % 60)
     }
 
+    private func applySkin(_ skin: String, animated: Bool) {
+        _view.setSkin(skin, animated: animated)
+        _brain.skin = skin
+    }
+
     private func applyBodyHeight(_ points: Int) {
         _view.setBodyHeight(CGFloat(points))
         _brain.setBodyHeight(Double(points))
@@ -295,6 +303,9 @@ final class BuddyPresenter {
         entries.append(.group("Size", children: _sizes.map {
             .item($0.title, command: BuddyCommand.size, value: $0.height, isChecked: $0.height == _settings.bodyHeight)
         }))
+        entries.append(.group("Skin", children: BuddySkin.all.enumerated().map { index, skin in
+            .item(_skinTitles[skin] ?? skin, command: BuddyCommand.skin, value: index, isChecked: skin == _settings.skin)
+        }))
         entries.append(.item("Sound", command: BuddyCommand.sound, isChecked: _settings.isSoundOn))
         entries.append(.item("Launch at Login", command: BuddyCommand.loginItem, isChecked: _loginItem.isEnabled))
         entries.append(.separator())
@@ -330,6 +341,11 @@ final class BuddyPresenter {
         } else if command == BuddyCommand.size {
             _settings.bodyHeight = value
             applyBodyHeight(value)
+        } else if command == BuddyCommand.skin {
+            guard let skin = BuddySkin.all[safe: value], skin != _settings.skin else { return }
+            _settings.skin = skin
+            applySkin(skin, animated: _settings.isVisible)
+            _brain.greet()
         } else if command == BuddyCommand.sound {
             _settings.isSoundOn = !_settings.isSoundOn
         } else if command == BuddyCommand.loginItem {

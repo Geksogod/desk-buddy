@@ -16,6 +16,8 @@ final class BuddyFigure {
     /// Intermediate nodes that groups of parts hang on ("eyeOpenLeft", "mouth.smile"...).
     private(set) var groups: [String: SCNNode] = [:]
     private(set) var pivots: [String: SIMD3<Float>] = [:]
+    /// The parts of each outfit (`BuddySkin`), shown only while the buddy wears it.
+    private(set) var outfits: [String: [SCNNode]] = [:]
     let frame: BuddyAssetManifest.Frame
 
     private let _assets: BuddyAssets
@@ -105,8 +107,9 @@ final class BuddyFigure {
     private func buildParts() {
         let free = Set(_assets.manifest.anchors.filter { $0.value.kind == "free" && $0.key != "laptop" }.keys)
         for part in _assets.manifest.parts where !free.contains(part.anchor) {
-            if part.name == "skin" {
-                buildSkin(part)
+            if part.boneIndices != nil {
+                let skinNode = buildSkin(part)
+                if let outfit = part.outfit, let skinNode { outfits[outfit, default: []].append(skinNode) }
                 continue
             }
             guard let anchorNode = anchors[part.anchor] else { continue }
@@ -127,6 +130,7 @@ final class BuddyFigure {
             let partNode = SCNNode(geometry: geometry(for: part, tint: nil))
             partNode.name = part.name
             holder.addChildNode(partNode)
+            if let outfit = part.outfit { outfits[outfit, default: []].append(partNode) }
         }
     }
 
@@ -153,8 +157,9 @@ final class BuddyFigure {
         return geometry
     }
 
-    private func buildSkin(_ part: BuddyAssetManifest.Part) {
-        guard let indexSlice = part.boneIndices, let weightSlice = part.boneWeights else { return }
+    @discardableResult
+    private func buildSkin(_ part: BuddyAssetManifest.Part) -> SCNNode? {
+        guard let indexSlice = part.boneIndices, let weightSlice = part.boneWeights else { return nil }
         let geometry = self.geometry(for: part, tint: nil)
         let count = part.vertexCount
         let weights = SCNGeometrySource(data: _assets.bytes(weightSlice), semantic: .boneWeights, vectorCount: count,
@@ -169,11 +174,12 @@ final class BuddyFigure {
             NSValue(scnMatrix4: SCNMatrix4MakeTranslation(CGFloat(-bone.pivot[0]), CGFloat(-bone.pivot[1]), CGFloat(-bone.pivot[2])))
         }
         let skinNode = SCNNode(geometry: geometry)
-        skinNode.name = "skin"
+        skinNode.name = part.name
         let skinner = SCNSkinner(baseGeometry: geometry, bones: ordered, boneInverseBindTransforms: inverseBinds,
                                  boneWeights: weights, boneIndices: indices)
         skinner.skeleton = carrier
         skinNode.skinner = skinner
         node.addChildNode(skinNode)
+        return skinNode
     }
 }

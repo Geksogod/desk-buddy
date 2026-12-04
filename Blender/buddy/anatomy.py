@@ -41,14 +41,20 @@ SCARF_Y = 0.69
 HAND = (0.67, 0.19, 0.11)
 
 
-def body():
+def body(ears=True, tuft="curl"):
+    """The soft shapes of the body. Without ears for the forest fairy, who flies on real wings instead, and for Bellplume.
+    The tuft is a lock curling to the left ("curl"), or left out (None) for Bellplume, who wears chime plumes there."""
     shapes = [
         Ellipsoid("head", (0, 1.25, 0), (0.70, 0.59, 0.63)),
         Ellipsoid("torso", (0, 0.47, 0), (0.33, 0.36, 0.29), blend=0.07),
     ]
     # The tuft: a thick lock that narrows and curls to the character's left.
+    style = tuft
     tuft = [((0.00, 1.77, 0), 0.19), ((0.02, 1.93, 0), 0.16), ((0.09, 2.07, 0), 0.12),
             ((0.20, 2.165, 0), 0.082), ((0.31, 2.20, 0), 0.05), ((0.39, 2.18, 0), 0.028)]
+    if style is None:
+        # No tuft: Bellplume's chime plumes sit there instead.
+        tuft = []
     for index in range(len(tuft) - 1):
         (a, ra), (b, rb) = tuft[index], tuft[index + 1]
         bone = "tuftLow" if index < 2 else "tuftHigh"
@@ -58,7 +64,7 @@ def body():
         # Cheeks widen the lower half of the head.
         shapes.append(Ellipsoid("head", (0.29 * side, 1.10, 0.08), (0.43, 0.37, 0.46), blend=0.14))
         # Ears: small flat wings swept back and a little down.
-        ear = [((0.58 * side, 1.31, -0.08), 0.17), ((0.78 * side, 1.27, -0.24), 0.12),
+        ear = [] if not ears else [((0.58 * side, 1.31, -0.08), 0.17), ((0.78 * side, 1.27, -0.24), 0.12),
                ((0.90 * side, 1.19, -0.38), 0.07), ((0.95 * side, 1.10, -0.46), 0.03)]
         for index in range(len(ear) - 1):
             (a, ra), (b, rb) = ear[index], ear[index + 1]

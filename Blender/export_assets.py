@@ -20,6 +20,8 @@ import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from buddy import anatomy, materials, space  # noqa: E402
 from buddy.character import Character  # noqa: E402
+from buddy.fairy import FairyOutfit, WING_LOBES, wing_matrix  # noqa: E402
+from buddy.bellplume import BellplumeOutfit  # noqa: E402
 from buddy.props import Props  # noqa: E402
 from buddy.studio import Studio  # noqa: E402
 
@@ -55,6 +57,8 @@ collection = scene.collection
 character = Character(collection, cell=0.02)
 studio = Studio(scene, collection)
 props = Props(character, studio, collection)
+fairy = FairyOutfit(character, cell=0.02)
+bellplume = BellplumeOutfit(character, cell=0.02)
 studio.frame_ortho(FRAME_WIDTH, GROUND_FRACTION)
 props.bubble.scale = (1, 1, 1)
 for obj in bpy.data.objects:
@@ -102,8 +106,9 @@ def mesh_of(obj, depsgraph):
     return positions @ AXES.T, normals @ AXES.T, triangles
 
 
-def add_part(name, objects, anchor, shading, group=None, paint=None, emission=None):
-    """One drawable piece. Its vertices are stored in the anchor's own frame."""
+def add_part(name, objects, anchor, shading, group=None, paint=None, emission=None, outfit=None):
+    """One drawable piece. Its vertices are stored in the anchor's own frame. A part of one outfit ("classic",
+    "forestFairy", "bellplume") shows only while the buddy wears it; parts without an outfit are always there."""
     depsgraph = bpy.context.evaluated_depsgraph_get()
     all_positions, all_normals, all_triangles = [], [], []
     base = 0
@@ -130,6 +135,7 @@ def add_part(name, objects, anchor, shading, group=None, paint=None, emission=No
         "positions": store(local, np.float32), "normals": store(local_normals, np.float32),
         "paint": store(paint(local, positions) if callable(paint) else paint, np.float32),
         "triangles": store(triangles, np.uint32),
+        "outfit": outfit,
     }
     if emission is not None:
         entry["emission"] = store(emission(local, positions), np.float32)
@@ -148,72 +154,85 @@ def identity_anchor(name, bone):
     add_anchor(name, np.eye(4), bone, "bone")
 
 
-# ---- skin -----------------------------------------------------------------------------------
+# ---- skins ----------------------------------------------------------------------------------
 
-started = time.time()
-depsgraph = bpy.context.evaluated_depsgraph_get()
-skin_source = character.skin
-skin_source.modifiers["skeleton"].show_viewport = False
-skin_source.modifiers["smooth"].levels = 1
-bpy.context.view_layer.update()
-depsgraph = bpy.context.evaluated_depsgraph_get()
-skin_mesh = bpy.data.meshes.new_from_object(skin_source.evaluated_get(depsgraph), preserve_all_data_layers=True,
-                                            depsgraph=depsgraph)
-skin = bpy.data.objects.new("SkinBake", skin_mesh)
-collection.objects.link(skin)
-skin.matrix_world = skin_source.matrix_world
-skin_source.hide_render = True
-skin_source.hide_viewport = True
-print(f"skin: {len(skin_mesh.vertices)} vertices, {len(skin_mesh.polygons)} faces ({time.time() - started:.1f}s)")
-
-# Bake the soft shadow in the creases (ambient occlusion) into the vertices.
-started = time.time()
-scene.render.engine = "CYCLES"
-scene.cycles.device = "GPU"
-scene.cycles.samples = 128
-scene.world.light_settings.distance = 0.45
-# Only the body and what it wears casts the crease shadows; props and face parts must not.
-wearing = {skin.name, "Scarf", "Pearl", "Strap", "Pouch"} | {child.name for pivot in character.tails for child in pivot.children}
-hidden_for_bake = [obj for obj in bpy.data.objects if obj.type in ("MESH", "CURVE", "FONT") and obj.name not in wearing]
-for obj in hidden_for_bake:
-    obj.hide_render = True
-ao = skin_mesh.color_attributes.new("ao", "FLOAT_COLOR", "POINT")
-skin_mesh.color_attributes.active_color = ao
-bpy.ops.object.select_all(action="DESELECT")
-skin.select_set(True)
-bpy.context.view_layer.objects.active = skin
-bpy.ops.object.bake(type="AO", target="VERTEX_COLORS")
-occlusion = np.empty(len(skin_mesh.vertices) * 4, dtype=np.float32)
-skin_mesh.color_attributes["ao"].data.foreach_get("color", occlusion)
-occlusion = occlusion.reshape(-1, 4)[:, 0]
-for obj in hidden_for_bake:
-    obj.hide_render = False
-print(f"AO baked in {time.time() - started:.1f}s, range {occlusion.min():.2f}..{occlusion.max():.2f}")
-
-paint_layer = np.empty(len(skin_mesh.vertices) * 4, dtype=np.float32)
-skin_mesh.color_attributes["paint"].data.foreach_get("color", paint_layer)
-paint_layer = paint_layer.reshape(-1, 4)
-
-positions, normals, triangles = mesh_of(skin, depsgraph)
-group_names = [group.name for group in skin.vertex_groups]
-indices = np.zeros((len(positions), 4), dtype=np.uint16)
-weights = np.zeros((len(positions), 4), dtype=np.float32)
-for vertex in skin_mesh.vertices:
-    pairs = sorted(((g.weight, anatomy.BONES.index(group_names[g.group])) for g in vertex.groups), reverse=True)[:4]
-    total = sum(weight for weight, _ in pairs) or 1.0
-    for slot, (weight, bone) in enumerate(pairs):
-        indices[vertex.index, slot] = bone
-        weights[vertex.index, slot] = weight / total
-skin_paint = np.stack([paint_layer[:, 0], paint_layer[:, 1], np.zeros(len(positions)), occlusion], axis=1)
 identity_anchor("model", None)
-skin_entry = {
-    "name": "skin", "anchor": "model", "group": None, "shading": "skin",
-    "vertexCount": len(positions), "triangleCount": len(triangles) // 3,
-    "positions": store(positions, np.float32), "normals": store(normals, np.float32),
-    "paint": store(skin_paint, np.float32), "triangles": store(triangles, np.uint32),
-    "boneIndices": store(indices, np.uint16), "boneWeights": store(weights, np.float32),
-}
-parts.append(skin_entry)
+
+
+def skin_part(name, source, wearing, shading, outfit):
+    """Bakes the soft shadow in the creases of one body (only it and what it wears cast it) and stores it as a
+    skinned part."""
+    started = time.time()
+    source.modifiers["skeleton"].show_viewport = False
+    source.modifiers["smooth"].levels = 1
+    bpy.context.view_layer.update()
+    depsgraph = bpy.context.evaluated_depsgraph_get()
+    skin_mesh = bpy.data.meshes.new_from_object(source.evaluated_get(depsgraph), preserve_all_data_layers=True,
+                                                depsgraph=depsgraph)
+    skin = bpy.data.objects.new(name + "Bake", skin_mesh)
+    collection.objects.link(skin)
+    skin.matrix_world = source.matrix_world
+    source.hide_render = True
+    source.hide_viewport = True
+    print(f"{name}: {len(skin_mesh.vertices)} vertices, {len(skin_mesh.polygons)} faces ({time.time() - started:.1f}s)")
+
+    started = time.time()
+    scene.render.engine = "CYCLES"
+    scene.cycles.device = "GPU"
+    scene.cycles.samples = 128
+    scene.world.light_settings.distance = 0.45
+    # Props, face parts and the other outfit must not cast the crease shadows.
+    casting = {skin.name} | set(wearing)
+    hidden_for_bake = [obj for obj in bpy.data.objects if obj.type in ("MESH", "CURVE", "FONT") and obj.name not in casting
+                       and not obj.hide_render]
+    for obj in hidden_for_bake:
+        obj.hide_render = True
+    ao = skin_mesh.color_attributes.new("ao", "FLOAT_COLOR", "POINT")
+    skin_mesh.color_attributes.active_color = ao
+    bpy.ops.object.select_all(action="DESELECT")
+    skin.select_set(True)
+    bpy.context.view_layer.objects.active = skin
+    bpy.ops.object.bake(type="AO", target="VERTEX_COLORS")
+    occlusion = np.empty(len(skin_mesh.vertices) * 4, dtype=np.float32)
+    skin_mesh.color_attributes["ao"].data.foreach_get("color", occlusion)
+    occlusion = occlusion.reshape(-1, 4)[:, 0]
+    for obj in hidden_for_bake:
+        obj.hide_render = False
+    print(f"{name}: AO baked in {time.time() - started:.1f}s, range {occlusion.min():.2f}..{occlusion.max():.2f}")
+
+    paint_layer = np.empty(len(skin_mesh.vertices) * 4, dtype=np.float32)
+    skin_mesh.color_attributes["paint"].data.foreach_get("color", paint_layer)
+    paint_layer = paint_layer.reshape(-1, 4)
+
+    positions, normals, triangles = mesh_of(skin, bpy.context.evaluated_depsgraph_get())
+    group_names = [group.name for group in skin.vertex_groups]
+    indices = np.zeros((len(positions), 4), dtype=np.uint16)
+    weights = np.zeros((len(positions), 4), dtype=np.float32)
+    for vertex in skin_mesh.vertices:
+        pairs = sorted(((g.weight, anatomy.BONES.index(group_names[g.group])) for g in vertex.groups), reverse=True)[:4]
+        total = sum(weight for weight, _ in pairs) or 1.0
+        for slot, (weight, bone) in enumerate(pairs):
+            indices[vertex.index, slot] = bone
+            weights[vertex.index, slot] = weight / total
+    skin_paint = np.stack([paint_layer[:, 0], paint_layer[:, 1], np.zeros(len(positions)), occlusion], axis=1)
+    parts.append({
+        "name": name, "anchor": "model", "group": None, "shading": shading,
+        "vertexCount": len(positions), "triangleCount": len(triangles) // 3,
+        "positions": store(positions, np.float32), "normals": store(normals, np.float32),
+        "paint": store(skin_paint, np.float32), "triangles": store(triangles, np.uint32),
+        "boneIndices": store(indices, np.uint16), "boneWeights": store(weights, np.float32),
+        "outfit": outfit,
+    })
+    # The baked copy stays hidden: the other body's bake must not see it.
+    skin.hide_render = True
+    skin.hide_viewport = True
+
+
+classic_wearing = {"Scarf", "Pearl", "Strap", "Pouch"} | {child.name for pivot in character.tails for child in pivot.children}
+skin_part("skin", character.skin, classic_wearing, "skin", "classic")
+skin_part("fairySkin", fairy.skin, {obj.name for obj in fairy.worn()}, "skinFairy", "forestFairy")
+skin_part("bellplumeSkin", bellplume.skin, {obj.name for obj in bellplume.worn()}, "skinBellplume", "bellplume")
+depsgraph = bpy.context.evaluated_depsgraph_get()
 
 # ---- face -----------------------------------------------------------------------------------
 
@@ -276,11 +295,11 @@ def scarf_paint(local, model):
     return paint
 
 
-add_part("scarf", [bpy.data.objects["Scarf"]], "torsoRest", "scarf", paint=scarf_paint)
-add_part("pearl", [bpy.data.objects["Pearl"]], "torsoRest", "pearl")
-add_part("strap", [bpy.data.objects["Strap"]], "torsoRest", "strap")
-add_part("pouch", [bpy.data.objects["Pouch"]], "torsoRest", "pouch")
-add_part("pouchMark", [bpy.data.objects["PouchFrame"], bpy.data.objects["PouchTick"]], "torsoRest", "white")
+add_part("scarf", [bpy.data.objects["Scarf"]], "torsoRest", "scarf", paint=scarf_paint, outfit="classic")
+add_part("pearl", [bpy.data.objects["Pearl"]], "torsoRest", "pearl", outfit="classic")
+add_part("strap", [bpy.data.objects["Strap"]], "torsoRest", "strap", outfit="classic")
+add_part("pouch", [bpy.data.objects["Pouch"]], "torsoRest", "pouch", outfit="classic")
+add_part("pouchMark", [bpy.data.objects["PouchFrame"], bpy.data.objects["PouchTick"]], "torsoRest", "white", outfit="classic")
 
 for index, pivot in enumerate(character.tails):
     side = "Left" if index == 0 else "Right"
@@ -297,7 +316,87 @@ for index, pivot in enumerate(character.tails):
         paint[:, 3] = 1
         return paint
 
-    add_part("tail" + side, tail_objects, "tail" + side, "tail", paint=tail_paint)
+    add_part("tail" + side, tail_objects, "tail" + side, "tail", paint=tail_paint, outfit="classic")
+
+# ---- forest fairy -----------------------------------------------------------------------------
+
+
+def gradient(value):
+    """Paint that blends matcap A to B by `value` (0...1 per vertex)."""
+    paint = np.zeros((len(value), 4))
+    paint[:, 0] = np.clip(value, 0, 1)
+    paint[:, 3] = 1
+    return paint
+
+
+# The leaves darken towards their stalks, under the head; the top layer is the lighter green.
+add_part("capeLow", fairy.cape_low, "torsoRest", "leaf", outfit="forestFairy",
+         paint=lambda local, model: gradient(0.08 + (0.71 - model[:, 1]) / 0.42 * 0.62))
+add_part("capeHigh", fairy.cape_high, "torsoRest", "leaf", outfit="forestFairy",
+         paint=lambda local, model: gradient(0.5 + (0.745 - model[:, 1]) / 0.28 * 0.5))
+add_part("capeVeins", fairy.cape_veins, "torsoRest", "leafVein", outfit="forestFairy")
+add_part("claspPetals", fairy.daisy_petals, "torsoRest", "petal", outfit="forestFairy")
+add_part("claspMiddle", [fairy.daisy_centre], "torsoRest", "daisyCentre", outfit="forestFairy")
+add_part("fairyStrap", [fairy.strap], "torsoRest", "leather", outfit="forestFairy")
+add_part("acorn", [fairy.acorn], "torsoRest", "acorn", outfit="forestFairy")
+add_part("acornCap", [fairy.acorn_cap], "torsoRest", "acornCap", outfit="forestFairy")
+
+identity_anchor("sproutRest", "tuftLow")
+add_part("sproutStem", [fairy.sprout_stem, fairy.sprout_buds[2]], "sproutRest", "leafVein", outfit="forestFairy")
+add_part("sproutLeaves", fairy.sprout_leaves, "sproutRest", "leaf", outfit="forestFairy",
+         paint=lambda local, model: gradient(np.full(len(local), 0.85)))
+add_part("sproutBuds", fairy.sprout_buds[:2], "sproutRest", "petal", outfit="forestFairy")
+add_part("sproutCalyx", [fairy.sprout_calyx], "sproutRest", "leaf", outfit="forestFairy",
+         paint=lambda local, model: gradient(np.full(len(local), 0.2)))
+
+longest = max(length for _, _, length in WING_LOBES)
+for side_sign, side in ((1, "Left"), (-1, "Right")):
+    wing = fairy.wings[side_sign]
+    add_anchor("wing" + side, wing_matrix(side_sign), "torso", "bone")
+    # Warm and glowing towards the edges, clear in the middle.
+    add_part("wingFilm" + side, wing["films"], "wing" + side, "wing", outfit="forestFairy",
+             paint=lambda local, model: gradient((np.linalg.norm(local[:, :2], axis=1) / (longest * 0.85)) ** 3))
+    add_part("wingVein" + side, wing["veins"], "wing" + side, "wingVein", outfit="forestFairy")
+
+# ---- bellplume ------------------------------------------------------------------------------
+
+
+def hair_paint(value):
+    """Pink at the roots, through peach (red towards B) to gold at the tips (green towards C)."""
+    value = np.clip(value, 0, 1)
+    paint = np.zeros((len(value), 4))
+    paint[:, 0] = np.clip(value * 2, 0, 1)
+    paint[:, 1] = np.clip(value * 2 - 1, 0, 1)
+    paint[:, 3] = 1
+    return paint
+
+
+identity_anchor("headRest", "head")
+add_part("bellHair", [bellplume.hair] + bellplume.bangs, "headRest", "hair", outfit="bellplume",
+         paint=lambda local, model: hair_paint((1.6 - model[:, 1]) / 0.9 * 0.3))
+for side_sign, side in ((1, "Left"), (-1, "Right")):
+    root = np.eye(4)
+    root[:3, 3] = bellplume.pigtail_root(side_sign)
+    add_anchor("pigtail" + side, root, "head", "bone")
+    # The twin tails fade from pink through peach to gold down their curls.
+    add_part("pigtail" + side, [bellplume.pigtails[side_sign]], "pigtail" + side, "hair", outfit="bellplume",
+             paint=lambda local, model: hair_paint(0.05 + np.clip((-local[:, 1] - 0.3) / 0.95, 0, 1) ** 1.2 * 0.95))
+add_part("bellBows", bellplume.bows, "headRest", "mulberry", outfit="bellplume")
+add_part("bellBowBells", bellplume.bow_bells, "headRest", "gold", outfit="bellplume")
+add_part("bellBowPearls", bellplume.bow_pearls, "headRest", "bellPearl", outfit="bellplume")
+# The chime plumes sway on the tuft's bones, glowing brighter towards their tips.
+add_part("bellPlumes", bellplume.plumes, "sproutRest", "plume", outfit="bellplume",
+         paint=lambda local, model: gradient((model[:, 1] - 1.85) / 0.45))
+add_part("bellTop", [bellplume.top], "torsoRest", "cream", outfit="bellplume")
+add_part("bellCape", bellplume.cape, "torsoRest", "mulberry", outfit="bellplume")
+add_part("bellCapePiping", [bellplume.cape_piping], "torsoRest", "gold", outfit="bellplume")
+add_part("bellCollarBell", [bellplume.collar_bell], "torsoRest", "gold", outfit="bellplume")
+add_part("bellCollarPearls", bellplume.collar_pearls, "torsoRest", "bellPearl", outfit="bellplume")
+add_part("bellRibbon", [bellplume.ribbon], "torsoRest", "coral", outfit="bellplume")
+add_part("bellSkirt", [bellplume.skirt], "torsoRest", "cream", outfit="bellplume")
+add_part("bellUnderskirt", [bellplume.underskirt], "torsoRest", "peach", outfit="bellplume")
+add_part("bellPeplum", [bellplume.peplum], "torsoRest", "mulberry", outfit="bellplume")
+add_part("bellPeplumPiping", [bellplume.peplum_piping, bellplume.flourish], "torsoRest", "gold", outfit="bellplume")
 
 # ---- props ----------------------------------------------------------------------------------
 
@@ -310,6 +409,10 @@ for index, hand in enumerate(character.hands):
     weights_ = [piece for piece in pieces if piece not in bars]
     add_part("dumbbellBar" + side, bars, "hand" + side, "strap", group="dumbbell" + side)
     add_part("dumbbellWeights" + side, weights_, "hand" + side, "dumbbell", group="dumbbell" + side)
+    mic = bellplume.mics[1 if index == 0 else -1]
+    add_part("bellMicHandle" + side, [mic["handle"]], "hand" + side, "mulberry", group="bellMic" + side)
+    add_part("bellMicHead" + side, [mic["head"]], "hand" + side, "gold", group="bellMic" + side)
+    add_part("bellMicPearl" + side, [mic["pearl"]], "hand" + side, "bellPearl", group="bellMic" + side)
 
 add_anchor("laptop", model_matrix(props.laptop), None, "free")
 add_anchor("laptopLid", model_matrix(props.lid), "laptop", "anchor")
@@ -337,6 +440,20 @@ free_part("sparkle", props.sparkles[0], "sparkle")
 free_part("drop", props.drops[0], "sweat")
 free_part("confetti", props.confetti[0], "matte")
 free_part("heart", props.heart, "heart")
+
+# The forest fairy's: a leaf drifting down, petals, a butterfly.
+fairy.prop_leaf.location = (0, 0, 0)
+bpy.context.view_layer.update()
+add_anchor("leaf", np.eye(4), None, "free")
+add_part("leaf", [fairy.prop_leaf], "leaf", "leaf", paint=lambda local, model: gradient(0.3 + (0.25 - local[:, 2]) * 1.2))
+free_part("petal", fairy.prop_petal, "petal")
+add_anchor("butterfly", np.eye(4), None, "free")
+add_part("butterfly", [fairy.prop_butterfly[0]], "butterfly", "butterfly")
+add_part("butterflyBody", [fairy.prop_butterfly[1]], "butterfly", "ink")
+
+# Bellplume's music notes: white, tinted as they are spawned.
+free_part("note", bellplume.prop_note, "matte")
+free_part("notes", bellplume.prop_notes, "matte")
 
 manifest = {
     "frame": {"width": FRAME_WIDTH, "groundFraction": GROUND_FRACTION, "tiltDegrees": Studio.TILT,
@@ -372,6 +489,29 @@ MATCAPS = {
     "matte": lambda: materials.soft("mMatte", (1, 1, 1, 1), roughness=0.5),
     "bubble": lambda: bpy.data.materials["BubbleFilm"],
     "heart": lambda: bpy.data.materials["HeartPink"],
+    "skinCream": lambda: materials.solid("mSkinCream", materials.CREAM, materials.SKIN),
+    "leafDark": lambda: materials.solid("mLeafDark", materials.LEAF_DARK, materials.LEAF),
+    "leafLight": lambda: materials.solid("mLeafLight", materials.LEAF_LIGHT, materials.LEAF),
+    "leafVein": lambda: materials.soft("mLeafVein", materials.LEAF_VEIN, roughness=0.5),
+    "petal": lambda: materials.soft("mPetal", materials.PETAL, roughness=0.45, sheen=0.4, subsurface=0.3),
+    "daisyCentre": lambda: materials.soft("mDaisyCentre", materials.DAISY_CENTRE, roughness=0.6, subsurface=0.2),
+    "acorn": lambda: materials.glossy("mAcorn", materials.ACORN, coat=0.5),
+    "acornCap": lambda: materials.soft("mAcornCap", materials.ACORN_CAP, roughness=0.8),
+    "leather": lambda: materials.soft("mLeather", materials.LEATHER, roughness=0.55),
+    "wingFilm": lambda: materials.solid("mWingFilm", materials.WING_FILM, materials.FILM, emission=True),
+    "wingGlow": lambda: materials.solid("mWingGlow", materials.WING_GLOW, materials.FILM, emission=True),
+    "butterfly": lambda: materials.soft("mButterfly", materials.BUTTERFLY, roughness=0.4, sheen=0.5, subsurface=0.2),
+    "hairPink": lambda: materials.solid("mHairPink", materials.BELL_HAIR_PINK, materials.HAIR),
+    "hairPeach": lambda: materials.solid("mHairPeach", materials.BELL_HAIR_PEACH, materials.HAIR),
+    "hairGold": lambda: materials.solid("mHairGold", materials.BELL_HAIR_GOLD, materials.HAIR),
+    "mulberry": lambda: materials.soft("mMulberry", materials.BELL_MULBERRY, roughness=0.45, sheen=0.5),
+    "cream": lambda: materials.soft("mCream", materials.BELL_CREAM, roughness=0.5, sheen=0.4, subsurface=0.2),
+    "coral": lambda: materials.soft("mCoral", materials.BELL_CORAL, roughness=0.4, sheen=0.6),
+    "peach": lambda: materials.soft("mPeach", materials.BELL_PEACH, roughness=0.45, sheen=0.5),
+    "gold": lambda: materials.gold("mGold", materials.BELL_GOLD),
+    "bellPearl": lambda: materials.glossy("mBellPearl", materials.BELL_PEARL, coat=1.0),
+    "plumeGold": lambda: materials.solid("mPlumeGold", materials.BELL_PLUME, materials.FILM, emission=True),
+    "plumeLight": lambda: materials.solid("mPlumeLight", materials.BELL_PLUME_LIGHT, materials.FILM, emission=True),
 }
 
 if not arguments.skip_matcaps:

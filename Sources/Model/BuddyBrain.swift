@@ -21,6 +21,8 @@ final class BuddyBrain {
     private(set) var body = BuddyBody()
     /// When off, the buddy never wanders or jumps on its own.
     var isRoaming = true
+    /// The outfit it wears (`BuddySkin`): the forest fairy flies more; it and Bellplume have gestures of their own.
+    var skin = BuddySkin.classic
     /// The files the buddy holds in its arms, in the order it caught them.
     private(set) var heldItems: [URL] = []
 
@@ -624,6 +626,20 @@ final class BuddyBrain {
                BuddyGestureKind.tilt, BuddyGestureKind.peek, BuddyGestureKind.clap, BuddyGestureKind.bounce,
                BuddyGestureKind.sneeze]
         if _mood.isGroggy, _mood.isTired { choices += [BuddyGestureKind.stretch, BuddyGestureKind.yawn] }
+        if skin == BuddySkin.forestFairy {
+            // Its own little things, often enough to be noticed.
+            choices += _mood.isTired
+                ? [BuddyGestureKind.wingStretch, BuddyGestureKind.catchLeaf, BuddyGestureKind.butterfly]
+                : [BuddyGestureKind.flutter, BuddyGestureKind.catchLeaf, BuddyGestureKind.butterfly, BuddyGestureKind.fairyDust,
+                   BuddyGestureKind.wingStretch, BuddyGestureKind.flutter, BuddyGestureKind.butterfly, BuddyGestureKind.catchLeaf]
+        }
+        if skin == BuddySkin.bellplume {
+            // Music all day: dancing, listening, singing, ringing its bells. Quieter songs when tired.
+            choices += _mood.isTired
+                ? [BuddyGestureKind.listenMusic, BuddyGestureKind.listenMusic, BuddyGestureKind.sing]
+                : [BuddyGestureKind.idolDance, BuddyGestureKind.listenMusic, BuddyGestureKind.ringBells, BuddyGestureKind.sing,
+                   BuddyGestureKind.tailTwirl, BuddyGestureKind.idolDance, BuddyGestureKind.ringBells, BuddyGestureKind.listenMusic]
+        }
         if let weather = _mood.weather {
             if weather.isHot { choices += [BuddyGestureKind.fan, BuddyGestureKind.fan] }
             if weather.isCold { choices += [BuddyGestureKind.shiver, BuddyGestureKind.shiver, BuddyGestureKind.sneeze] }
@@ -701,7 +717,7 @@ final class BuddyBrain {
         let bigDrop = rise < -_bodyHeight * 5 && _random.next() < 0.55
         // Big leaps look like teleporting: anything high or far is flown to instead.
         if bigDrop || rise > _bodyHeight * 3.2 || abs(dx) > _bodyHeight * 7
-            || areaIndex(x: landing, y: surface.y + 1) != areaIndex(x: body.x, y: body.y + 1) {
+            || areaIndex(x: landing, y: surface.y + 1) != areaIndex(x: body.x, y: body.y + 1) || prefersWings(rise: rise, dx: dx) {
             takeFlight(to: (landing, surface.y))
         } else if abs(dx) > reach, let current = _surface {
             let launch = landing - (dx > 0 ? reach : -reach)
@@ -710,6 +726,13 @@ final class BuddyBrain {
         } else {
             crouch(towards: (landing, surface.y))
         }
+    }
+
+    /// The forest fairy has real wings: it flies up onto anything more than a hop above it, and now and then
+    /// flies even where it could jump.
+    private func prefersWings(rise: Double, dx: Double) -> Bool {
+        guard skin == BuddySkin.forestFairy else { return false }
+        return rise > _bodyHeight * 1.2 || abs(dx) > _bodyHeight * 4 || _random.next() < 0.35
     }
 
     // MARK: - Flying
@@ -1029,8 +1052,16 @@ final class BuddyBrain {
 
     private func gesture(_ name: String) {
         _events.append(BuddyBodyEvent(kind: BuddyBodyEventKind.gesture, name: name, amount: 0))
-        _gestureBusyUntil = _clock + 2.5
+        _gestureBusyUntil = _clock + (_gestureLengths[name] ?? 2.5)
     }
+
+    /// Gestures that take longer than most: nothing else is started until they are done.
+    private let _gestureLengths: [String: Double] = [
+        BuddyGestureKind.flutter: 3.7, BuddyGestureKind.catchLeaf: 4.5, BuddyGestureKind.butterfly: 5.6,
+        BuddyGestureKind.fairyDust: 3.1, BuddyGestureKind.wingStretch: 2.9,
+        BuddyGestureKind.idolDance: 6.1, BuddyGestureKind.listenMusic: 6.1, BuddyGestureKind.ringBells: 5.7,
+        BuddyGestureKind.sing: 5.3, BuddyGestureKind.tailTwirl: 3.5,
+    ]
 
     private func event(_ kind: String, amount: Double) {
         _events.append(BuddyBodyEvent(kind: kind, name: "", amount: amount))
