@@ -6,12 +6,14 @@ final class DefaultsSettingsStore: BuddySettingsStoring {
     private let _soundKey = "sound"
     private let _visibleKey = "visible"
     private let _roamKey = "roam"
+    private let _skinKey = "skin"
     private let _placeXKey = "placeX"
     private let _placeYKey = "placeY"
 
     init(defaults: UserDefaults) {
         _defaults = defaults
-        _defaults.register(defaults: [_heightKey: 150, _soundKey: true, _visibleKey: true, _roamKey: true])
+        _defaults.register(defaults: [_heightKey: 150, _soundKey: true, _visibleKey: true, _roamKey: true,
+                                      _skinKey: BuddySkin.classic])
     }
 
     var bodyHeight: Int {
@@ -32,6 +34,14 @@ final class DefaultsSettingsStore: BuddySettingsStoring {
     var isRoaming: Bool {
         get { _defaults.bool(forKey: _roamKey) }
         set { _defaults.set(newValue, forKey: _roamKey) }
+    }
+
+    var skin: String {
+        get {
+            let skin = _defaults.string(forKey: _skinKey) ?? BuddySkin.classic
+            return BuddySkin.all.contains(skin) ? skin : BuddySkin.classic
+        }
+        set { _defaults.set(newValue, forKey: _skinKey) }
     }
 
     var lastPlace: (x: Double, y: Double)? {

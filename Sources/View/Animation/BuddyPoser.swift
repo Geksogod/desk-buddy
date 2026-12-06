@@ -83,6 +83,14 @@ final class BuddyPoser {
     private var _landTime: Float = -10
     private var _heldTime: Float = -10
     private var _lastActivity = BuddyActivity.stand
+    /// The outfit it wears (`BuddySkin`).
+    private var _skin = BuddySkin.classic
+    /// The forest fairy's wings: where they are in their beat, and how hard and wide they beat, eased.
+    private var _wingPhase: Float = 0
+    private var _wingBeat = BuddySpring(stiffness: 90, damping: 16)
+    private var _wingSpread = BuddySpring(stiffness: 60, damping: 13)
+    private var _nextWingFlex: Float = 6
+    private var _wingFlexStart: Float = -10
 
     init(rig: BuddyFigureRig, effects: BuddyEffects, kinematics: BuddyKinematics, gestures: [BuddyGesture],
          onAffection: @escaping (Float) -> Void) {
@@ -137,6 +145,7 @@ final class BuddyPoser {
             sway.tailsBack += 0.35 * flying
         }
         _rig.apply(pose, sway: sway)
+        if _skin == BuddySkin.forestFairy { updateWings(pose: pose, body: body, dt: dt) }
         _rig.setExpression(expression(body: body))
         _rig.update(dt: dt)
         updateProps(pose: pose, body: body, dt: dt)
@@ -229,6 +238,25 @@ final class BuddyPoser {
         var index = Int.random(in: 0..<count)
         if let old, count > 1, index == old.index { index = (index + 1 + Int.random(in: 0..<(count - 1))) % count }
         return BuddyPoseStyle(index: index, isMirrored: mirrored)
+    }
+
+    /// Dresses it in an outfit (`BuddySkin`). `animated` changes it with a puff of sparkles (and petals, for the fairy).
+    func setSkin(_ skin: String, animated: Bool) {
+        _skin = skin
+        _rig.setOutfit(skin)
+        _effects.setSkin(skin)
+        if skin != BuddySkin.forestFairy { _rig.setWings(sweep: 0, lift: 0) }
+        guard animated else { return }
+        _squash.kick(-4)
+        _headSquash.kick(-3)
+        for index in 0..<7 {
+            let angle = Float(index) / 7 * 2 * .pi
+            _effects.spawn(BuddyEffectCue(kind: BuddyEffectKind.sparkle, position: SIMD3(1.0 * cos(angle), 1.2 + 0.9 * sin(angle), 0.4),
+                                          size: Float.random(in: 0.14...0.2)))
+        }
+        if skin == BuddySkin.forestFairy {
+            _effects.spawn(BuddyEffectCue(kind: BuddyEffectKind.petals, position: SIMD3(0, 1.9, 0.3), size: 0.16))
+        }
     }
 
     /// For the off-screen probe: shows an activity in a chosen style.
@@ -590,9 +618,17 @@ final class BuddyPoser {
         }
         if weight(BuddyActivity.float) > 0.7 && _clock >= _nextTrail {
             let side: Float = Float.random(in: -0.5...0.5)
-            _effects.spawn(BuddyEffectCue(kind: BuddyEffectKind.sparkle, position: SIMD3(side, 0.25 + Float.random(in: 0...0.4), -0.1),
-                                          size: Float.random(in: 0.08...0.14)))
-            _nextTrail = _clock + 0.22
+            if _skin == BuddySkin.forestFairy {
+                // The fairy's wings shed a trail of golden dust.
+                _effects.spawn(BuddyEffectCue(kind: BuddyEffectKind.pollen,
+                                              position: SIMD3(side * 1.6, 0.7 + Float.random(in: 0...0.5), -0.25),
+                                              size: Float.random(in: 0.09...0.13)))
+                _nextTrail = _clock + 0.13
+            } else {
+                _effects.spawn(BuddyEffectCue(kind: BuddyEffectKind.sparkle, position: SIMD3(side, 0.25 + Float.random(in: 0...0.4), -0.1),
+                                              size: Float.random(in: 0.08...0.14)))
+                _nextTrail = _clock + 0.22
+            }
         }
         if weight(BuddyActivity.workout) > 0.7 && _clock >= _nextSweat {
             let side: Float = Int(_clock * 10) % 2 == 0 ? 1 : -1
@@ -601,6 +637,43 @@ final class BuddyPoser {
             _nextSweat = _clock + 0.55
         }
         _effects.update(dt: dt)
+    }
+
+    /// The forest fairy's wings: a fast beat while flying, a flutter at the top of a jump, frantic flapping when it
+    /// falls or is thrown, a buzz while dangling from the pointer, folded back while it sleeps, and now and then a
+    /// little flex while it stands about. Gestures add their own beats and spreads through the pose.
+    private func updateWings(pose: BuddyPose, body: BuddyBody, dt: Float) {
+        var beat = pose.wingBeat + weight(BuddyActivity.float) + 0.4 * weight(BuddyActivity.held)
+        let air = weight(BuddyActivity.air)
+        if air > 0 {
+            if body.airMood == BuddyAirMood.jump {
+                // Flutters over the top of a jump, where it rises slowest.
+                let rise = Float(body.velocityY) / max(1, speedScale)
+                beat += air * max(0, 1 - abs(rise) / 3) * 0.8
+            } else {
+                beat += air * 0.95
+            }
+        }
+        var spread = pose.wingSpread + 0.25 * weight(BuddyActivity.float) - 0.75 * (weight(BuddyActivity.nap) + weight(BuddyActivity.deepSleep))
+            - 0.35 * weight(BuddyActivity.work) - 0.5 * weight(BuddyActivity.fallen)
+        let calm = weight(BuddyActivity.stand) + weight(BuddyActivity.sit)
+        if calm > 0.8, !_player.isPlaying, _clock >= _nextWingFlex {
+            _wingFlexStart = _clock
+            _nextWingFlex = _clock + Float.random(in: 5...12)
+        }
+        let flex = (_clock - _wingFlexStart).window(0, 0.12, 0.45, 0.75)
+        beat += 0.45 * flex
+        spread += 0.2 * flex
+        _wingBeat.step(towards: min(1.2, max(0, beat)), dt: dt)
+        _wingSpread.step(towards: max(-1, min(1.2, spread)), dt: dt)
+        let amount = max(0, _wingBeat.value)
+        // Slow while resting, a blur of beats in flight.
+        _wingPhase += dt * 2 * .pi * (1.4 + 8.0 * min(1, amount))
+        let flap = sin(_wingPhase)
+        let breathe = 0.05 * sin(_clock * 1.7)
+        let sweep = -0.45 * _wingSpread.value + amount * (0.55 * flap + 0.15) + breathe
+        let lift = 0.2 * amount * cos(_wingPhase) + 0.18 * _wingSpread.value
+        _rig.setWings(sweep: max(-0.5, sweep), lift: lift)
     }
 
     /// The weather outside, a little: a raindrop now and then lands on its head (it blinks), snowflakes drift past,

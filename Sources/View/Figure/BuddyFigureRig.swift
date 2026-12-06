@@ -82,6 +82,8 @@ final class BuddyFigureRig {
         laptop = figure.anchors["laptop"] ?? SCNNode()
         figure.carrier.addChildNode(laptop)
         setExpression(BuddyExpression.smile)
+        setOutfit(BuddySkin.classic)
+        setWings(sweep: 0, lift: 0)
         setLaptop(scale: 0, lid: 0, facing: 0)
         setDumbbells(0)
         setBubble(0)
@@ -167,6 +169,26 @@ final class BuddyFigureRig {
             guard let group = _figure.groups["eyeOpen\(side)"] else { continue }
             group.simdScale = SIMD3(_eyeSize, _eyeSize * max(0.05, open), 1)
             group.simdPosition = SIMD3(lookX * 0.026, lookY * 0.022, 0)
+        }
+    }
+
+    // MARK: - Outfit
+
+    /// Shows the parts of one outfit (`BuddySkin`) and hides the others'.
+    func setOutfit(_ skin: String) {
+        for (outfit, nodes) in _figure.outfits {
+            for node in nodes { node.isHidden = outfit != skin }
+        }
+    }
+
+    /// The forest fairy's wings, turned at their roots: `sweep` folds them back behind the body (negative opens them
+    /// forward), `lift` raises their tips.
+    func setWings(sweep: Float, lift: Float) {
+        for (name, side) in [("wingLeft", Float(1)), ("wingRight", Float(-1))] {
+            guard let node = _figure.anchors[name], let rest = _rest[name] else { continue }
+            // Each wing's frame has x out along the span and y up: both turn the same way on either side.
+            let turn = simd_quatf(angle: sweep * side, axis: SIMD3(0, 1, 0)) * simd_quatf(angle: lift, axis: SIMD3(0, 0, 1))
+            node.simdTransform = rest * simd_float4x4(turn)
         }
     }
 

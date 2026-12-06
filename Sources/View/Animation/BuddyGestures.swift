@@ -6,6 +6,10 @@ struct BuddyEffectCue {
     /// Model space, relative to the figure's feet.
     let position: SIMD3<Float>
     let size: Float
+    /// The gesture is being done the other way round: effects that follow a path mirror it too.
+    var isMirrored = false
+    /// The gesture's speed: effects that follow a path keep time with it.
+    var tempo: Float = 1
 }
 
 /// Kinds of effects.
@@ -23,6 +27,14 @@ struct BuddyEffectKind {
     static let snow = "snow"
     /// Three little stars circling above its head after a hard fall.
     static let dizzy = "dizzy"
+    /// Forest fairy: a leaf drifting down along `BuddyLeafFlight` into the hands at the cue's position.
+    static let leaf = "leaf"
+    /// Forest fairy: a handful of daisy petals tossed up, fluttering down.
+    static let petals = "petals"
+    /// Forest fairy: a speck of golden fairy dust, drifting down.
+    static let pollen = "pollen"
+    /// Forest fairy: a butterfly flitting along `BuddyButterflyFlight` around the cue's position (the head).
+    static let butterfly = "butterfly"
 
     private init() {}
 }

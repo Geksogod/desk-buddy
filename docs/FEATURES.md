@@ -52,6 +52,24 @@ Everything Desk Buddy does, in one place. ← Back to the [README](../README.md)
 - **A mind of its own**: it looks where it is going before it goes, never does the same idle thing twice in a row, picks
   places close by more often than far ones, and stays a while once it arrives. Far places are flown to at an easy pace.
 
+## Skins
+
+Right-click it (or use the menu-bar icon) and pick **Skin**: the choice is remembered.
+
+<img src="media/forest-fairy.png" alt="The Forest Fairy skin: standing, stretching its wings, fluttering, catching a leaf, visited by a butterfly, fairy dust, flying and asleep" width="100%">
+
+- **Classic**: the scarf, the pouch and little ear-wings.
+- **Forest Fairy**: a cape of layered leaves with a daisy clasp, an acorn bag on a leather strap, a sprout with two
+  flower buds on its head, and translucent, veined wings.
+  - It flies on its wings, and flies much more often: up onto anything more than a hop above it, and now and then
+    even where it could jump. The wings beat fast in flight and shed golden fairy dust, flutter at the top of a jump,
+    flap frantically when it falls or is thrown, buzz while it dangles from the pointer, fold back while it sleeps,
+    and flex now and then while it stands about.
+  - Things only the fairy does: **flutter** up and hover with its legs dangling; **catch a leaf** that drifts down,
+    watching it all the way; a **butterfly** visits, circles its head, lands on its nose and is waved goodbye;
+    **fairy dust** swirled from one hand like a wand, then a shower of petals; a **wing stretch** and shake.
+  - It celebrates in leaf greens, cream, daisy yellow and blossom pink.
+
 ## Time of day and weather
 
 - **Time of day**: mornings it is groggy and sleepy: heavy eyelids, yawns, stretches, nodding off and jerking awake. In

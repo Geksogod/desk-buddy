@@ -15,7 +15,7 @@ class Character:
         self.collection = collection
         self.body = anatomy.body()
         self.rig = self._build_rig()
-        self.skin = self._build_skin(cell)
+        self.skin = self.build_skin(cell, self.body, "BuddySkin")
         self.eyes = {}
         self.mouths = {}
         self.brows = []
@@ -137,17 +137,18 @@ class Character:
 
     # ---- skin ----------------------------------------------------------------------------
 
-    def _build_skin(self, cell):
-        vertices, quads, weights, tint = self.body.mesh(cell)
-        mesh = bpy.data.meshes.new("BuddySkin")
+    def build_skin(self, cell, body, name):
+        """A skinned body mesh from the soft shapes of `body`, on this character's skeleton."""
+        vertices, quads, weights, tint = body.mesh(cell)
+        mesh = bpy.data.meshes.new(name)
         mesh.from_pydata([space.point(v) for v in vertices], [], quads.tolist())
         mesh.shade_smooth()
-        obj = self._add("BuddySkin", mesh)
+        obj = self._add(name, mesh)
 
         # Paint: red = cool tint of the tips, green = pink cheeks.
         blush = np.zeros(len(vertices), dtype=np.float32)
         for side in (1, -1):
-            centre = self.body.surface_point(anatomy.CHEEK_X * side, anatomy.CHEEK_Y)
+            centre = body.surface_point(anatomy.CHEEK_X * side, anatomy.CHEEK_Y)
             distance = np.linalg.norm(vertices - centre, axis=1) / 0.25
             falloff = np.clip(1 - distance, 0, 1)
             blush = np.maximum(blush, falloff * falloff * (3 - 2 * falloff))

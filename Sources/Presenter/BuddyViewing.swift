@@ -14,6 +14,8 @@ struct BuddyCommand {
     static let jump = "jump"
     static let roam = "roam"
     static let size = "size"
+    /// The value is the index of the outfit in `BuddySkin.all`.
+    static let skin = "skin"
     static let sound = "sound"
     static let loginItem = "loginItem"
     static let toggleVisible = "toggleVisible"
@@ -77,5 +79,7 @@ protocol BuddyViewing: BuddyMenuHosting {
     func showBubble(_ text: String?)
     /// Height of the character in points.
     func setBodyHeight(_ points: CGFloat)
+    /// Dresses the buddy in an outfit (`BuddySkin`). `animated` changes it with a little puff of magic.
+    func setSkin(_ skin: String, animated: Bool)
     func setVisible(_ isVisible: Bool)
 }

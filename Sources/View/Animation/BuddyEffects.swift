@@ -3,7 +3,7 @@ import SceneKit
 import simd
 
 /// Little things that pop up around the buddy: sparkles, hearts, a question mark, sleepy letters, sweat, confetti,
-/// a raindrop, snowflakes.
+/// a raindrop, snowflakes, and the forest fairy's leaves, petals, fairy dust and butterfly.
 /// They live in the figure's own space, so they travel with the buddy.
 @MainActor
 final class BuddyEffects {
@@ -18,6 +18,9 @@ final class BuddyEffects {
         let size: Float
         var angle: Float
         let spin: Float
+        /// -1 follows its path mirrored.
+        var mirror: Float = 1
+        var tempo: Float = 1
     }
 
     private let _figure: BuddyFigure
@@ -27,11 +30,24 @@ final class BuddyEffects {
     private var _random = SystemRandomNumberGenerator()
     /// Icy white with a touch of blue, so flakes show on light and dark desktops alike.
     private let _snowColour = NSColor(srgbRed: 0.78, green: 0.88, blue: 1.0, alpha: 1)
-    private let _confettiColours = [
+    private let _classicConfetti = [
         NSColor(srgbRed: 1.0, green: 0.45, blue: 0.62, alpha: 1), NSColor(srgbRed: 1.0, green: 0.80, blue: 0.25, alpha: 1),
         NSColor(srgbRed: 0.36, green: 0.62, blue: 1.0, alpha: 1), NSColor(srgbRed: 0.62, green: 0.45, blue: 1.0, alpha: 1),
         NSColor(srgbRed: 0.35, green: 0.88, blue: 0.75, alpha: 1),
     ]
+    /// The forest fairy celebrates in leaf greens, cream, daisy yellow and blossom pink.
+    private let _forestConfetti = [
+        NSColor(srgbRed: 0.71, green: 0.80, blue: 0.48, alpha: 1), NSColor(srgbRed: 0.43, green: 0.60, blue: 0.31, alpha: 1),
+        NSColor(srgbRed: 0.96, green: 0.88, blue: 0.63, alpha: 1), NSColor(srgbRed: 1.0, green: 0.78, blue: 0.25, alpha: 1),
+        NSColor(srgbRed: 0.97, green: 0.66, blue: 0.71, alpha: 1),
+    ]
+    private lazy var _confettiColours = _classicConfetti
+    /// Pale gold, so fairy dust glows on light and dark desktops alike.
+    private let _pollenColour = NSColor(srgbRed: 1.0, green: 0.95, blue: 0.72, alpha: 1)
+    private let _leafFlight = BuddyLeafFlight()
+    private let _butterflyFlight = BuddyButterflyFlight()
+    /// How long a caught leaf stays in the hands before it vanishes.
+    private let _leafHold: Float = 1.0
 
     init(figure: BuddyFigure, parent: SCNNode) {
         _figure = figure
@@ -39,6 +55,11 @@ final class BuddyEffects {
     }
 
     var isIdle: Bool { _live.isEmpty }
+
+    /// Effects in the colours of an outfit (`BuddySkin`).
+    func setSkin(_ skin: String) {
+        _confettiColours = skin == BuddySkin.forestFairy ? _forestConfetti : _classicConfetti
+    }
 
     func spawn(_ cue: BuddyEffectCue) {
         if cue.kind == BuddyEffectKind.dizzy {
@@ -58,7 +79,31 @@ final class BuddyEffects {
             }
             return
         }
+        if cue.kind == BuddyEffectKind.petals {
+            for _ in 0..<12 {
+                let velocity = SIMD3<Float>(Float.random(in: -1.1...1.1, using: &_random), Float.random(in: 0.7...1.7, using: &_random),
+                                            Float.random(in: -0.2...0.8, using: &_random))
+                add(kind: cue.kind, prop: "petal", life: Float.random(in: 2.0...2.7, using: &_random), at: cue.position,
+                    velocity: velocity, size: cue.size * Float.random(in: 0.8...1.15, using: &_random),
+                    spin: Float.random(in: -6...6, using: &_random))
+            }
+            return
+        }
         switch cue.kind {
+        case BuddyEffectKind.leaf:
+            add(kind: cue.kind, prop: "leaf", life: (_leafFlight.duration + _leafHold) / cue.tempo, at: cue.position, velocity: .zero,
+                size: cue.size, spin: 0)
+            _live[_live.count - 1].mirror = cue.isMirrored ? -1 : 1
+            _live[_live.count - 1].tempo = cue.tempo
+        case BuddyEffectKind.butterfly:
+            add(kind: cue.kind, prop: "butterfly", life: _butterflyFlight.duration / cue.tempo, at: cue.position, velocity: .zero,
+                size: cue.size, spin: 0)
+            _live[_live.count - 1].mirror = cue.isMirrored ? -1 : 1
+            _live[_live.count - 1].tempo = cue.tempo
+        case BuddyEffectKind.pollen:
+            let velocity = SIMD3<Float>(Float.random(in: -0.12...0.12, using: &_random), -0.3, 0)
+            add(kind: cue.kind, prop: "sparkle", tint: _pollenColour, life: 1.3, at: cue.position, velocity: velocity,
+                size: cue.size, spin: Float.random(in: -3...3, using: &_random))
         case BuddyEffectKind.sparkle:
             add(kind: cue.kind, prop: "sparkle", life: 0.65, at: cue.position, velocity: SIMD3(0, 0.15, 0), size: cue.size, spin: 3.5)
         case BuddyEffectKind.heart:
@@ -117,7 +162,7 @@ final class BuddyEffects {
             // Flat props were modelled lying down; stand them up to face the camera.
             if prop != "drop" { shape.simdOrientation = simd_quatf(angle: .pi / 2, axis: SIMD3(1, 0, 0)) }
             node.addChildNode(shape)
-            if prop != "confetti" && prop != "drop" { node.constraints = [SCNBillboardConstraint()] }
+            if prop != "confetti" && prop != "drop" && prop != "petal" { node.constraints = [SCNBillboardConstraint()] }
             _root.addChildNode(node)
         }
         node.isHidden = false
@@ -172,6 +217,36 @@ final class BuddyEffects {
             p.position = p.origin + SIMD3(0.45 * cos(p.angle), 0.07 * sin(2 * p.angle), 0.45 * sin(p.angle))
             scale = p.size * (p.age / 0.2).smoothStep * (1 - p.age.ramp(p.life - 0.35, p.life))
             turn = simd_quatf(angle: p.age * 7, axis: SIMD3(0, 0, 1))
+        case BuddyEffectKind.pollen:
+            p.position += p.velocity * dt
+            p.angle += p.spin * dt
+            scale = p.size * pow(progress.hump, 0.6)
+            turn = simd_quatf(angle: p.angle, axis: SIMD3(0, 0, 1))
+        case BuddyEffectKind.leaf:
+            let t = p.age * p.tempo
+            var offset = _leafFlight.offset(at: t)
+            offset.x *= p.mirror
+            p.position = p.origin + offset
+            // See-saws as it falls; caught, it rocks gently in the hands.
+            let tilt = t < _leafFlight.duration ? _leafFlight.tilt(at: t) : 0.12 * sin((t - _leafFlight.duration) * 6)
+            scale = p.size * (p.age / 0.35).smoothStep * (1 - p.age.ramp(p.life - 0.22, p.life))
+            turn = simd_quatf(angle: tilt * p.mirror, axis: SIMD3(0, 0, 1))
+        case BuddyEffectKind.butterfly:
+            let t = p.age * p.tempo
+            var offset = _butterflyFlight.offset(at: t)
+            offset.x *= p.mirror
+            let ahead = _butterflyFlight.offset(at: t + 0.05)
+            p.position = p.origin + offset
+            scale = p.size * (p.age / 0.3).smoothStep * (1 - p.age.ramp(p.life - 0.3, p.life))
+            // Leans into where it is going.
+            turn = simd_quatf(angle: max(-0.5, min(0.5, -(ahead.x - offset.x * p.mirror) * p.mirror * 4)), axis: SIMD3(0, 0, 1))
+        case BuddyEffectKind.petals:
+            p.velocity *= exp(-2.4 * dt)
+            p.velocity.y -= 1.1 * dt
+            p.position += p.velocity * dt + SIMD3(0.3 * sin(p.age * 3 + p.angle) * dt, 0, 0)
+            p.angle += p.spin * dt
+            scale = p.size * (p.age / 0.15).smoothStep * (1 - p.age.ramp(p.life - 0.4, p.life))
+            p.node.simdOrientation = simd_quatf(angle: p.angle, axis: simd_normalize(SIMD3(0.4, 1, 0.3)))
         case BuddyEffectKind.confetti:
             p.velocity *= exp(-1.3 * dt)
             p.velocity.y -= 6.4 * dt
@@ -184,7 +259,12 @@ final class BuddyEffects {
         }
         p.node.simdPosition = p.position
         p.node.simdScale = SIMD3(repeating: max(0.001, scale))
-        if p.kind != BuddyEffectKind.confetti {
+        if p.kind == BuddyEffectKind.butterfly {
+            // Flaps by folding its wings: seen from the front, they narrow and widen.
+            let flap = 0.22 + 0.78 * abs(cos(p.age * 23))
+            p.node.simdScale = SIMD3(max(0.001, scale * flap), max(0.001, scale), max(0.001, scale))
+        }
+        if p.kind != BuddyEffectKind.confetti && p.kind != BuddyEffectKind.petals {
             p.node.childNodes.first?.simdOrientation = turn * simd_quatf(angle: .pi / 2, axis: SIMD3(1, 0, 0))
         }
     }
