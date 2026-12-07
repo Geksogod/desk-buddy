@@ -150,7 +150,7 @@ def offset_outline(outline, distance):
     return pts - n * distance
 
 
-def pillow(outline, thickness, bevel, steps=3, centre=(0.0, 0.0)):
+def pillow(outline, thickness, bevel, steps=3, centre=(0.0, 0.0), inner=0):
     """A flat shape with soft edges: the outline (counter-clockwise, x-y, seen from the front) extruded along z
     from -thickness/2 to +thickness/2, its rim rounded by `bevel`. The faces are fans from `centre`, so the outline
     must be visible all round from it. Also returns how far each vertex is round the rim (0 on the back face,
@@ -171,7 +171,18 @@ def pillow(outline, thickness, bevel, steps=3, centre=(0.0, 0.0)):
             rim.append(index / (len(layers) - 1))
     for a, b in zip(rings, rings[1:]):
         faces += [(a[j], b[j], b[(j + 1) % n], a[(j + 1) % n]) for j in range(n)]
+    # The flat faces, in rings towards the middle (so they can be painted with patterns), then a fan.
     for ring, z, flip in ((rings[0], layers[0][1], True), (rings[-1], layers[-1][1], False)):
+        outer = np.asarray(offset_outline(outline, bevel))
+        for i in range(1, inner + 1):
+            k = 1 - i / (inner + 1)
+            nxt = list(range(len(vertices), len(vertices) + n))
+            for x, y in outer:
+                vertices.append((centre[0] + (x - centre[0]) * k, centre[1] + (y - centre[1]) * k, z))
+                rim.append(0.0 if flip else 1.0)
+            faces += [(ring[j], nxt[j], nxt[(j + 1) % n], ring[(j + 1) % n]) if flip else
+                      (ring[j], ring[(j + 1) % n], nxt[(j + 1) % n], nxt[j]) for j in range(n)]
+            ring = nxt
         middle = len(vertices)
         vertices.append((centre[0], centre[1], z))
         rim.append(0.0 if flip else 1.0)
@@ -316,14 +327,15 @@ class Dish:
         self.meshes = {"food": ([], [], []), "foodGloss": ([], [], [])}
         self.rng = np.random.default_rng(abs(hash(name)) % (2 ** 32))
 
-    def add(self, piece, colour, at=(0, 0, 0), turn=None, scale=1.0, gloss=False):
+    def add(self, piece, colour, at=(0, 0, 0), turn=None, scale=1.0, gloss=False, local=False):
+        """Adds a piece, turned and moved to `at`. A `colour` function gets the placed vertices, or with `local` the
+        piece's own (for patterns measured from its middle)."""
         vertices, faces = piece[0], piece[1]
-        v = np.asarray(vertices, dtype=np.float64) * np.asarray(scale)
-        if turn is not None:
-            v = v @ np.asarray(turn).T
+        own = np.asarray(vertices, dtype=np.float64) * np.asarray(scale)
+        v = own @ np.asarray(turn).T if turn is not None else own
         v = v + np.asarray(at)
         if callable(colour):
-            c = colour(v, piece[2] if len(piece) > 2 else None)
+            c = colour(own if local else v, piece[2] if len(piece) > 2 else None)
         else:
             c = np.tile(lin(colour) if isinstance(colour, str) else np.asarray(colour), (len(v), 1))
         vs, fs, cs = self.meshes["foodGloss" if gloss else "food"]
@@ -480,8 +492,9 @@ LEAF = "#7fb35a"
 LEAF_DARK = "#5b8f3c"
 
 
-def bowl(dish, radius, height, inside, outside, rim, rim_at=0.93, shape=None, foot=True, gloss=True):
-    """A round bowl from y = -height/2 to +height/2; its inside and outside colours, and a band at the rim."""
+def bowl(dish, radius, height, inside, outside, rim, rim_at=0.93, shape=None, foot=True, gloss=True, contents=()):
+    """A round bowl from y = -height/2 to +height/2; its inside and outside colours, and a band at the rim.
+    `contents` [(height, colour)]: what shows through a glass bowl, up to each height."""
     h0, h1 = -height / 2, height / 2
     wall = 0.016
     profile = []
@@ -499,6 +512,7 @@ def bowl(dish, radius, height, inside, outside, rim, rim_at=0.93, shape=None, fo
     profile.append((0, h0 + 0.03))
     v, f = lathe(profile, 40, shape)
     colours = np.tile(lin(outside), (len(v), 1))
+    see_through(colours, v, contents, outside)
     colours[v[:, 1] > h1 - (1 - rim_at) * height * 3] = lin(rim)
     # The inside: anything nearer the axis than the outer wall at its height.
     wall_profile = profile[: len(profile) - 9]
@@ -521,22 +535,31 @@ def plate(dish, radius, colour, rim, shape=None, gloss=True, y=0.0):
     dish.add(lathe(profile, 40, shape), paint, gloss=gloss)
 
 
-def cup(dish, radius, height, body, inside, rim, handle_side=-1, band=None):
+def see_through(colours, v, contents, glass):
+    """Paints what is inside a glass bowl or cup onto its outside, lowest last."""
+    for level, colour in sorted(contents, key=lambda c: -c[0]):
+        colours[v[:, 1] < level] = mix(lin(glass), lin(colour), 0.62)
+
+
+def cup(dish, radius, height, body, inside, rim, handle_side=-1, band=None, handle=True, contents=(), flare=0.2):
     """A cup with a handle on `handle_side` (-1: the character's right), from y = -height/2 to +height/2."""
     h0, h1 = -height / 2, height / 2
     profile = [(0, h0), (radius * 0.7, h0), (radius * 0.78, h0 + 0.012)]
     for i in range(1, 7):
         t = i / 6
-        profile.append((radius * (0.8 + 0.2 * math.sin(t * math.pi / 2)), h0 + 0.012 + (height - 0.012) * t))
+        profile.append((radius * (1 - flare + flare * math.sin(t * math.pi / 2)), h0 + 0.012 + (height - 0.012) * t))
     profile += [(radius + 0.004, h1 + 0.004), (radius - 0.014, h1), (radius - 0.016, h0 + 0.04), (0, h0 + 0.04)]
     v, f = lathe(profile, 36)
     r = np.hypot(v[:, 0], v[:, 2])
     colours = np.tile(lin(body), (len(v), 1))
+    see_through(colours, v, contents, body)
     colours[v[:, 1] > h1 - 0.012] = lin(rim)
     if band:
         colours[(v[:, 1] > h0 + height * 0.15) & (v[:, 1] < h0 + height * 0.27)] = lin(band)
     colours[(r < radius - 0.012) & (v[:, 1] < h1 - 0.004)] = lin(inside)
     dish.add((v, f), lambda _v, _r: colours, gloss=True)
+    if not handle:
+        return
     pts = [(handle_side * radius * 0.95, h1 - 0.025, 0)]
     for t in np.linspace(0.2, 0.8, 4):
         a = math.pi * t
@@ -571,14 +594,21 @@ def wood_paint(dish, base=WOOD, dark=WOOD_DARK):
 
 def wooden_bowl(dish, radius, height, inside="#d9a066"):
     bowl(dish, radius, height, inside, WOOD, WOOD_DARK, gloss=False)
-    # A carved band of little leaves round the outside.
-    for k in range(8):
-        a = 2 * math.pi * k / 8 + 0.2
+    # A carved band of little leaves round the outside, lying on the wall (as bowl() shapes it).
+    h0 = -height / 2
+    ts = np.linspace(0, 1, 40)
+    ys = h0 + 0.02 + (height - 0.02) * (1 - np.cos(ts * math.pi / 2)) ** 0.9
+    rs = radius * (0.55 + 0.45 * np.sin(ts * math.pi / 2))
+    y = height * 0.08
+    r = float(np.interp(y, ys, rs))
+    slope = math.atan(float(np.interp(y, ys, np.gradient(rs, ys))))
+    for k in range(9):
+        a = 2 * math.pi * k / 9 + 0.2
         if math.sin(a) < -0.3:
             continue
-        p = np.array([math.cos(a) * radius * 0.93, -height * 0.05, math.sin(a) * radius * 0.93])
-        lv, lf, _ = pillow(leaf_outline(0.05, 0.025), 0.006, 0.003)
-        dish.add((lv, lf), WOOD_DARK, at=p, turn=ry(-a + math.pi / 2) @ rz(0.9))
+        p = np.array([math.cos(a) * (r + 0.002), y, math.sin(a) * (r + 0.002)])
+        lv, lf, _ = pillow(leaf_outline(0.075, 0.036), 0.006, 0.003)
+        dish.add((lv, lf), "#7a4626", at=p, turn=ry(-a + math.pi / 2) @ rx(slope) @ rz(math.pi / 2))
 
 
 def leaf_plate(dish, length, width, y=0.0):
@@ -590,465 +620,898 @@ def leaf_plate(dish, length, width, y=0.0):
     dish.add((v, f), paint, at=(0, y, 0), turn=rx(-math.pi / 2) @ rz(0.3))
 
 
+# ---- more pieces for the dishes ----------------------------------------------------------------------------------
+
+
+def oval(a, b):
+    """A lathe `shape` for an oval: a times as wide (x) and b times as deep (z)."""
+    return lambda th: 1 / math.sqrt((math.cos(th) / a) ** 2 + (math.sin(th) / b) ** 2)
+
+
+def scallops(count, depth):
+    """A lathe `shape` with `count` rounded scallops round the edge."""
+    return lambda th: 1 - depth + depth * abs(math.cos(count * th / 2)) ** 0.5
+
+
+def flutes(count, depth):
+    """A lathe `shape` with fluted (ridged) sides, like a ramekin or a tart tin."""
+    return lambda th: 1 + depth * math.cos(count * th)
+
+
+def front(a):
+    """Round a bowl, angles in front (towards the viewer) first: what is put there is seen."""
+    return math.sin(a) > -0.2
+
+
+def pancake(dish, radius, height, y, shape=None, turn=0.0, top="#d4842f", side="#f8dba4", shift=(0.0, 0.0)):
+    """One fluffy pancake from y up: browned top and bottom, pale and soft round the middle of its side."""
+    def paint(v, _):
+        t = np.clip((v[:, 1] - y) / height, 0, 1)
+        band = np.exp(-((t - 0.5) / 0.26) ** 2)
+        return mix(lin(top), lin(side), band)
+    dish.add(disc(radius, height, bevel=height * 0.48, shape=shape, segments=44), paint,
+             at=(shift[0], y, shift[1]), turn=ry(turn))
+    return y + height * 0.93
+
+
+def pancake_stack(dish, count, radius, height, y0=0.0, shape=None, seams=None, **paint):
+    y = y0
+    for i in range(count):
+        if seams is not None and i:
+            seams.append(y + height * 0.05)
+        wobble = (0.006 * math.cos(i * 2.1), 0.006 * math.sin(i * 2.1))
+        y = pancake(dish, radius * (1 - 0.02 * i), height, y, shape, turn=0.45 * i, shift=wobble, **paint)
+    return y
+
+
+def syrup(dish, top, radius, colour, drips=7, shape=None, lengths=(0.03, 0.11), side=None, thickness=0.0075, seams=None):
+    """Syrup or honey pooled on top of a stack, running down its sides in drips (most in front)."""
+    cap = lathe([(0, top + 0.009), (radius * 0.55, top + 0.008), (radius * 0.85, top + 0.005), (radius, top - 0.002),
+                 (radius * 0.97, top - 0.009)], 40, shape=lambda th: (shape(th) if shape else 1) * (1 + 0.08 * math.sin(5 * th + 1)))
+    dish.add(cap, colour, gloss=True)
+    side = side or radius * 1.02
+    for k in range(drips):
+        a = math.pi * (0.08 + 0.84 * k / max(1, drips - 1)) + 0.15 * (dish.rng.random() - 0.5)
+        length = lengths[0] + (lengths[1] - lengths[0]) * dish.rng.random()
+        r = side * (shape(a) if shape else 1)
+        pts = []
+        for t in np.linspace(0, 1, 9):
+            y = top - length * t
+            # Tucked in where two pancakes meet, round over their soft edges.
+            dip = 0.0
+            if seams:
+                dip = max(0.0, 1 - min(abs(y - s_) for s_ in seams) / 0.012) * 0.012
+            pts.append(((r - dip) * math.cos(a), y, (r - dip) * math.sin(a)))
+        pts[0] = (r * 0.9 * math.cos(a), top + 0.004, r * 0.9 * math.sin(a))
+        dish.add(tube(pts, lambda t: thickness * (0.8 + 0.25 * math.sin(t * 7) ** 2 + 0.7 * t ** 6), sides=8, samples=16), colour, gloss=True)
+
+
+def drupe(dish, at, size, colour, long=1.0, turn=None):
+    """A blackberry or raspberry: a cluster of little glossy beads."""
+    t = np.asarray(turn) if turn is not None else np.eye(3)
+    count = 26
+    for i in range(count):
+        y = 1 - 2 * (i + 0.5) / count
+        r = math.sqrt(1 - y * y)
+        a = i * 2.39996
+        p = np.array([r * math.cos(a) * size, y * size * long, r * math.sin(a) * size])
+        dish.add(ellipsoid((size * 0.36,) * 3, rings=5, segments=8), colour, at=np.asarray(at) + t @ p, gloss=True)
+
+
+def broccoli(dish, at, size, turn=None):
+    t = np.asarray(turn) if turn is not None else np.eye(3)
+    at = np.asarray(at)
+    dish.add(tube([at - t @ np.array([0, size * 0.3, 0]), at + t @ np.array([0, size * 0.6, 0])], size * 0.26, sides=8), "#9fd36a")
+    for k in range(7):
+        a = k * 2.4
+        r = size * 0.48 if k else 0.0
+        p = at + t @ np.array([r * math.cos(a), size * (0.95 + (0.15 if k == 0 else 0.0)), r * math.sin(a)])
+        dish.add(ellipsoid((size * 0.42, size * 0.36, size * 0.42), rings=6, segments=10, shape=lambda th: 1 + 0.16 * math.sin(7 * th)),
+                 dish.speckle("#3d8c35", 0.18), at=p)
+
+
+def granola(dish, centre, radius, count, y, colour="#d49a48", size=0.014):
+    for _ in range(count):
+        a = dish.rng.random() * 2 * math.pi
+        r = radius * math.sqrt(dish.rng.random())
+        s = size * (0.8 + 0.6 * dish.rng.random())
+        dish.add(ellipsoid((s * 1.3, s * 0.8, s), rings=5, segments=8, shape=lambda th: 1 + 0.22 * math.sin(3 * th)),
+                 dish.speckle(colour, 0.2), at=(centre[0] + r * math.cos(a), y + s * 0.4, centre[2] + r * math.sin(a)),
+                 turn=ry(dish.rng.random() * 3) @ rx(dish.rng.random() - 0.5))
+
+
+def shreds(dish, centre, radius, count, colour, y, length=0.05, thickness=0.006, rise=0.02):
+    """Thin curly strips scattered over the top: cabbage, carrot, cheese, nori."""
+    for _ in range(count):
+        a = dish.rng.random() * 2 * math.pi
+        r = radius * math.sqrt(dish.rng.random())
+        h = dish.rng.random() * 2 * math.pi
+        p0 = np.array([centre[0] + r * math.cos(a), y, centre[2] + r * math.sin(a)])
+        d = np.array([math.cos(h), 0, math.sin(h)]) * length
+        bend = np.array([-math.sin(h), 0, math.cos(h)]) * length * 0.3 * (dish.rng.random() - 0.5)
+        mid = p0 + d * 0.5 + bend + np.array([0, rise * dish.rng.random(), 0])
+        dish.add(tube([p0, mid, p0 + d], thickness, sides=5, samples=6), colour)
+
+
+def grains(dish, centre, radii, y, count, colour="#fbf7ec", size=0.011):
+    """Grains of rice over the top of a mound."""
+    for _ in range(count):
+        a = dish.rng.random() * 2 * math.pi
+        u = math.sqrt(dish.rng.random()) * 0.92
+        p = np.array([centre[0] + radii[0] * u * math.cos(a), y + radii[1] * math.sqrt(max(0, 1 - u * u)),
+                      centre[2] + radii[2] * u * math.sin(a)])
+        dish.add(ellipsoid((size * 0.5, size * 0.42, size), rings=3, segments=6), colour, at=p,
+                 turn=ry(dish.rng.random() * 3) @ rx(dish.rng.random() - 0.5))
+
+
+def flecks(dish, centre, radius, count, colour, y, size=0.007):
+    """Tiny round bits: sesame, pepper, chopped herbs, nuts."""
+    for _ in range(count):
+        a = dish.rng.random() * 2 * math.pi
+        r = radius * math.sqrt(dish.rng.random())
+        dish.add(ellipsoid((size, size * 0.6, size * 0.8), rings=3, segments=5), colour,
+                 at=(centre[0] + r * math.cos(a), y, centre[2] + r * math.sin(a)), turn=ry(dish.rng.random() * 3))
+
+
+def leaf_band(dish, radius, y, colour, count=8, size=0.05, gloss=False):
+    """Little leaves round the outside of a bowl or cup (carved, or painted on)."""
+    for k in range(count):
+        a = 2 * math.pi * k / count + 0.2
+        if math.sin(a) < -0.3:
+            continue
+        p = np.array([math.cos(a) * radius, y, math.sin(a) * radius])
+        lv, lf, _ = pillow(leaf_outline(size, size * 0.5), 0.006, 0.003)
+        dish.add((lv, lf), colour, at=p, turn=ry(-a + math.pi / 2) @ rz(0.9), gloss=gloss)
+
+
+def ramekin(dish, radius, height, outside, rim, count=20, depth=0.03):
+    h0, h1 = -height / 2, height / 2
+    profile = [(0, h0), (radius * 0.9, h0), (radius * 0.97, h0 + 0.008), (radius, h0 + 0.025), (radius, h1 - 0.012),
+               (radius - 0.002, h1), (radius - 0.016, h1), (radius - 0.018, h0 + 0.03), (0, h0 + 0.03)]
+    v, f = lathe(profile, 60, flutes(count, depth))
+    colours = np.tile(lin(outside), (len(v), 1))
+    colours[v[:, 1] > h1 - 0.006] = lin(rim)
+    dish.add((v, f), lambda _v, _r: colours, gloss=True)
+
+
+def parfait_glass(dish, radius, top, bottom=-0.03, foot=-0.15, glass=GLASS, rim=GLASS_RIM, contents=()):
+    """A footed glass: foot, stem and a tulip bowl from `bottom` up to `top`; `contents` show through it."""
+    outer = [(0, foot), (radius * 0.55, foot), (radius * 0.58, foot + 0.012), (radius * 0.22, foot + 0.026),
+             (radius * 0.13, (foot + bottom) / 2), (radius * 0.16, bottom - 0.02)]
+    for i in range(9):
+        t = i / 8
+        outer.append((radius * (0.3 + 0.7 * math.sin(t * math.pi / 2) ** 0.7), bottom + (top - bottom) * t))
+    profile = outer + [(radius + 0.003, top + 0.004), (radius - 0.012, top)]
+    for i in range(7, -1, -1):
+        t = i / 8
+        profile.append(((radius - 0.012) * (0.25 + 0.75 * math.sin(t * math.pi / 2) ** 0.7), bottom + 0.012 + (top - bottom - 0.012) * t))
+    profile.append((0, bottom + 0.012))
+    v, f = lathe(profile, 40)
+    colours = np.tile(lin(glass), (len(v), 1))
+    inside = v[:, 1] > bottom - 0.005
+    for level, colour in sorted(contents, key=lambda c: -c[0]):
+        colours[inside & (v[:, 1] < level)] = mix(lin(glass), lin(colour), 0.66)
+    colours[v[:, 1] > top - 0.01] = lin(rim)
+    dish.add((v, f), lambda _v, _r: colours, gloss=True)
+
+
+def bread(dish, outline, thickness, face="#f2bd62", toast="#d38a35", crust="#a9622a", at=(0, 0, 0), turn=None, centre=(0, 0)):
+    """A slice of toast seen from the front: golden face browning to the edges, a darker crust all round."""
+    v, f, rim = pillow(outline, thickness, thickness * 0.3, centre=centre, inner=8)
+    pts = np.asarray(outline)
+    span = max(np.ptp(pts[:, 0]), np.ptp(pts[:, 1])) / 2
+
+    def paint(v_, rim_):
+        edge = np.clip(1 - np.abs(rim_ - 0.5) * 2, 0, 1)
+        d = np.hypot(v_[:, 0] - centre[0], v_[:, 1] - centre[1]) / span
+        out = mix(lin(face), lin(toast), np.clip((d - 0.55) * 2.2, 0, 1))
+        out = mix(out, lin(crust), np.clip(edge * 2.5, 0, 1))
+        return out * (0.92 + 0.16 * dish.rng.random(len(v_)))[:, None]
+    dish.add((v, f, rim), paint, at=at, turn=turn)
+
+
+def daisy(dish, at, size, turn=None):
+    t = np.asarray(turn) if turn is not None else np.eye(3)
+    for k in range(9):
+        a = 2 * math.pi * k / 9
+        dish.add(ellipsoid((size * 0.44, size * 0.07, size * 0.16), rings=5, segments=8), "#ffffff",
+                 at=np.asarray(at) + t @ np.array([math.cos(a) * size * 0.46, 0, math.sin(a) * size * 0.46]), turn=t @ ry(-a))
+    dish.add(ellipsoid((size * 0.24, size * 0.14, size * 0.24), rings=6, segments=10), "#ffc531",
+             at=np.asarray(at) + t @ np.array([0, size * 0.06, 0]))
+
+
+def blueberries(dish, centres, size=0.022):
+    for c in centres:
+        dish.add(ellipsoid((size, size * 0.9, size), rings=8, segments=12), "#3a3f96", at=c, gloss=True)
+        dish.add(ellipsoid((size * 0.3, size * 0.12, size * 0.3), rings=4, segments=6), "#262a66",
+                 at=np.asarray(c) + np.array([0, size * 0.86, 0]))
+
+
+def tomato_half(dish, at, size, turn=None):
+    """A cherry tomato cut in half, the cut face up: red skin, paler flesh and seeds."""
+    v, f = lathe([(0, -size)] + [(size * math.sin(a), -size * math.cos(a)) for a in np.linspace(0.3, math.pi / 2, 6)] + [(0, 0)], 18)
+
+    def paint(v_, _):
+        out = np.tile(lin("#e2352b"), (len(v_), 1))
+        r = np.hypot(v_[:, 0], v_[:, 2])
+        cut = v_[:, 1] > -0.002
+        out[cut] = lin("#f2604a")
+        out[cut & (r < size * 0.55) & (r > size * 0.2)] = lin("#ffb39a")
+        return out
+    dish.add((v, f), paint, at=at, turn=turn, gloss=True)
+
+
+def basil(dish, at, size, turn=None, colour="#3f9a3c"):
+    t = np.asarray(turn) if turn is not None else np.eye(3)
+    for k, a in enumerate((0.0, 2.2, 4.2)):
+        lv, lf, _ = pillow(leaf_outline(size, size * 0.6), size * 0.08, size * 0.03)
+        dish.add((lv, lf), colour if k else "#56b24f", at=np.asarray(at) + t @ np.array([0.0, size * 0.05 * k, 0.0]),
+                 turn=t @ ry(a) @ rx(-1.25))
+
+
+def sprig(dish, at, size, turn=None, colour="#4f9a45"):
+    """A herb sprig (thyme, rosemary): a stalk with little leaves."""
+    t = np.asarray(turn) if turn is not None else np.eye(3)
+    at = np.asarray(at)
+    stalk = [at + t @ np.array([0, 0, -size * 0.5]), at + t @ np.array([0, size * 0.1, 0]), at + t @ np.array([0, size * 0.15, size * 0.5])]
+    dish.add(tube(stalk, size * 0.035, sides=5, samples=8), "#5a7a34")
+    for k in range(10):
+        u = k / 9
+        p = at + t @ np.array([0, size * 0.1 + 0.05 * size * math.sin(u * 3), -size * 0.45 + size * 0.95 * u])
+        side = 1 if k % 2 else -1
+        lv, lf, _ = pillow(leaf_outline(size * 0.28, size * 0.11), size * 0.03, size * 0.012)
+        dish.add((lv, lf), colour, at=p + t @ np.array([side * size * 0.07, 0, 0]), turn=t @ rx(-1.3) @ rz(side * 0.9))
+
+
+def crimped_square(half, amp, waves=4, samples=96):
+    pts = []
+    for i in range(samples):
+        a = 2 * math.pi * i / samples
+        c, s = math.cos(a), math.sin(a)
+        r = half / (abs(c) ** 4 + abs(s) ** 4) ** 0.25
+        r *= 1 + amp * math.cos(a * waves * 4)
+        pts.append((r * c, r * s))
+    return pts
+
+
+def glyph(dish, at, size, strokes, colour, turn=None, thickness=None):
+    """Little letters and marks drawn in tubes: strokes are lists of (x, y) in -1...1."""
+    t = np.asarray(turn) if turn is not None else np.eye(3)
+    for stroke in strokes:
+        pts = [np.asarray(at) + t @ np.array([x * size * 0.5, y * size * 0.5, 0]) for x, y in stroke]
+        dish.add(tube(pts, thickness or size * 0.09, sides=6), colour)
+
+
+CHECK_MARK = [[(-0.7, 0.0), (-0.2, -0.55), (0.75, 0.6)]]
+LETTER_E = [[(0.55, 0.65), (-0.45, 0.65), (-0.45, -0.65), (0.55, -0.65)], [(-0.45, 0.0), (0.4, 0.0)]]
+LETTER_X = [[(-0.55, 0.6), (0.55, -0.6)], [(-0.55, -0.6), (0.55, 0.6)]]
+LETTER_V = [[(-0.6, 0.6), (0.0, -0.6), (0.6, 0.6)]]
+EQUALS = [[(-0.6, 0.35), (0.6, 0.35)], [(-0.6, -0.35), (0.6, -0.35)]]
+SIGMA = [[(0.55, 0.65), (-0.5, 0.65), (0.15, 0.0), (-0.5, -0.65), (0.55, -0.65)]]
+
+
 # ---- the menus ---------------------------------------------------------------------------------------------------
 # Nibbled foods face the viewer, centred on the origin; cups and bowls stand upright, centred on their middle.
 
 
 def berry_pancakes(d):
-    plate(d, 0.2, CREAM, GOLD)
-    top = stack_of_pancakes(d, 3, 0.13, "#c9852f", "#f0c070", y0=0.005)
-    d.add(box((0.032, 0.022, 0.032), 0.01), "#ffe39a", at=(0, top + 0.02, 0), turn=ry(0.5))
-    d.add(lathe([(0, top + 0.004), (0.09, top + 0.002), (0.105, top - 0.01), (0.11, top - 0.04), (0.1, top - 0.042)], 28,
-                shape=lambda th: 1 + 0.18 * math.sin(5 * th) ** 2), "#b8641c", gloss=True)
-    berries(d, [(0.15, 0.03, 0.06), (0.13, 0.03, 0.11), (0.165, 0.03, -0.01)], 0.022, "#3c3f9e")
-    strawberry(d, (0.12, 0.05, -0.11), 0.035, turn=rz(1.2))
+    plate(d, 0.2, CREAM, GOLD, shape=scallops(14, 0.05))
+    seams = []
+    top = pancake_stack(d, 4, 0.12, 0.044, y0=0.0, seams=seams)
+    syrup(d, top, 0.105, "#b5601c", drips=6, side=0.118, lengths=(0.03, 0.13), seams=seams)
+    d.add(box((0.034, 0.016, 0.034), 0.01), "#ffe08a", at=(0.005, top + 0.024, 0.0), turn=ry(0.5), gloss=True)
+    blueberries(d, [(-0.14, 0.03, 0.09), (-0.1, 0.03, 0.13), (0.15, 0.03, 0.08)])
+    d.add(ellipsoid((0.028, 0.022, 0.028), rings=6, segments=10), "#d83a4a", at=(-0.12, 0.03, 0.12), gloss=True)
+    strawberry(d, (0.13, 0.045, 0.11), 0.034, turn=rz(1.3) @ ry(0.4))
 
 
 def sunny_toast(d):
-    outline = smooth_outline([(-0.15, -0.15), (0.15, -0.15), (0.155, 0.06), (0.11, 0.15), (0.0, 0.17), (-0.11, 0.15), (-0.155, 0.06)], 60)
-    v, f, rim = pillow(outline, 0.06, 0.02)
-
-    def paint(v_, rim_):
-        crust = np.clip(1 - np.abs(rim_ - 0.5) * 2, 0, 1)
-        face = mix(lin("#f2c879"), lin("#c77a2c"), np.clip(crust * 2.2, 0, 1))
-        return face
-    d.add((v, f, rim), paint)
-    white = smooth_outline([(-0.1, -0.08), (0.02, -0.11), (0.11, -0.05), (0.12, 0.05), (0.03, 0.11), (-0.09, 0.08), (-0.12, -0.01)], 48)
-    wv, wf, _ = pillow(white, 0.022, 0.01)
-    d.add((wv, wf), "#fffaf0", at=(0, 0.0, 0.035), gloss=True)
-    d.add(ellipsoid((0.048, 0.048, 0.03), rings=8, segments=16), "#ffb21a", at=(0.005, 0.005, 0.05), gloss=True)
-    mint(d, (0.09, 0.08, 0.05), 0.05)
+    outline = smooth_outline([(-0.14, -0.15), (0.14, -0.15), (0.15, 0.04), (0.16, 0.11), (0.11, 0.165), (0.0, 0.16),
+                              (-0.11, 0.165), (-0.16, 0.11), (-0.15, 0.04)], 72)
+    bread(d, outline, 0.075, face="#f4c46e", toast="#d9913c", crust="#a75d24")
+    white = smooth_outline([(-0.1, -0.09), (0.0, -0.115), (0.11, -0.07), (0.125, 0.03), (0.07, 0.11), (-0.03, 0.115),
+                            (-0.115, 0.06), (-0.125, -0.02)], 56)
+    wv, wf, _ = pillow(white, 0.024, 0.011)
+    d.add((wv, wf), "#fffaf0", at=(0, 0.0, 0.043), gloss=True)
+    d.add(ellipsoid((0.05, 0.05, 0.032), rings=10, segments=18), "#ffa810", at=(0.0, 0.008, 0.058), gloss=True)
+    d.add(ellipsoid((0.016, 0.012, 0.006), rings=4, segments=8), "#fff2c0", at=(-0.016, 0.03, 0.087), gloss=True)
+    for k in range(9):
+        a = k * 2.4
+        d.add(ellipsoid((0.006, 0.006, 0.003), rings=3, segments=5), "#3d8f3a" if k % 3 else "#3a2a20",
+              at=(0.09 * math.cos(a), 0.09 * math.sin(a) * 0.9, 0.058))
+    basil(d, (0.1, -0.11, 0.05), 0.05, turn=rx(1.3))
 
 
 def yogurt_cup(d):
-    # A footed glass coupe.
-    profile = [(0, -0.14), (0.08, -0.14), (0.085, -0.125), (0.03, -0.11), (0.022, -0.06), (0.06, -0.04), (0.15, 0.0),
-               (0.165, 0.07), (0.168, 0.09), (0.152, 0.09), (0.14, 0.02), (0.06, -0.02), (0, -0.02)]
-    v, f = lathe(profile, 36)
-    d.add((v, f), lambda v_, _: mix(lin("#fff8ef"), lin(GOLD), (v_[:, 1] > 0.082) * 1.0), gloss=True)
-    surface(d, 0.15, 0.07, "#fffaf4", bumps=0.01)
-    for k in range(5):
-        a = k * 1.3
-        d.add(ellipsoid((0.016, 0.012, 0.016), rings=5, segments=8), d.speckle("#d39a45", 0.15),
-              at=(0.06 * math.cos(a), 0.088, 0.06 * math.sin(a)))
-    strawberry(d, (0.0, 0.12, -0.02), 0.04, turn=rz(0.3))
-    berries(d, [(-0.07, 0.095, 0.04), (0.07, 0.093, 0.05), (0.03, 0.095, 0.09)], 0.02, "#3c3f9e")
-    mint(d, (0.06, 0.12, -0.04), 0.05)
-    # The berry layer showing through the glass.
-    d.add(lathe([(0, 0.0), (0.15, 0.005), (0.158, 0.03), (0, 0.03)], 36), "#c43a5c", gloss=True)
+    parfait_glass(d, 0.15, 0.08, bottom=-0.04, foot=-0.15, glass="#fff7f2", rim=GOLD,
+                  contents=[(0.0, "#c72f52"), (0.03, "#fff4ee"), (0.05, "#d94a6a"), (0.075, "#fffaf6")])
+    bell_emblem(d, (0, 0.01, 0.142), 0.03, turn=rx(-0.35))
+    surface(d, 0.138, 0.07, "#fffaf5", bumps=0.012)
+    granola(d, (0, 0, 0.01), 0.07, 9, 0.088, size=0.016)
+    strawberry(d, (0.035, 0.125, -0.03), 0.045, turn=rz(-0.3))
+    blueberries(d, [(-0.06, 0.1, 0.03), (-0.025, 0.105, 0.075), (0.065, 0.1, 0.055), (-0.075, 0.1, -0.03)])
+    mint(d, (-0.035, 0.13, -0.05), 0.055)
 
 
 def mini_bento(d):
-    square = lambda th: 1 / max(abs(math.cos(th)), abs(math.sin(th))) ** 0.85 * 0.78
-    bowl(d, 0.2, 0.11, "#5e1a35", MULBERRY, MULBERRY, shape=square, foot=False)
-    rice(d, (-0.07, 0, -0.01), (0.07, 0.06, 0.06), y=0.045)
-    d.add(box((0.045, 0.03, 0.005), 0.004), "#1f2b20", at=(-0.07, 0.04, 0.058))
-    for k, (x, z) in enumerate([(0.08, -0.05), (0.06, 0.0), (0.1, 0.0)]):
-        d.add(ellipsoid((0.03, 0.026, 0.03), rings=7, segments=12, shape=lambda th: 1 + 0.12 * math.sin(6 * th)),
-              "#3f8f3a", at=(x, 0.06, z))
-    roll = lathe([(0, -0.02), (0.035, -0.02), (0.035, 0.02), (0, 0.02)], 24)
-    d.add(roll, lambda v_, _: mix(lin("#ffd34d"), lin("#f6a92a"), (np.sin(np.hypot(v_[:, 0], v_[:, 2]) * 140) > 0.4) * 1.0),
-          at=(0.06, 0.05, 0.07), turn=rx(math.pi / 2))
-    d.add(ellipsoid((0.028, 0.026, 0.028), rings=8, segments=12), "#e53b2c", at=(0.11, 0.055, 0.075), gloss=True)
-    bell_emblem(d, (0, -0.005, 0.165), 0.035)
+    bowl(d, 0.2, 0.11, "#6b1f3c", MULBERRY, GOLD, shape=oval(1.0, 0.68), foot=False, rim_at=0.96)
+    lift = 0.03
+    tri = smooth_outline([(-0.058, -0.042), (0.058, -0.042), (0.0, 0.064)], 48)
+    v, f, _ = pillow(tri, 0.075, 0.032, centre=(0, -0.005))
+    d.add((v, f), d.speckle("#fbf8f0", 0.05), at=(-0.085, 0.07 + lift, 0.015), turn=rx(-0.3))
+    d.add(box((0.028, 0.024, 0.004), 0.003), "#1d2a22", at=(-0.085, 0.047 + lift, 0.056), turn=rx(-0.3))
+    for side in (1, -1):
+        d.add(ellipsoid((0.005,) * 3, rings=3, segments=5), "#3a2a20", at=(-0.085 + side * 0.017, 0.084 + lift, 0.045))
+    broccoli(d, (-0.01, 0.055 + lift, -0.045), 0.04)
+    broccoli(d, (0.035, 0.05 + lift, -0.055), 0.034, turn=rz(-0.3))
+    for k, x in enumerate((0.08, 0.125)):
+        roll = lathe([(0, -0.022), (0.035, -0.022), (0.037, 0.0), (0.035, 0.022), (0, 0.022)], 28)
+        d.add(roll, lambda v_, _: mix(lin("#ffd84d"), lin("#f0a12a"),
+                                       (np.sin(np.hypot(v_[:, 0], v_[:, 2]) * 170 + np.arctan2(v_[:, 2], v_[:, 0])) > 0.5) * 1.0),
+              at=(x, 0.06 + lift + 0.012 * k, -0.03), turn=rx(math.pi / 2 - 0.6) @ rz(0.2))
+    d.add(ellipsoid((0.032, 0.03, 0.032), rings=8, segments=12), "#e4352b", at=(0.07, 0.05 + lift, 0.045), gloss=True)
+    d.add(ellipsoid((0.013, 0.004, 0.013), rings=3, segments=6, shape=lambda th: 1 + 0.4 * math.cos(5 * th)), "#3f9b45",
+          at=(0.07, 0.08 + lift, 0.045))
+    v, f, _ = pillow(flower(0.024, 5, 0.3), 0.012, 0.005)
+    d.add((v, f), "#f58a2a", at=(0.0, 0.06 + lift, 0.06), turn=rx(-1.0))
+    for k in range(3):
+        lv, lf, _ = pillow([(x * (1 + 0.15 * math.sin(y * 150)), y) for x, y in leaf_outline(0.08, 0.05)], 0.006, 0.003)
+        d.add((lv, lf), "#5fbf4a", at=(-0.03 + 0.06 * k, 0.065 + lift, -0.075), turn=rx(-0.3) @ rz(0.3 * (k - 1)))
+    bell_emblem(d, (0, -0.005, 0.138), 0.034)
 
 
 def bell_tomato_soup(d):
-    cup(d, 0.13, 0.16, CREAM, CREAM, GOLD)
-    surface(d, 0.115, 0.045, "#e0502b")
-    swirl(d, 0.07, 0.06, "#fff4e0")
-    mint(d, (0.02, 0.07, 0.0), 0.05)
-    bell_emblem(d, (0, -0.01, 0.13), 0.03)
+    cup(d, 0.14, 0.13, CREAM, CREAM, GOLD, flare=0.28)
+    surface(d, 0.125, 0.04, "#e0522c", bumps=0.006)
+    swirl(d, 0.075, 0.055, "#fff4e0", thickness=0.01)
+    basil(d, (0.0, 0.062, 0.005), 0.05)
+    flecks(d, (0, 0, 0), 0.1, 10, "#3a2a20", 0.056, size=0.004)
+    bell_emblem(d, (0, -0.012, 0.135), 0.032)
+
+
+def wrap_half(d, at, turn):
+    """Half a veggie wrap, cut across: a rolled tortilla, its open end stuffed with leaves and colourful filling."""
+    length, r = 0.2, 0.064
+    profile = [(0, -length / 2), (r * 0.5, -length / 2 + 0.006), (r * 0.85, -length / 2 + 0.03), (r, -length / 2 + 0.08),
+               (r, length / 2 - 0.004), (r - 0.005, length / 2), (r - 0.009, length / 2 - 0.01), (0, length / 2 - 0.01)]
+    v, f = lathe(profile, 36)
+
+    def paint(v_, _):
+        out = np.tile(lin("#f1d9a6"), (len(v_), 1))
+        a = np.arctan2(v_[:, 2], v_[:, 0])
+        spots = (np.sin(v_[:, 1] * 70 + a * 3) * np.sin(a * 6 + v_[:, 1] * 20) > 0.7)
+        out[spots] = lin("#d4a060")
+        seam = np.abs(((a + v_[:, 1] * 12) % (2 * math.pi)) - 1.0) < 0.05
+        out[seam] = lin("#e2bd84")
+        return out
+    t = np.asarray(turn)
+    d.add((v, f), paint, at=at, turn=t)
+    end = np.asarray(at) + t @ np.array([0, length / 2 - 0.006, 0])
+    # A frill of lettuce round the edge, then the filling heaped in the middle.
+    for k in range(9):
+        a = 2 * math.pi * k / 9
+        lv, lf, _ = pillow([(x * (1 + 0.15 * math.sin(y * 150)), y) for x, y in leaf_outline(0.05, 0.04)], 0.006, 0.003)
+        d.add((lv, lf), "#6fc44a" if k % 2 else "#4fa83a", at=end + t @ np.array([0.042 * math.cos(a), 0.01, 0.042 * math.sin(a)]),
+              turn=t @ ry(-a + math.pi / 2) @ rx(-0.6))
+    colours = ["#8a3b9c", "#f39a2b", "#e5392f", "#f6cd3a", "#8a3b9c", "#f39a2b", "#5cb53c", "#e5392f"]
+    for k, colour in enumerate(colours * 2):
+        a = k * 2.4
+        rr = 0.036 * math.sqrt((k + 0.5) / 16)
+        p = end + t @ np.array([rr * math.cos(a), 0.012 + 0.012 * d.rng.random(), rr * math.sin(a)])
+        if colour in ("#8a3b9c", "#f39a2b"):
+            h = d.rng.random() * 6.28
+            q = t @ np.array([math.cos(h) * 0.018, 0.004, math.sin(h) * 0.018])
+            d.add(tube([p - q, p + q], 0.005, sides=5), colour)
+        else:
+            d.add(ellipsoid((0.011, 0.009, 0.011), rings=5, segments=8), colour, at=p, gloss=colour == "#e5392f")
 
 
 def veggie_wrap(d):
-    # A rolled tortilla seen end-on, its colourful filling showing.
-    profile = [(0, -0.13), (0.07, -0.13), (0.09, -0.11), (0.095, 0.0), (0.09, 0.11), (0.07, 0.125), (0, 0.125)]
-    v, f = lathe(profile, 32)
-    d.add((v, f), d.speckle("#f2dcb0", 0.06), turn=rx(math.pi / 2 - 0.2) @ rz(0.25))
-    centre = rx(math.pi / 2 - 0.2) @ rz(0.25) @ np.array([0, 0.126, 0])
-    face = lathe([(0, 0), (0.08, 0), (0.08, 0.004), (0, 0.006)], 32)
+    wrap_half(d, (-0.06, -0.02, -0.02), rx(math.pi / 2 - 0.45) @ rz(0.5))
+    wrap_half(d, (0.07, 0.0, 0.0), rx(math.pi / 2 - 0.3) @ rz(-0.35))
 
-    def paint(v_, _):
-        rel = v_ - centre
-        a = np.arctan2(rel[:, 1], rel[:, 0])
-        palette = np.array([lin(c) for c in ("#5aa83c", "#e9433b", "#8a3b9c", "#f39a2b", "#5aa83c", "#f5d24a")])
-        return palette[((a + math.pi) / (2 * math.pi) * 6).astype(int) % 6]
-    d.add(face, paint, at=centre, turn=rx(math.pi / 2 - 0.2) @ rz(0.25))
+
+def apple_wedge(d, at, size, turn):
+    """An apple wedge on its side: a tall half moon, red skin over the top cut into two bunny ears, cream flesh."""
+    arc = [(size * math.cos(a), size * 0.78 * math.sin(a)) for a in np.linspace(0, math.pi, 32)]
+    chord = [(size * x, -size * 0.08 * (1 - x * x)) for x in np.linspace(-0.92, 0.92, 12)]
+    v, f, rim = pillow(arc + chord, size * 0.6, size * 0.12, centre=(0, size * 0.3), inner=8)
+
+    def paint(v_, rim_):
+        e = np.hypot(v_[:, 0] / size, v_[:, 1] / (size * 0.78))
+        out = mix(lin("#fff6dc"), lin("#ffe9b8"), np.clip(e, 0, 1) ** 2)
+        out[(e > 0.88) & (v_[:, 1] > size * 0.04)] = lin("#dc3036")
+        core = np.hypot(v_[:, 0] / size, (v_[:, 1] - size * 0.08) / (size * 0.3)) < 0.32
+        out[core & (np.abs(rim_ - 0.5) > 0.45)] = lin("#f4dca6")
+        return out
+    t = np.asarray(turn)
+    d.add((v, f, rim), paint, at=at, turn=t, local=True)
+    for side in (1, -1):
+        ev, ef, _ = pillow(leaf_outline(size * 1.05, size * 0.42), size * 0.08, size * 0.03, inner=4)
+
+        def ear(v_, _):
+            out = np.tile(lin("#df3338"), (len(v_), 1))
+            out[np.hypot(v_[:, 0] / (size * 0.13), (v_[:, 1] + size * 0.05) / (size * 0.36)) < 1] = lin("#fff1d6")
+            return out
+        p = np.asarray(at) + t @ np.array([side * size * 0.2, size * 1.15, -size * 0.05])
+        d.add((ev, ef), ear, at=p, turn=t @ rz(-side * 0.22) @ rx(-0.2), local=True)
 
 
 def apple_bunnies(d):
-    # An apple wedge with its skin cut into bunny ears.
-    outline = smooth_outline([(-0.15, -0.05), (0.15, -0.05), (0.13, 0.04), (0.06, 0.09), (-0.06, 0.09), (-0.13, 0.04)], 48)
-    v, f, rim = pillow(outline, 0.09, 0.025)
+    apple_wedge(d, (-0.065, -0.09, -0.02), 0.095, ry(0.35))
+    apple_wedge(d, (0.07, -0.1, 0.03), 0.095, ry(-0.4))
+    mint(d, (0.13, -0.13, 0.07), 0.045, turn=rx(1.2))
 
+
+def cracker_paint(d, light="#f0c06a", dark="#c4822f", dot="#a96a24", dots=True, spacing=0.034):
     def paint(v_, rim_):
-        skin = v_[:, 1] > 0.03
-        out = np.tile(lin("#fff1d6"), (len(v_), 1))
-        out[skin] = lin("#e2333a")
-        ears = (v_[:, 1] > 0.0) & (np.abs(np.abs(v_[:, 0]) - 0.045) < 0.025) & (v_[:, 1] < 0.06)
-        out[ears] = lin("#fff1d6")
+        edge = np.clip(1 - np.abs(rim_ - 0.5) * 2.4, 0, 1)
+        out = mix(lin(light), lin(dark), edge) * (0.94 + 0.12 * d.rng.random(len(v_)))[:, None]
+        if dots:
+            gx = (v_[:, 0] / spacing) % 1 - 0.5
+            gy = (v_[:, 1] / spacing + 0.5 * (np.floor(v_[:, 0] / spacing) % 2)) % 1 - 0.5
+            holes = (np.hypot(gx, gy) < 0.15) & ((rim_ > 0.97) | (rim_ < 0.03))
+            out[holes] = lin(dot)
         return out
-    d.add((v, f, rim), paint)
-    mint(d, (0.11, 0.07, 0.04), 0.04)
+    return paint
 
 
 def star_crackers(d):
-    v, f, rim = pillow(star(0.16, 0.085), 0.045, 0.016)
-
-    def paint(v_, rim_):
-        dots = (np.sin(v_[:, 0] * 90) * np.sin(v_[:, 1] * 90) > 0.93) & (v_[:, 2] > 0.015)
-        out = mix(lin("#f0c46a"), lin("#c98a33"), np.clip(1 - np.abs(rim_ - 0.5) * 2.5, 0, 1))
-        out[dots] = lin("#b8762a")
-        return out
-    d.add((v, f, rim), paint)
+    for (x, y, z, a) in [(-0.06, -0.05, -0.02, 0.2), (0.07, -0.04, 0.0, -0.3), (0.0, 0.06, 0.02, 0.05)]:
+        v, f, rim = pillow(star(0.1, 0.052, samples=10, roundness=0.5), 0.042, 0.015, inner=8)
+        d.add((v, f, rim), cracker_paint(d), at=(x, y, z), turn=rz(a) @ rx(-0.1))
 
 
 def bell_cookie(d):
-    outline = smooth_outline([(-0.15, -0.12), (0.15, -0.12), (0.12, -0.06), (0.09, 0.08), (0.04, 0.14), (-0.04, 0.14),
-                              (-0.09, 0.08), (-0.12, -0.06)], 64)
-    v, f, rim = pillow(outline, 0.05, 0.018)
-    d.add((v, f, rim), lambda v_, r: mix(lin("#e8b062"), lin("#c27f34"), np.clip(1 - np.abs(r - 0.5) * 2.4, 0, 1)))
-    icing = offset_outline(outline, 0.022)
-    iv, i_f, _ = pillow([tuple(p) for p in icing], 0.014, 0.006)
+    outline = smooth_outline([(-0.15, -0.12), (0.15, -0.12), (0.12, -0.07), (0.095, 0.06), (0.05, 0.13), (-0.05, 0.13),
+                              (-0.095, 0.06), (-0.12, -0.07)], 72)
+    v, f, rim = pillow(outline, 0.05, 0.018, inner=4)
+    d.add((v, f, rim), cracker_paint(d, "#e9ad5c", "#bf7a30", dots=False))
+    icing = offset_outline(outline, 0.026)
+    iv, i_f, ir = pillow([tuple(p) for p in icing], 0.014, 0.006, inner=10)
 
-    def scallop(v_, _):
-        out = np.tile(lin("#fff6e8"), (len(v_), 1))
-        out[(v_[:, 1] < -0.06) & (np.sin(v_[:, 0] * 80) > 0.2)] = lin("#ffd9a8")
+    def wave(v_, _):
+        out = np.tile(lin("#fdeee4"), (len(v_), 1))
+        hem = -0.06 + 0.012 * np.sin(v_[:, 0] * 70)
+        out[v_[:, 1] < hem] = lin("#e9ad5c")
+        out[np.abs(v_[:, 1] - hem - 0.016) < 0.006] = lin("#f2b8a6")
         return out
-    d.add((iv, i_f), scallop, at=(0, 0, 0.028), gloss=True)
-    d.add(ellipsoid((0.025,) * 3, rings=8, segments=12), GOLD, at=(0, -0.13, 0.02), gloss=True)
+    d.add((iv, i_f, ir), wave, at=(0, 0, 0.028), gloss=True)
+    d.add(ellipsoid((0.026,) * 3, rings=8, segments=12), GOLD, at=(0, -0.13, 0.02), gloss=True)
     for side in (1, -1):
-        d.add(ellipsoid((0.045, 0.025, 0.015), rings=6, segments=12), MULBERRY, at=(side * 0.04, 0.15, 0.02), turn=rz(side * 0.4))
-    d.add(ellipsoid((0.018,) * 3, rings=6, segments=10), MULBERRY, at=(0, 0.15, 0.03))
+        d.add(torus(0.03, 0.013, 16, 8), MULBERRY, at=(side * 0.04, 0.15, 0.02), turn=rx(math.pi / 2) @ np.diag([1.3, 0.7, 1.0]), gloss=True)
+        d.add(tube([(side * 0.01, 0.14, 0.03), (side * 0.04, 0.11, 0.03), (side * 0.06, 0.09, 0.025)], 0.011, sides=6), MULBERRY, gloss=True)
+    d.add(ellipsoid((0.02,) * 3, rings=6, segments=10), MULBERRY, at=(0, 0.15, 0.035), gloss=True)
+    d.add(ellipsoid((0.016,) * 3, rings=6, segments=10), GOLD, at=(0, 0.185, 0.02), gloss=True)
+
+
+def mushroom_slice(d, at, size, turn):
+    """A slice of mushroom: cap and stalk in silhouette, a brown rim round a pale inside."""
+    outline = smooth_outline([(-size, 0.0), (-size * 0.85, size * 0.5), (0, size * 0.75), (size * 0.85, size * 0.5), (size, 0.0),
+                              (size * 0.35, -size * 0.05), (size * 0.32, -size * 0.7), (-size * 0.32, -size * 0.7), (-size * 0.35, -size * 0.05)], 40)
+    v, f, rim = pillow(outline, size * 0.25, size * 0.08, centre=(0, size * 0.1), inner=5)
+
+    def paint(v_, r):
+        cap = np.hypot(v_[:, 0] / size, v_[:, 1] / (size * 0.75)) > 0.78
+        out = np.tile(lin("#eedcbc"), (len(v_), 1))
+        out[cap & (v_[:, 1] > 0)] = lin("#8a5530")
+        out[(r > 0.1) & (r < 0.9)] = lin("#a8754a")
+        return out
+    d.add((v, f, rim), paint, at=at, turn=turn, local=True)
 
 
 def mushroom_pasta(d):
     bowl(d, 0.19, 0.14, CREAM, CREAM, GOLD)
-    surface(d, 0.165, 0.035, "#f3e3b5", bumps=0.02)
-    noodles(d, 0.15, 0.06, "#f6dc8f", count=16)
-    for k in range(4):
-        a = k * 1.6 + 0.3
-        cap = lathe([(0, -0.008), (0.03, -0.008), (0.032, 0.0), (0.02, 0.014), (0, 0.016)], 14)
-        d.add(cap, "#a0683c", at=(0.08 * math.cos(a), 0.09, 0.08 * math.sin(a)), turn=rz(0.5) @ ry(a))
-    herb_flecks(d, (0, 0, 0), 0.13, 10, y=0.1)
+    surface(d, 0.165, 0.04, "#f3cf6e", bumps=0.035)
+    noodles(d, 0.15, 0.075, "#f4c55a", count=24, thickness=0.013, height=0.06)
+    for k in range(5):
+        a = k * 1.3 + 0.2
+        mushroom_slice(d, (0.1 * math.cos(a), 0.13, 0.1 * math.sin(a)), 0.046, ry(-a + 1.57) @ rx(-0.8))
+    shreds(d, (0, 0, 0), 0.07, 14, "#fff6dc", 0.145, length=0.035, thickness=0.004)
+    flecks(d, (0, 0, 0), 0.12, 12, "#3d8f3a", 0.13, size=0.006)
     bell_emblem(d, (0, -0.02, 0.183), 0.03)
 
 
 def salmon_rice(d):
     bowl(d, 0.19, 0.14, CREAM, CREAM, GOLD)
     rice(d, (0, 0, 0), (0.16, 0.06, 0.16), y=0.035)
-    fillet = box((0.07, 0.022, 0.04), 0.018)
-    d.add(fillet, lambda v_, _: mix(lin("#f7864a"), lin("#ffe3cc"), (np.sin(v_[:, 0] * 120 + v_[:, 2] * 40) > 0.75) * 1.0),
-          at=(0.01, 0.105, 0.0), turn=ry(0.3))
-    for k in range(4):
-        d.add(box((0.004, 0.003, 0.035), 0.002), "#1c2a20", at=(-0.02 + 0.015 * k, 0.13, 0.0), turn=ry(0.6 + 0.2 * k) @ rx(0.4))
-    herb_flecks(d, (0, 0, 0), 0.12, 12, colour="#5fb548", y=0.095)
+    grains(d, (0, 0, 0), (0.15, 0.055, 0.15), 0.035, 120)
+    fillet = box((0.09, 0.03, 0.055), 0.022)
+
+    def stripes(v_, _):
+        out = mix(lin("#f47a3e"), lin("#ffd6bd"), (np.sin(v_[:, 0] * 80 + v_[:, 2] * 30) > 0.8) * 1.0)
+        top = v_[:, 1] > 0.02
+        out[top] = mix(out[top], lin("#c4532a"), 0.3)
+        return out
+    d.add(fillet, stripes, at=(0.01, 0.11, 0.025), turn=ry(0.25) @ rx(-0.2), gloss=True)
+    for k in range(6):
+        a = 0.4 + 0.45 * k
+        d.add(box((0.05, 0.003, 0.007), 0.002), "#1b2620", at=(0.0 + 0.004 * k, 0.15 + 0.004 * k, 0.0),
+              turn=ry(a) @ rz(0.35 * (k % 2 - 0.5)) @ rx(0.3))
+    flecks(d, (0, 0, 0), 0.13, 16, "#62b84a", 0.1, size=0.007)
+    flecks(d, (0, 0, 0), 0.13, 16, "#fff2d6", 0.1, size=0.005)
     bell_emblem(d, (0, -0.02, 0.183), 0.03)
 
 
 def pumpkin_stew(d):
-    bowl(d, 0.19, 0.15, "#5e1a35", MULBERRY, GOLD, foot=False)
+    bowl(d, 0.19, 0.15, "#6b1f3c", MULBERRY, GOLD, foot=False)
     for side in (1, -1):
-        d.add(torus(0.03, 0.01, 16, 8), MULBERRY, at=(side * 0.2, 0.03, 0), turn=rz(math.pi / 2), gloss=True)
-    surface(d, 0.17, 0.045, "#f08a24")
-    cubes(d, (0, 0, 0), 0.12, 6, ["#f7a23a", "#ffc75a"], size=0.03, y=0.055)
-    swirl(d, 0.08, 0.065, "#fff1dc", turns=1.0)
-    herb_flecks(d, (0, 0, 0), 0.1, 6, y=0.075)
+        d.add(torus(0.032, 0.011, 16, 8), MULBERRY, at=(side * 0.205, 0.035, 0), turn=rz(math.pi / 2), gloss=True)
+    surface(d, 0.17, 0.045, "#f08a24", bumps=0.01)
+    cubes(d, (0, 0, 0.01), 0.12, 12, ["#f7a23a", "#ffc75a", "#f28b25"], size=0.032, y=0.06)
+    swirl(d, 0.08, 0.085, "#fff1dc", turns=1.3, thickness=0.011)
+    sprig(d, (0.02, 0.1, 0.0), 0.06)
     bell_emblem(d, (0, -0.01, 0.19), 0.032)
 
 
 def checkmark_waffle(d):
     plate(d, 0.2, GLASS, GLASS_RIM)
-    v, f, rim = pillow(rounded_rect(0.12, 0.12, 0.025), 0.04, 0.012)
-
-    def paint(v_, rim_):
-        grid = (np.abs(np.sin(v_[:, 0] * 60)) < 0.35) | (np.abs(np.sin(v_[:, 1] * 60)) < 0.35)
-        return mix(lin("#e3a23f"), lin("#b8742a"), (~grid) * (rim_ > 0.8) * 0.6)
-    d.add((v, f, rim), paint, at=(0, 0.03, 0), turn=rx(-math.pi / 2) @ rz(0.2))
-    check_emblem(d, (0, 0.058, 0.0), 0.11, turn=rx(-math.pi / 2), colour="#f6a7c8")
-    berries(d, [(0.14, 0.025, 0.07), (0.12, 0.025, 0.12), (0.16, 0.025, 0.0)], 0.022, "#3b46a8")
-    check_emblem(d, (0, -0.0, 0.2), 0.04, turn=rx(-0.6))
+    v, f, rim = pillow(rounded_rect(0.12, 0.12, 0.03), 0.04, 0.014)
+    tilt = rx(-math.pi / 2) @ rz(0.2)
+    d.add((v, f, rim), lambda v_, r: mix(lin("#c8812f"), lin("#e9a845"), np.clip(r, 0, 1)), at=(0, 0.025, 0), turn=tilt)
+    # The raised grid of a waffle, deep pockets between.
+    for k in range(5):
+        x = -0.096 + 0.048 * k
+        d.add(box((0.008, 0.112, 0.01), 0.006), d.speckle("#efb252", 0.05), at=tilt @ np.array([x, 0, 0.022]) + np.array([0, 0.025, 0]), turn=tilt)
+        d.add(box((0.112, 0.008, 0.01), 0.006), d.speckle("#efb252", 0.05), at=tilt @ np.array([0, x, 0.022]) + np.array([0, 0.025, 0]), turn=tilt)
+    glyph(d, np.array([0.0, 0.065, 0.0]), 0.15, CHECK_MARK, "#f6b9cf", turn=tilt, thickness=0.016)
+    blueberries(d, [(0.14, 0.022, 0.08), (0.11, 0.022, 0.13), (0.16, 0.022, 0.02)], size=0.024)
+    check_emblem(d, (0, 0.0, 0.2), 0.04, turn=rx(-0.6))
 
 
 def egg_muffin(d):
-    d.add(ellipsoid((0.13, 0.045, 0.13), rings=10, segments=24), d.speckle("#d89a4c", 0.05), at=(0, 0.06, 0))
-    d.add(disc(0.135, 0.03, segments=24), d.speckle("#e8b672", 0.05), at=(0, -0.11, 0))
-    d.add(disc(0.12, 0.02, segments=24, shape=lambda th: 1 + 0.05 * math.sin(5 * th)), "#f2a6a0", at=(0, -0.075, 0))
-    d.add(lathe([(0, 0), (0.15, -0.004), (0.15, -0.012), (0, -0.008)], 4, shape=lambda th: 1.0), "#ffc23d", at=(0, -0.045, 0), turn=ry(0.78), gloss=True)
-    d.add(disc(0.135, 0.022, segments=24, shape=lambda th: 1 + 0.06 * math.sin(4 * th)), "#fffaf0", at=(0, -0.035, 0))
-    d.add(ellipsoid((0.05, 0.016, 0.05), rings=6, segments=14), "#ffb21a", at=(0, -0.012, 0.04), gloss=True)
-    for k in range(10):
-        a, r = k * 2.4, 0.04 + 0.06 * (k % 3) / 2
-        d.add(ellipsoid((0.006, 0.003, 0.006), rings=3, segments=5), "#fff4e6", at=(r * math.cos(a), 0.103, r * math.sin(a)))
+    def bun(top):
+        def paint(v_, _):
+            y = v_[:, 1]
+            if top:
+                out = mix(lin("#f6dca6"), lin("#c47a34"), np.clip((y - 0.0) / 0.07, 0, 1))
+            else:
+                out = mix(lin("#c47a34"), lin("#f6dca6"), np.clip((y + 0.1) / 0.035, 0, 1))
+            return out * (0.92 + 0.14 * d.rng.random(len(v_)))[:, None]
+        return paint
+    y0 = -0.1
+    d.add(disc(0.135, 0.04, segments=32), bun(False), at=(0, y0, 0))
+    d.add(disc(0.142, 0.022, segments=32, shape=lambda th: 1 + 0.05 * math.sin(5 * th)), "#f09a9c", at=(0, y0 + 0.036, 0))
+    d.add(disc(0.148, 0.026, segments=32, shape=lambda th: 1 + 0.07 * math.sin(4 * th + 1)), "#fffaf0", at=(0, y0 + 0.055, 0), gloss=True)
+    d.add(ellipsoid((0.06, 0.02, 0.06), rings=6, segments=14), "#ffb21a", at=(0.03, y0 + 0.078, 0.07), gloss=True)
+    cheese = lathe([(0, 0), (0.16, -0.004), (0.165, -0.016), (0.155, -0.024)], 4, shape=lambda th: 1.0)
+    d.add(cheese, "#ffc43a", at=(0, y0 + 0.088, 0), turn=ry(0.78), gloss=True)
+    for a in (0.5, 1.6, 2.5):
+        d.add(tube([(0.14 * math.cos(a), y0 + 0.08, 0.14 * math.sin(a)), (0.152 * math.cos(a), y0 + 0.05, 0.152 * math.sin(a))],
+                   lambda t: 0.012 + 0.007 * t, sides=6), "#ffc43a", gloss=True)
+    top = lathe([(0, y0 + 0.088), (0.138, y0 + 0.088), (0.142, y0 + 0.1)]
+                + [(0.142 * math.cos(a), y0 + 0.1 + 0.065 * math.sin(a)) for a in np.linspace(0.2, math.pi / 2, 8)], 36)
+    d.add(top, bun(True))
+    flecks(d, (0, 0, 0), 0.1, 26, "#fff2dc", y0 + 0.17, size=0.006)
 
 
 def blueberry_oats(d):
-    profile = [(0, -0.12), (0.07, -0.12), (0.075, -0.105), (0.025, -0.09), (0.02, -0.05), (0.06, -0.035), (0.14, 0.0),
-               (0.16, 0.07), (0.163, 0.09), (0.148, 0.09), (0.135, 0.02), (0.06, -0.02), (0, -0.02)]
-    d.add(lathe(profile, 36), GLASS, gloss=True)
-    d.add(lathe([(0, -0.015), (0.13, 0.0), (0.145, 0.03), (0, 0.03)], 36), "#a77fd8", gloss=True)
-    surface(d, 0.145, 0.065, d.speckle("#e8d3a8", 0.12), bumps=0.012)
-    berries(d, [(0.0, 0.095, 0.0), (-0.06, 0.088, 0.04), (0.06, 0.088, 0.05), (0.03, 0.09, -0.06), (-0.04, 0.09, -0.05)], 0.022, "#3b46a8")
-    mint(d, (0.05, 0.11, -0.02), 0.05)
+    parfait_glass(d, 0.15, 0.08, bottom=-0.04, foot=-0.13, contents=[(0.02, "#9d7ad8"), (0.075, "#efdfc0")])
+    surface(d, 0.138, 0.07, d.speckle("#ecd7ad", 0.12), bumps=0.014)
+    granola(d, (0, 0, 0), 0.11, 16, 0.085, colour="#e3c08a", size=0.012)
+    blueberries(d, [(0.0, 0.105, 0.0), (-0.045, 0.1, 0.04), (0.045, 0.1, 0.045), (0.03, 0.105, -0.045), (-0.04, 0.105, -0.04),
+                    (0.0, 0.1, 0.07)], size=0.025)
+    mint(d, (0.02, 0.135, -0.04), 0.055)
+    check_emblem(d, (0, 0.0, 0.14), 0.04, turn=rx(-0.35))
 
 
 def keyboard_sandwich(d):
-    d.add(box((0.12, 0.03, 0.12), 0.02), d.speckle("#f6ead2", 0.04), at=(0, 0.05, 0))
-    d.add(box((0.125, 0.012, 0.125), 0.008), "#7cc35a", at=(0, 0.01, 0))
-    d.add(box((0.122, 0.01, 0.122), 0.006), "#ffcb4a", at=(0, -0.008, 0), turn=ry(0.1))
-    d.add(box((0.12, 0.03, 0.12), 0.02), d.speckle("#f6ead2", 0.04), at=(0, -0.045, 0))
-    check_emblem(d, (0, 0.082, 0.0), 0.1, turn=rx(-math.pi / 2), colour=LAVENDER)
+    # Six little sandwich squares in a keyboard grid, tops to the front (tipped back so the fillings show), marked like keys.
+    marks = [CHECK_MARK, LETTER_E, LETTER_V, EQUALS, SIGMA, LETTER_X]
+    tilt = rx(-0.5)
+    for k, mark in enumerate(marks):
+        at = np.array([-0.1 + 0.1 * (k % 3), 0.05 - 0.1 * (k // 3), 0.0])
+        layers = [(0.03, (0.044, 0.044, 0.013), 0.011, d.speckle("#f8ead0", 0.05)), (0.014, (0.047, 0.047, 0.006), 0.005, "#ffc83f"),
+                  (0.004, (0.049, 0.049, 0.005), 0.004, "#f3a2a0"), (-0.006, (0.05, 0.05, 0.006), 0.005, "#76c255"),
+                  (-0.022, (0.044, 0.044, 0.013), 0.011, d.speckle("#f8ead0", 0.05))]
+        for z, half, bevel, colour in layers:
+            d.add(box(half, bevel), colour, at=tilt @ (at + np.array([0, 0, z])), turn=tilt)
+        glyph(d, tilt @ (at + np.array([0, 0, 0.045])), 0.045, mark, LAVENDER, turn=tilt)
 
 
 def classic_tomato_soup(d):
-    cup(d, 0.13, 0.15, GLASS, GLASS, GLASS_RIM)
-    surface(d, 0.115, 0.04, "#e0502b")
-    swirl(d, 0.07, 0.055, "#fff4e0")
-    mint(d, (0.02, 0.065, 0.0), 0.05)
-    check_emblem(d, (0, -0.02, 0.13), 0.04, turn=rx(-0.2))
+    cup(d, 0.145, 0.13, GLASS, GLASS, GLASS_RIM, handle=False, flare=0.3, contents=[(0.04, "#e5532e")])
+    surface(d, 0.13, 0.04, "#e5532e", bumps=0.006)
+    swirl(d, 0.08, 0.055, "#fff4e0", thickness=0.01)
+    basil(d, (0.0, 0.062, 0.0), 0.05)
+    check_emblem(d, (0, -0.03, 0.135), 0.045, turn=rx(-0.2), colour="#ffffff")
 
 
 def rainbow_salad(d):
-    bowl(d, 0.19, 0.14, GLASS, GLASS, GLASS_RIM)
-    surface(d, 0.17, 0.035, "#6cbf4a", bumps=0.03)
+    bowl(d, 0.19, 0.14, GLASS, GLASS, GLASS_RIM, contents=[(0.06, "#6cbf4a")])
+    surface(d, 0.17, 0.035, "#5aa83c", bumps=0.03)
     for k in range(9):
-        a = k * 0.7
-        lv, lf, _ = pillow(leaf_outline(0.12, 0.08), 0.01, 0.004)
-        d.add((lv, lf), "#8fd05c" if k % 2 else "#5fae3f", at=(0.12 * math.cos(a), 0.07, 0.12 * math.sin(a)), turn=ry(-a) @ rx(-1.0 - 0.3 * (k % 3)))
-    for k in range(5):
-        a = k * 1.25 + 0.4
-        d.add(box((0.006, 0.006, 0.04), 0.004), "#f39a2b", at=(0.07 * math.cos(a), 0.09, 0.07 * math.sin(a)), turn=ry(a) @ rx(0.3))
-    for (x, z) in [(-0.06, 0.06), (0.07, -0.02)]:
-        d.add(ellipsoid((0.028,) * 3, rings=8, segments=12), "#e53b2c", at=(x, 0.085, z), gloss=True)
-    for k in range(6):
-        d.add(ellipsoid((0.01, 0.01, 0.01), rings=4, segments=6), "#ffd23d", at=(0.02 + 0.012 * k, 0.09, 0.05))
-    for k in range(4):
-        d.add(ellipsoid((0.03, 0.04, 0.008), rings=6, segments=12), "#8a3b9c", at=(-0.09 + 0.02 * k, 0.085, -0.03), turn=rx(-1.2))
-    d.add(disc(0.03, 0.01), "#b8e08a", at=(0.02, 0.09, 0.09), turn=rx(-1.0))
+        a = math.pi + math.pi * k / 8
+        lv, lf, _ = pillow([(x * (1 + 0.14 * math.sin(y * 120)), y) for x, y in leaf_outline(0.11, 0.09, 64)], 0.01, 0.004)
+        d.add((lv, lf), "#8fd05c" if k % 2 else "#6cbf45", at=(0.14 * math.cos(a), 0.09, 0.14 * math.sin(a)),
+              turn=ry(-a + math.pi / 2) @ rx(-0.35))
+    shreds(d, (-0.07, 0, -0.01), 0.06, 40, "#8a3b9c", 0.085, length=0.055, thickness=0.0065, rise=0.03)
+    shreds(d, (0.0, 0, -0.04), 0.045, 30, "#f39a2b", 0.09, length=0.05, thickness=0.0055, rise=0.03)
+    for k in range(18):
+        a, r = k * 2.4, 0.011 * math.sqrt(k + 1)
+        d.add(ellipsoid((0.01, 0.011, 0.009), rings=4, segments=6), "#ffd23d", at=(0.08 + r * math.cos(a), 0.1, -0.02 + r * math.sin(a)))
+    tomato_half(d, (-0.06, 0.11, 0.07), 0.034, turn=rx(-0.5))
+    tomato_half(d, (0.0, 0.11, 0.09), 0.032, turn=rx(-0.6) @ rz(0.3))
+    for k, (x, z) in enumerate([(0.08, 0.06), (0.11, 0.02)]):
+        d.add(disc(0.032, 0.012), lambda v_, _: mix(lin("#e8f5c8"), lin("#3f8f3a"), (np.hypot(v_[:, 0], v_[:, 2]) > 0.027) * 1.0),
+              at=(x, 0.11, z), turn=rx(-0.9))
 
 
 def cursor_cookie(d):
-    # A mouse pointer: the tip at the top left, the tail down to the right.
     outline = [(-0.08, 0.16), (-0.085, -0.07), (-0.035, -0.025), (0.015, -0.15), (0.065, -0.125), (0.02, -0.005), (0.095, -0.005)]
-    outline = smooth_outline(outline, 70)
-    v, f, rim = pillow(outline, 0.045, 0.016, centre=(-0.03, 0.03))
-    d.add((v, f, rim), lambda v_, r: mix(lin("#e5a95c"), lin("#bf7a31"), np.clip(1 - np.abs(r - 0.5) * 2.3, 0, 1)), turn=rz(0.35))
-    icing = offset_outline(outline, 0.024)
+    outline = smooth_outline(outline, 80)
+    v, f, rim = pillow(outline, 0.05, 0.017, centre=(-0.03, 0.03), inner=4)
+    d.add((v, f, rim), cracker_paint(d, "#eab468", "#c07c33", dots=False), turn=rz(0.35))
+    icing = offset_outline(outline, 0.02)
     iv, i_f, _ = pillow([tuple(p) for p in icing], 0.012, 0.005, centre=(-0.03, 0.03))
-    d.add((iv, i_f), "#f8f2ff", at=(0, 0, 0.026), turn=rz(0.35), gloss=True)
+    d.add((iv, i_f), "#fbf8ff", at=(0, 0, 0.028), turn=rz(0.35), gloss=True)
+    line = offset_outline(outline, 0.024)
+    pts = [rz(0.35) @ np.array([x, y, 0.035]) for x, y in line[::2]]
+    pts.append(pts[0])
+    d.add(tube(pts, 0.0055, sides=5), "#a28ef0")
+
+
+def apple_chip(d, at, size, turn):
+    wavy = [(x * (1 + 0.04 * math.sin(9 * a)), y * (1 + 0.04 * math.sin(9 * a)))
+            for (x, y), a in zip(circle(size, 60, 0.96), np.linspace(0, 2 * math.pi, 60, endpoint=False))]
+    v, f, rim = pillow(wavy, 0.016, 0.007, inner=12)
+
+    def paint(v_, r):
+        rr = np.hypot(v_[:, 0], v_[:, 1]) / size
+        out = mix(lin("#fff4d6"), lin("#f3d590"), np.clip(rr, 0, 1) ** 1.5)
+        out[np.abs(rr - 0.6) < 0.04] = lin("#ecc27a")
+        out[((r > 0.1) & (r < 0.9)) | (rr > 0.9)] = lin("#d8343b")
+        a = np.arctan2(v_[:, 1], v_[:, 0])
+        out[(rr < 0.34) & (np.abs(np.cos(2.5 * a)) * 0.34 > rr)] = lin("#e8cf96")
+        out[(rr < 0.24) & (rr > 0.12) & (np.cos(5 * a) > 0.8)] = lin("#6b3a1e")
+        return out
+    d.add((v, f, rim), paint, at=at, turn=turn, local=True)
 
 
 def apple_chips(d):
-    v, f, rim = pillow(circle(0.115, 48, 0.95), 0.022, 0.009)
-
-    def paint(v_, r):
-        rr = np.hypot(v_[:, 0], v_[:, 1])
-        out = mix(lin("#fff0cf"), lin("#f3d48f"), np.clip(rr / 0.115, 0, 1) ** 2)
-        out[((r > 0.2) & (r < 0.8)) | (rr > 0.108)] = lin("#d8343b")
-        a = np.arctan2(v_[:, 1], v_[:, 0])
-        seeds = (rr < 0.05) & (rr > 0.02) & (np.cos(5 * a) > 0.8)
-        out[seeds] = lin("#6b3a1e")
-        return out
-    d.add((v, f, rim), paint)
+    for (x, y, z, a) in [(-0.07, 0.05, -0.02, 0.2), (0.07, 0.04, -0.01, -0.2), (-0.04, -0.06, 0.01, 0.1), (0.06, -0.07, 0.02, -0.1)]:
+        apple_chip(d, (x, y, z), 0.085, rz(a) @ rx(0.15 * (1 if x > 0 else -1)))
+    basil(d, (0.02, 0.1, 0.04), 0.05, turn=rx(1.2))
 
 
 def yogurt_bites(d):
-    profile = [(0, -0.12), (0.07, -0.12), (0.075, -0.105), (0.025, -0.09), (0.02, -0.05), (0.06, -0.035), (0.14, 0.0),
-               (0.16, 0.07), (0.163, 0.09), (0.148, 0.09), (0.135, 0.02), (0.06, -0.02), (0, -0.02)]
-    d.add(lathe(profile, 36), GLASS, gloss=True)
+    parfait_glass(d, 0.15, 0.08, bottom=-0.04, foot=-0.13, contents=[(0.075, "#f1ecff")])
 
-    def speck(v, _):
-        out = np.tile(lin("#fbf8ff"), (len(v), 1))
-        out[d.rng.random(len(v)) < 0.18] = lin("#9b6ad6")
+    def bite(v, _):
+        out = np.tile(lin("#fdfbff"), (len(v), 1))
+        out[d.rng.random(len(v)) < 0.08] = lin("#b48ae6")
         return out
-    for (x, y, z) in [(0, 0.07, 0), (-0.07, 0.05, 0.03), (0.07, 0.05, 0.03), (0.0, 0.05, -0.07), (0.03, 0.11, 0.04), (-0.04, 0.1, -0.02)]:
-        d.add(ellipsoid((0.045,) * 3, rings=10, segments=16), speck, at=(x, y, z))
-    berries(d, [(0.08, 0.1, -0.03), (-0.08, 0.1, 0.06)], 0.022, "#3b46a8")
-    mint(d, (0.0, 0.15, -0.02), 0.05)
+    for (x, y, z) in [(-0.055, 0.1, 0.035), (0.055, 0.1, 0.04), (0.0, 0.1, -0.05), (0.0, 0.15, 0.01)]:
+        d.add(ellipsoid((0.05,) * 3, rings=10, segments=16), bite, at=(x, y, z))
+        for k in range(4):
+            a = k * 1.7 + x * 30
+            d.add(ellipsoid((0.011, 0.008, 0.01), rings=4, segments=6, shape=lambda th: 1 + 0.3 * math.sin(3 * th)), "#9256cc",
+                  at=(x + 0.022 * math.cos(a), y + 0.045, z + 0.022 * math.sin(a)))
+    blueberries(d, [(0.08, 0.13, -0.02), (-0.075, 0.135, -0.03)], size=0.024)
+    mint(d, (-0.03, 0.19, -0.03), 0.05)
+    check_emblem(d, (0, 0.0, 0.14), 0.04, turn=rx(-0.35))
+
+
+def bowtie(d, at, size, turn):
+    bow = [(-1, -0.7), (-0.5, -0.5), (0, -0.18), (0.5, -0.5), (1, -0.7), (1.05, 0), (1, 0.7), (0.5, 0.5), (0, 0.18), (-0.5, 0.5),
+           (-1, 0.7), (-1.05, 0)]
+    v, f, _ = pillow(smooth_outline([(x * size, y * size) for x, y in bow], 48), size * 0.22, size * 0.09, inner=4)
+    v[:, 2] += np.cos(v[:, 0] / size * 1.6) * size * 0.18
+    d.add((v, f), lambda v_, _r: mix(lin("#f9d468"), lin("#e3a03a"), (np.abs(np.sin(v_[:, 0] / size * 10)) > 0.8) * 0.5
+                                        + (np.abs(v_[:, 0]) < size * 0.16) * 0.45),
+          at=at, turn=turn, local=True)
 
 
 def bowtie_pasta(d):
-    bowl(d, 0.19, 0.14, GLASS, GLASS, GLASS_RIM)
-    surface(d, 0.165, 0.035, "#f2c95a", bumps=0.02)
-    bow = [(-0.04, -0.025), (0.0, -0.008), (0.04, -0.025), (0.045, 0.025), (0.0, 0.008), (-0.045, 0.025)]
-    for k in range(12):
-        a = d.rng.random() * 6.28
-        r = 0.13 * math.sqrt(d.rng.random())
-        v, f, _ = pillow(smooth_outline(bow, 30), 0.012, 0.005)
-        d.add((v, f), lambda v_, _r: mix(lin("#f6cf60"), lin("#e8a83a"), (np.sin(v_[:, 0] * 160) > 0.5) * 0.5),
-              at=(r * math.cos(a), 0.075 + 0.02 * d.rng.random(), r * math.sin(a)), turn=ry(a * 2) @ rx(-1.2 + d.rng.random()))
-    for (x, z) in [(-0.05, 0.08), (0.08, 0.03), (0.0, -0.08)]:
-        d.add(ellipsoid((0.025,) * 3, rings=8, segments=12), "#e53b2c", at=(x, 0.095, z), gloss=True)
-    herb_flecks(d, (0, 0, 0), 0.12, 8, colour="#fffbe8", size=0.01, y=0.1)
+    bowl(d, 0.19, 0.14, GLASS, GLASS, GLASS_RIM, contents=[(0.06, "#f2c058")])
+    surface(d, 0.165, 0.04, "#f4c45a", bumps=0.03)
+    for k in range(20):
+        a = k * 2.4
+        r = 0.14 * math.sqrt((k + 0.5) / 20)
+        bowtie(d, (r * math.cos(a), 0.09 + 0.035 * (1 - r / 0.14), r * math.sin(a)), 0.05, ry(a * 1.7) @ rx(-1.45 + 0.35 * math.sin(k)))
+    for (x, z) in [(-0.06, 0.07), (0.08, 0.04), (0.0, -0.07), (-0.08, -0.03)]:
+        tomato_half(d, (x, 0.125, z), 0.03, turn=rx(-0.5) @ ry(x * 10))
+    shreds(d, (0, 0, 0), 0.08, 16, "#fffbe8", 0.14, length=0.03, thickness=0.004)
+    basil(d, (0.02, 0.135, 0.0), 0.04)
+    check_emblem(d, (0, -0.02, 0.19), 0.045, turn=rx(-0.3), colour="#ffffff")
 
 
 def veggie_rice_bowl(d):
-    bowl(d, 0.19, 0.14, "#f7f5ff", "#f7f5ff", LAVENDER)
-    rice(d, (0, 0, 0), (0.16, 0.055, 0.16), y=0.035)
-    for k, (x, z) in enumerate([(-0.07, -0.04), (-0.04, -0.08), (-0.09, 0.0)]):
-        d.add(ellipsoid((0.032, 0.03, 0.032), rings=7, segments=12, shape=lambda th: 1 + 0.12 * math.sin(6 * th)), "#3f8f3a", at=(x, 0.09, z))
-    cubes(d, (0.07, 0, -0.03), 0.04, 4, ["#f0962b", "#e0801f"], size=0.028, y=0.085)
-    for k in range(5):
-        d.add(box((0.03, 0.004, 0.008), 0.003), "#8a3b9c", at=(0.02 + 0.01 * k, 0.095, 0.07), turn=ry(0.4 * k))
-    check_emblem(d, (0, -0.02, 0.18), 0.045, turn=rx(-0.3))
+    bowl(d, 0.19, 0.14, "#fbfaff", "#fbfaff", LAVENDER)
+    rice(d, (0, 0, 0), (0.16, 0.075, 0.16), y=0.035)
+    grains(d, (-0.02, 0, 0.05), (0.1, 0.07, 0.09), 0.035, 80)
+    broccoli(d, (-0.07, 0.085, -0.04), 0.05)
+    broccoli(d, (-0.025, 0.09, -0.085), 0.045)
+    broccoli(d, (-0.11, 0.075, 0.01), 0.04)
+
+    def roasted(v, _):
+        return mix(lin("#f39a32"), lin("#8a4a1a"), (d.rng.random(len(v)) < 0.18) * 0.9)
+    for k in range(7):
+        a, r = k * 2.4, 0.032 * math.sqrt(k + 0.5)
+        d.add(box((0.03, 0.026, 0.03), 0.011), roasted, at=(0.06 + r * math.cos(a), 0.115, -0.04 + r * math.sin(a)),
+              turn=ry(k) @ rx(0.4 * math.sin(k)))
+    shreds(d, (0.07, 0, 0.06), 0.05, 34, "#8a3b9c", 0.11, length=0.05, thickness=0.0065, rise=0.025)
+    flecks(d, (0, 0, 0), 0.12, 14, "#fff4d8", 0.12, size=0.005)
+    check_emblem(d, (0, -0.02, 0.185), 0.05, turn=rx(-0.3))
 
 
 def potato_gratin(d):
-    ridges = lambda th: 1 + 0.03 * math.cos(18 * th)
-    bowl(d, 0.18, 0.12, "#f0ebff", LAVENDER, LAVENDER, shape=ridges, foot=False)
+    ramekin(d, 0.18, 0.13, LAVENDER, "#b7acf6", count=22)
 
     def bubbly(v, _):
-        spots = np.sin(v[:, 0] * 70) * np.sin(v[:, 2] * 70)
-        return mix(lin("#f7c95a"), lin("#c9772a"), np.clip(spots * 1.5, 0, 1))
-    surface(d, 0.165, 0.045, bubbly, bumps=0.02)
-    check_emblem(d, (0, -0.0, 0.18), 0.045, turn=rx(-0.2), colour="#ffffff")
+        spots = np.sin(v[:, 0] * 75) * np.sin(v[:, 2] * 75) + 0.3 * np.sin(v[:, 0] * 31 + v[:, 2] * 17)
+        return mix(lin("#f8d066"), lin("#b8611f"), np.clip(spots * 1.4 - 0.2, 0, 1))
+    surface(d, 0.17, 0.05, bubbly, bumps=0.025)
+    flecks(d, (0, 0, 0), 0.12, 14, "#4f9a45", 0.09, size=0.006)
+    check_emblem(d, (0, -0.0, 0.185), 0.05, turn=rx(-0.15), colour="#ffffff")
 
 
 def daisy_pancakes(d):
-    leaf_plate(d, 0.42, 0.3, y=-0.005)
-    shape = lambda th: 1 + 0.1 * math.cos(5 * th)
-    top = stack_of_pancakes(d, 3, 0.12, "#c9852f", "#f0c070", shape=shape, y0=0.005)
-    d.add(lathe([(0, top + 0.004), (0.08, top + 0.002), (0.095, top - 0.01), (0.1, top - 0.035), (0.09, top - 0.037)], 28,
-                shape=lambda th: 1 + 0.2 * math.sin(4 * th) ** 2), "#e3a13a", gloss=True)
-    daisy(d, (0, top + 0.012, 0), 0.05)
-    berries(d, [(0.13, 0.02, 0.05)], 0.02, "#3b46a8")
-
-
-def daisy(d, at, size, turn=None):
-    t = np.asarray(turn) if turn is not None else np.eye(3)
-    for k in range(8):
-        a = 2 * math.pi * k / 8
-        d.add(ellipsoid((size * 0.42, size * 0.06, size * 0.15), rings=5, segments=8), "#ffffff",
-              at=np.asarray(at) + t @ np.array([math.cos(a) * size * 0.45, 0, math.sin(a) * size * 0.45]), turn=t @ ry(-a))
-    d.add(ellipsoid((size * 0.22, size * 0.12, size * 0.22), rings=6, segments=10), "#ffc531", at=np.asarray(at) + t @ np.array([0, size * 0.05, 0]))
+    leaf_plate(d, 0.42, 0.32, y=-0.005)
+    shape = scallops(5, 0.16)
+    seams = []
+    top = pancake_stack(d, 4, 0.115, 0.042, y0=0.008, shape=shape, seams=seams)
+    syrup(d, top, 0.095, "#e7a22e", drips=5, shape=shape, side=0.108, lengths=(0.03, 0.13), seams=seams)
+    daisy(d, (0, top + 0.016, 0), 0.06)
+    daisy(d, (-0.13, 0.02, 0.09), 0.04, turn=rx(-0.2))
+    blueberries(d, [(-0.09, 0.025, 0.13)])
 
 
 def bramble_porridge(d):
     wooden_bowl(d, 0.19, 0.14)
-    surface(d, 0.165, 0.04, d.speckle("#efdcb5", 0.1), bumps=0.015)
-    for (x, z) in [(-0.04, 0.02), (0.0, 0.06)]:
-        for k in range(9):
-            a, h = k * 2.1, (k % 3) * 0.012
-            d.add(ellipsoid((0.012,) * 3, rings=5, segments=8), "#2b1838", at=(x + 0.012 * math.cos(a), 0.085 + h, z + 0.012 * math.sin(a)), gloss=True)
-    for k in range(9):
-        a = k * 2.1
-        d.add(ellipsoid((0.012,) * 3, rings=5, segments=8), "#e0405e", at=(0.06 + 0.012 * math.cos(a), 0.085 + (k % 3) * 0.012, -0.02 + 0.012 * math.sin(a)), gloss=True)
-    mint(d, (0.02, 0.1, -0.05), 0.05)
-    herb_flecks(d, (0, 0, 0), 0.13, 10, colour="#d6b27a", size=0.01, y=0.08)
+    surface(d, 0.165, 0.045, d.speckle("#e6c3a8", 0.08), bumps=0.018)
+    granola(d, (0, 0, 0), 0.12, 16, 0.088, colour="#e8c48a", size=0.012)
+    drupe(d, (-0.04, 0.115, -0.01), 0.034, "#2a1733")
+    drupe(d, (0.045, 0.11, 0.03), 0.032, "#e23f5f", long=1.15)
+    mint(d, (0.0, 0.15, -0.06), 0.075)
 
 
 def honey_toast(d):
-    v, f, rim = pillow(rounded_rect(0.13, 0.15, 0.04), 0.09, 0.025)
-    d.add((v, f, rim), lambda v_, r: mix(lin("#f4cf86"), lin("#c77a2c"), np.clip((1 - np.abs(r - 0.5) * 2) * 2.2, 0, 1)))
-    d.add(box((0.04, 0.035, 0.012), 0.008), "#ffe9a3", at=(0, 0.06, 0.05), turn=rz(0.2))
-    pts = [(-0.08, 0.1, 0.048), (0.0, 0.04, 0.05), (0.06, -0.02, 0.05), (0.1, -0.12, 0.05), (0.11, -0.17, 0.045)]
-    d.add(tube(pts, lambda t: 0.012 + 0.008 * math.sin(math.pi * t), sides=8, samples=20), "#f2a91c", gloss=True)
+    # A thick slice of brick toast held up: golden face, crust round the edges, butter and honey running down from the top.
+    outline = rounded_rect(0.13, 0.14, 0.035, steps=6)
+    bread(d, outline, 0.12, face="#f4c87c", toast="#dc9a48", crust="#b0642a")
+    d.add(box((0.042, 0.03, 0.036), 0.012), "#ffe7a0", at=(-0.02, 0.165, 0.02), turn=ry(0.3) @ rz(0.1), gloss=True)
+    d.add(box((0.12, 0.012, 0.055), 0.01), "#f0a21c", at=(0.0, 0.142, 0.01), gloss=True)
+    for x, length in [(-0.08, 0.07), (-0.02, 0.12), (0.04, 0.17), (0.095, 0.09)]:
+        d.add(tube([(x, 0.145, 0.055), (x, 0.13, 0.064), (x + 0.004, 0.13 - length * 0.5, 0.064), (x, 0.13 - length, 0.063)],
+                   lambda t: 0.009 + 0.007 * t ** 4, sides=8, samples=12), "#f0a21c", gloss=True)
+    daisy(d, (0.075, 0.16, 0.02), 0.045)
 
 
 def garden_pea_soup(d):
-    cup(d, 0.13, 0.15, "#fbf4e6", "#fbf4e6", "#9cc96c", band="#7fb35a")
-    surface(d, 0.115, 0.04, "#8cc152")
-    berries(d, [(0.03, 0.055, 0.02), (-0.02, 0.055, 0.04), (0.0, 0.055, -0.03)], 0.014, "#5aa83c", gloss=False)
-    daisy(d, (0.04, 0.06, -0.01), 0.04)
+    cup(d, 0.145, 0.13, "#fbf4e6", "#fbf4e6", "#a9cf7a", handle=False, flare=0.3)
+    leaf_band(d, 0.137, -0.015, "#9cc96c", count=9, size=0.05, gloss=True)
+    surface(d, 0.13, 0.04, "#8cc63f", bumps=0.006)
+    swirl(d, 0.07, 0.055, "#f4f8e0", turns=1.0, thickness=0.008)
+    for k in range(7):
+        a, r = k * 2.4, 0.06 * math.sqrt((k + 0.5) / 7)
+        d.add(ellipsoid((0.014,) * 3, rings=6, segments=8), "#5cb53c", at=(r * math.cos(a) - 0.02, 0.06, r * math.sin(a) + 0.01), gloss=True)
+    daisy(d, (0.035, 0.065, -0.01), 0.045)
 
 
 def leaf_ravioli(d):
-    leaf_plate(d, 0.42, 0.3, y=-0.005)
-    for (x, z, a) in [(-0.05, 0.03, 0.2), (0.06, 0.04, -0.3), (0.0, -0.06, 0.8)]:
-        v, f, rim = pillow(rounded_rect(0.05, 0.05, 0.015), 0.035, 0.014)
+    leaf_plate(d, 0.42, 0.32, y=-0.005)
+    for (x, z, a) in [(-0.065, 0.035, 0.2), (0.065, 0.055, -0.3), (0.0, -0.065, 0.8)]:
+        v, f, rim = pillow(crimped_square(0.065, 0.05), 0.04, 0.016, inner=6)
 
         def paint(v_, r):
-            crimp = (np.abs(v_[:, 0]) > 0.035) | (np.abs(v_[:, 1]) > 0.035)
-            return mix(lin("#f6d777"), lin("#e3b14a"), crimp * 0.7)
-        d.add((v, f, rim), paint, at=(x, 0.03, z), turn=rx(-math.pi / 2) @ rz(a))
-    for k in range(2):
-        lv, lf, _ = pillow(leaf_outline(0.08, 0.035), 0.008, 0.004)
-        d.add((lv, lf), "#7a9a5a", at=(0.09 - 0.17 * k, 0.05, -0.04 + 0.06 * k), turn=rx(-1.3) @ rz(0.5 + k))
+            edge = np.hypot(v_[:, 0], v_[:, 1]) > 0.052
+            return mix(lin("#f8db7c"), lin("#e2ac45"), edge * 0.8 + (r < 0.9) * 0.2)
+        d.add((v, f, rim), paint, at=(x, 0.03, z), turn=rx(-math.pi / 2) @ rz(a), local=True)
+        d.add(ellipsoid((0.042, 0.02, 0.042), rings=8, segments=14), "#f8d978", at=(x, 0.05, z))
+        flecks(d, (x, 0, z), 0.04, 14, "#3d8f3a", 0.068, size=0.004)
+    for k in range(3):
+        lv, lf, _ = pillow(leaf_outline(0.1, 0.04), 0.008, 0.004)
+        d.add((lv, lf), "#6f9653", at=(0.11 - 0.11 * k, 0.05, -0.04 + 0.06 * k), turn=rx(-1.3) @ rz(0.5 + k))
 
 
 def picnic_tart(d):
-    v, f = lathe([(0, -0.05), (0.13, -0.05), (0.15, -0.035), (0.155, 0.01), (0.15, 0.03), (0.125, 0.03), (0.12, 0.0), (0, 0.0)], 40,
-                 shape=lambda th: 1 + 0.04 * math.cos(16 * th))
-    d.add((v, f), d.speckle("#e2a85a", 0.05), turn=rx(1.0))
-    tilt = rx(1.0)
-    d.add(lathe([(0, 0), (0.12, 0), (0.12, 0.012), (0, 0.02)], 32), "#fff6e2", turn=tilt)
-    strawberry(d, tilt @ np.array([-0.03, 0.035, 0.02]), 0.035, turn=tilt @ rz(0.4))
-    strawberry(d, tilt @ np.array([0.05, 0.035, -0.02]), 0.032, turn=tilt @ rz(-0.5))
-    berries(d, [tilt @ np.array(p) for p in [(0.06, 0.03, 0.05), (-0.07, 0.03, -0.04), (0.0, 0.03, -0.07)]], 0.02, "#3b46a8")
-    daisy(d, tilt @ np.array([-0.05, 0.03, 0.06]), 0.04, turn=tilt)
+    tilt = rx(0.65)
+    v, f = lathe([(0, -0.05), (0.125, -0.05), (0.145, -0.04), (0.155, 0.0), (0.155, 0.025), (0.14, 0.03), (0.13, 0.0), (0, 0.0)], 60,
+                 shape=flutes(22, 0.04))
+    d.add((v, f), lambda v_, _: mix(lin("#c98534"), lin("#f0bd6a"), np.clip((v_[:, 1] + 0.05) / 0.08, 0, 1)) *
+          (0.92 + 0.14 * d.rng.random(len(v_)))[:, None], turn=tilt)
+    d.add(lathe([(0, 0.0), (0.13, 0.0), (0.13, 0.014), (0, 0.022)], 36), "#fff6e2", turn=tilt)
+    strawberry(d, tilt @ np.array([0.0, 0.05, -0.02]), 0.045, turn=tilt @ rz(0.2))
+    strawberry(d, tilt @ np.array([0.07, 0.04, 0.0]), 0.036, turn=tilt @ rz(-0.6))
+    drupe(d, tilt @ np.array([-0.07, 0.04, 0.0]), 0.026, "#e23f5f", long=1.1)
+    drupe(d, tilt @ np.array([-0.03, 0.04, 0.07]), 0.024, "#2a1733")
+    blueberries(d, [tilt @ np.array(p) for p in [(0.05, 0.035, 0.07), (-0.08, 0.035, -0.06), (0.0, 0.035, -0.08), (0.09, 0.035, -0.06)]])
+    daisy(d, tilt @ np.array([0.03, 0.06, 0.05]), 0.04, turn=tilt)
+    for side in (1, -1):
+        lv, lf, _ = pillow(leaf_outline(0.06, 0.03), 0.006, 0.003)
+        d.add((lv, lf), "#4fa046", at=tilt @ np.array([side * 0.03, 0.06, -0.07]), turn=tilt @ rx(-0.6) @ rz(side * 0.6))
 
 
 def acorn_biscuit(d):
-    d.add(ellipsoid((0.11, 0.12, 0.08), rings=12, segments=20, shape=lambda th: 1.0), d.speckle("#e2ab5e", 0.05), at=(0, -0.03, 0))
-    cap = lathe([(0, 0.0), (0.13, 0.0), (0.135, 0.02), (0.11, 0.06), (0.05, 0.085), (0, 0.09)], 28)
+    body = lathe([(0, -0.16)] + [(0.11 * math.sin(a) * (0.85 + 0.15 * math.sin(a)), -0.16 + 0.17 * (1 - math.cos(a))) for a in np.linspace(0.25, math.pi / 2, 8)]
+                 + [(0.11, 0.03), (0, 0.03)], 36)
 
-    def nuts(v, _):
-        out = np.tile(lin("#6b3a1e"), (len(v), 1))
-        out[d.rng.random(len(v)) < 0.25] = lin("#e8b860")
-        return out
-    d.add(cap, nuts, at=(0, 0.04, 0), turn=rx(0.3), scale=(1, 1, 0.7), gloss=True)
-    d.add(tube([(0, 0.12, 0.0), (0.01, 0.15, 0.0), (0.03, 0.165, 0.0)], 0.012, sides=6), "#6b3a1e")
+    def scored(v_, _):
+        a = np.arctan2(v_[:, 2], v_[:, 0])
+        out = mix(lin("#eeb05e"), lin("#c9803a"), np.clip((-v_[:, 1] - 0.06) / 0.1, 0, 1) * 0.6)
+        out[np.abs(np.sin(a * 4)) < 0.1] = lin("#c47b36")
+        return out * (0.93 + 0.12 * d.rng.random(len(v_)))[:, None]
+    d.add(body, scored, turn=rx(0.25))
+    cap = lathe([(0, 0.0), (0.13, 0.0), (0.138, 0.018), (0.12, 0.055), (0.06, 0.082), (0, 0.088)], 36)
+    d.add(cap, "#5a2c16", at=(0, 0.01, 0), turn=rx(0.25), gloss=True)
+    for k in range(18):
+        a = k * 2.4
+        r = 0.105 * math.sqrt((k + 0.5) / 18)
+        p = rx(0.25) @ np.array([r * math.cos(a), 0.01 + 0.088 * (1 - (r / 0.13) ** 2) + 0.004, r * math.sin(a)])
+        d.add(box((0.011, 0.008, 0.01), 0.003), "#f0c070", at=p, turn=ry(a))
+    d.add(tube([rx(0.25) @ np.array(p) for p in [(0, 0.09, 0.0), (0.01, 0.12, 0.0), (0.03, 0.135, 0.0)]], 0.013, sides=6), "#6b3a1e")
 
 
 def berry_basket(d):
     def weave(v, _):
         a = np.arctan2(v[:, 2], v[:, 0])
-        return mix(lin("#c98c4a"), lin("#9a6430"), ((np.sin(a * 16) > 0) ^ (np.sin(v[:, 1] * 90) > 0)) * 0.6)
-    bowl(d, 0.15, 0.12, "#9a6430", "#c98c4a", "#b07840", foot=False, gloss=False)
+        cross = (np.sin(a * 14) > 0) ^ (np.sin(v[:, 1] * 80) > 0)
+        return mix(lin("#d79a52"), lin("#a86c34"), cross * 0.7)
+    bowl(d, 0.14, 0.13, "#9a6430", "#c98c4a", "#b07840", foot=False, gloss=False)
     d.meshes["food"][2][-1] = weave(d.meshes["food"][0][-1], None)
-    handle = [(0.14 * math.cos(a), 0.06 + 0.14 * math.sin(a), 0) for a in np.linspace(0, math.pi, 12)]
-    d.add(tube(handle, 0.012, sides=8), "#b07840")
-    strawberry(d, (-0.05, 0.08, 0.02), 0.04, turn=rz(0.5))
-    strawberry(d, (0.05, 0.08, -0.02), 0.038, turn=rz(-0.3))
-    for (x, z) in [(0.0, 0.06), (0.06, 0.05)]:
-        for k in range(9):
-            a = k * 2.1
-            d.add(ellipsoid((0.012,) * 3, rings=5, segments=8), "#2b1838", at=(x + 0.012 * math.cos(a), 0.075 + (k % 3) * 0.012, z + 0.012 * math.sin(a)), gloss=True)
-    berries(d, [(-0.02, 0.08, -0.06), (0.08, 0.075, 0.0), (-0.09, 0.07, -0.02)], 0.02, "#3b46a8")
+    d.add(torus(0.142, 0.013, 40, 8), "#b07840", at=(0, 0.065, 0))
+    handle = [(0.13 * math.cos(a), 0.06 + 0.16 * math.sin(a), 0) for a in np.linspace(0, math.pi, 14)]
+    d.add(tube(handle, 0.013, sides=8, samples=30), "#c08848")
+    d.add(tube([(p[0], p[1], 0.012 * math.sin(i)) for i, p in enumerate(handle)], 0.007, sides=6, samples=30), "#9a6430")
+    d.add(ellipsoid((0.12, 0.035, 0.12), rings=6, segments=20), "#7a3d4a", at=(0, 0.07, 0))
+    strawberry(d, (-0.05, 0.13, 0.03), 0.055, turn=rz(0.5))
+    drupe(d, (0.05, 0.12, 0.01), 0.034, "#2a1733")
+    drupe(d, (0.0, 0.105, -0.05), 0.03, "#e23f5f", long=1.1)
+    blueberries(d, [(-0.005, 0.105, 0.08), (0.045, 0.1, 0.075), (-0.085, 0.1, -0.02), (0.09, 0.095, -0.03)], size=0.025)
+    daisy(d, (0.01, 0.125, 0.06), 0.042, turn=rx(-0.5))
+    for side in (1, -1):
+        lv, lf, _ = pillow(leaf_outline(0.065, 0.032), 0.006, 0.003)
+        d.add((lv, lf), "#4fa046", at=(side * 0.075, 0.12, -0.05), turn=rx(-0.4) @ rz(side * 0.7))
 
 
 def flower_crackers(d):
-    v, f, rim = pillow(flower(0.15, 5, 0.3), 0.045, 0.016)
+    for (x, y, z, a) in [(-0.06, -0.05, -0.02, 0.2), (0.07, -0.04, 0.0, -0.3), (0.0, 0.06, 0.02, 0.05)]:
+        v, f, rim = pillow(flower(0.095, 5, 0.32), 0.036, 0.013, inner=8)
+        paint = cracker_paint(d, "#f0c46e", "#c88934", spacing=0.03)
 
-    def paint(v_, r):
-        dots = (np.sin(v_[:, 0] * 80) * np.sin(v_[:, 1] * 80) > 0.93) & (v_[:, 2] > 0.015)
-        out = mix(lin("#efc56a"), lin("#c98a33"), np.clip(1 - np.abs(r - 0.5) * 2.5, 0, 1))
-        out[dots] = lin("#b8762a")
-        out[(np.hypot(v_[:, 0], v_[:, 1]) < 0.03) & (v_[:, 2] > 0.015)] = lin("#d99a40")
-        return out
-    d.add((v, f, rim), paint)
+        def centred(v_, r, paint=paint):
+            out = paint(v_, r)
+            out[(np.hypot(v_[:, 0], v_[:, 1]) < 0.02) & (r > 0.97)] = lin("#b8792c")
+            return out
+        d.add((v, f, rim), centred, at=(x, y, z), turn=rz(a) @ rx(-0.1))
 
 
 def mushroom_pot_pie(d):
-    bowl(d, 0.17, 0.13, "#fbf4e6", "#fbf4e6", "#9cc96c", foot=False)
-    d.add(ellipsoid((0.185, 0.07, 0.185), rings=10, segments=32, shape=lambda th: 1 + 0.03 * math.sin(9 * th)),
-          lambda v, _: mix(lin("#f0bd62"), lin("#c27a2c"), np.clip((v[:, 1] - 0.04) / 0.08, 0, 1) * 0.8), at=(0, 0.04, 0))
+    ramekin(d, 0.165, 0.13, "#fbf4e6", "#fbf4e6", count=18, depth=0.025)
+    leaf_band(d, 0.168, -0.02, "#9cc96c", count=9, size=0.05, gloss=True)
+    d.add(ellipsoid((0.185, 0.085, 0.185), rings=14, segments=48, shape=lambda th: 1 + 0.035 * math.sin(14 * th)),
+          lambda v, _: mix(lin("#f6c76c"), lin("#c06d24"), np.clip((v[:, 1] - 0.07) / 0.06, 0, 1) * 0.6
+                           + (np.sin(v[:, 0] * 60) * np.sin(v[:, 2] * 60) > 0.6) * 0.3
+                           + (np.hypot(v[:, 0], v[:, 2]) > 0.165) * 0.35) * (0.93 + 0.12 * d.rng.random(len(v)))[:, None],
+          at=(0, 0.045, 0))
     for side in (1, -1):
-        lv, lf, _ = pillow(leaf_outline(0.07, 0.035), 0.01, 0.004)
-        d.add((lv, lf), "#e2a14a", at=(side * 0.03, 0.11, 0.0), turn=rx(-1.3) @ rz(side * 0.6))
-    mint(d, (0.0, 0.12, -0.02), 0.04)
-    d.add(lathe([(0.15, -0.0), (0.155, 0.0), (0.155, -0.04), (0.15, -0.04)], 40), "#7fb35a", at=(0, -0.0, 0))
+        lv, lf, _ = pillow(leaf_outline(0.08, 0.04), 0.012, 0.005)
+        d.add((lv, lf), "#e09a42", at=(side * 0.035, 0.128, 0.0), turn=rx(-1.3) @ rz(side * 0.6))
+    sprig(d, (0.0, 0.14, 0.0), 0.08, turn=ry(0.4))
 
 
 def pumpkin_risotto(d):
     wooden_bowl(d, 0.19, 0.14)
-
-    def grains(v, _):
-        base = np.tile(lin("#f5bd52"), (len(v), 1))
-        return base * (0.85 + 0.15 * d.rng.random(len(v)))[:, None]
-    surface(d, 0.165, 0.04, grains, bumps=0.02)
-    cubes(d, (0, 0, 0), 0.12, 6, ["#f08a24", "#ff9f3a"], size=0.026, y=0.07)
-    mint(d, (0.0, 0.1, 0.0), 0.05)
+    surface(d, 0.165, 0.045, "#f6c75a", bumps=0.025)
+    grains(d, (0, 0, 0), (0.15, 0.05, 0.15), 0.04, 130, colour="#fbe08a", size=0.012)
+    cubes(d, (0, 0, 0), 0.11, 8, ["#f08a24", "#ff9f3a"], size=0.026, y=0.085)
+    for k in range(8):
+        a, r = k * 2.4 + 1, 0.12 * math.sqrt((k + 0.5) / 8)
+        d.add(ellipsoid((0.012,) * 3, rings=5, segments=8), "#64b844", at=(r * math.cos(a), 0.093, r * math.sin(a)), gloss=True)
+    sprig(d, (0.0, 0.11, 0.0), 0.07, turn=ry(0.8))
 
 
 def root_veg_stew(d):
     wooden_bowl(d, 0.19, 0.15, inside="#a85a2c")
     for side in (1, -1):
-        d.add(torus(0.03, 0.011, 16, 8), WOOD, at=(side * 0.2, 0.03, 0), turn=rz(math.pi / 2))
-    surface(d, 0.17, 0.045, "#b8461f")
-    cubes(d, (0, 0, 0), 0.12, 7, ["#f28a2c", "#f3d27a", "#9b2d4a", "#e66a1c"], size=0.028, y=0.06)
-    mint(d, (0.02, 0.09, -0.02), 0.05)
+        d.add(torus(0.032, 0.012, 16, 8), WOOD, at=(side * 0.205, 0.035, 0), turn=rz(math.pi / 2))
+    surface(d, 0.17, 0.045, "#b8461f", bumps=0.008)
+    cubes(d, (0, 0, 0.01), 0.12, 10, ["#f28a2c", "#f3d27a", "#9b2d4a", "#e66a1c"], size=0.03, y=0.06)
+    for k in range(6):
+        a, r = k * 2.4 + 0.5, 0.11 * math.sqrt((k + 0.5) / 6)
+        d.add(ellipsoid((0.011,) * 3, rings=5, segments=8), "#5cad3c", at=(r * math.cos(a), 0.085, r * math.sin(a)), gloss=True)
+    sprig(d, (0.0, 0.1, 0.0), 0.075, turn=ry(-0.6))
 
 
 MENU = {
