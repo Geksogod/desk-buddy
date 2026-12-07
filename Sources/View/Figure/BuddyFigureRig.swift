@@ -85,7 +85,7 @@ final class BuddyFigureRig {
         setOutfit(BuddySkin.classic)
         setWings(sweep: 0, lift: 0)
         setBellMics(left: 0, right: 0)
-        setDragonProps(scroll: 0, chart: 0, mug: 0)
+        setDragonProps(scroll: 0, coin: 0, mug: 0)
         setLaptop(scale: 0, lid: 0, facing: 0)
         setDumbbells(0)
         setBubble(0)
@@ -215,9 +215,9 @@ final class BuddyFigureRig {
 
     // MARK: - Props
 
-    /// The Dragon Prince's checklist scroll, progress chart and mug: each pops in and out with a little overshoot.
-    func setDragonProps(scroll: Float, chart: Float, mug: Float) {
-        for (group, amount) in [("dragonScroll", scroll), ("dragonChart", chart), ("dragonMug", mug)] {
+    /// The Dragon Prince's checklist scroll, gold coin and mug: each pops in and out with a little overshoot.
+    func setDragonProps(scroll: Float, coin: Float, mug: Float) {
+        for (group, amount) in [("dragonScroll", scroll), ("dragonCoin", coin), ("dragonMug", mug)] {
             guard let node = _figure.groups[group] else { continue }
             node.isHidden = amount <= 0.002
             node.simdScale = SIMD3(repeating: max(0.001, amount.overshoot))

@@ -699,8 +699,8 @@ final class BuddyBrain {
             // Plans, tracks, breaks, and never misses a chance to show off. Coffee and planning when tired.
             choices += _mood.isTired
                 ? [BuddyGestureKind.coffeeBreak, BuddyGestureKind.coffeeBreak, BuddyGestureKind.planScroll]
-                : [BuddyGestureKind.planScroll, BuddyGestureKind.trackChart, BuddyGestureKind.coffeeBreak, BuddyGestureKind.wingFlare,
-                   BuddyGestureKind.emberSnort, BuddyGestureKind.planScroll, BuddyGestureKind.wingFlare, BuddyGestureKind.trackChart]
+                : [BuddyGestureKind.planScroll, BuddyGestureKind.hoardCount, BuddyGestureKind.coffeeBreak, BuddyGestureKind.wingFlare,
+                   BuddyGestureKind.emberSnort, BuddyGestureKind.planScroll, BuddyGestureKind.wingFlare, BuddyGestureKind.hoardCount]
         }
         if let weather = _mood.weather {
             if weather.isHot { choices += [BuddyGestureKind.fan, BuddyGestureKind.fan] }
@@ -1125,7 +1125,7 @@ final class BuddyBrain {
         BuddyGestureKind.fairyDust: 3.1, BuddyGestureKind.wingStretch: 2.9,
         BuddyGestureKind.idolDance: 6.1, BuddyGestureKind.listenMusic: 6.1, BuddyGestureKind.ringBells: 5.7,
         BuddyGestureKind.sing: 5.3, BuddyGestureKind.tailTwirl: 3.5,
-        BuddyGestureKind.planScroll: 6.4, BuddyGestureKind.trackChart: 5.4, BuddyGestureKind.coffeeBreak: 7.2,
+        BuddyGestureKind.planScroll: 6.4, BuddyGestureKind.hoardCount: 6.0, BuddyGestureKind.coffeeBreak: 7.2,
         BuddyGestureKind.wingFlare: 4.2, BuddyGestureKind.emberSnort: 3.8,
     ]
 

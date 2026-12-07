@@ -100,8 +100,8 @@ struct BuddyGestureKind {
     static let tailTwirl = "tailTwirl"
     /// Dragon Prince: unrolls its checklist scroll and ticks off three goals, one by one, pleased with itself.
     static let planScroll = "planScroll"
-    /// Dragon Prince: holds up its progress chart, bars climbing, and gives it a proud little shake.
-    static let trackChart = "trackChart"
+    /// Dragon Prince: admires a gold coin from its hoard, bites it to check it is real, and lifts it high, proud.
+    static let hoardCount = "hoardCount"
     /// Dragon Prince: a coffee break: sips from its dragon mug, eyes closed, steam curling up.
     static let coffeeBreak = "coffeeBreak"
     /// Dragon Prince: throws its wings wide, chin up, tail swishing: proud and relentless.

@@ -466,8 +466,8 @@ for index, hand in enumerate(character.hands):
     add_part("bellMicHead" + side, [mic["head"]], "hand" + side, "gold", group="bellMic" + side)
     add_part("bellMicPearl" + side, [mic["pearl"]], "hand" + side, "bellPearl", group="bellMic" + side)
 
-# The Dragon Prince's props: the checklist scroll in its left hand, the progress chart and the mug in its right.
-for prop, name, side in ((dragon.scroll, "dragonScroll", "Left"), (dragon.chart, "dragonChart", "Right"),
+# The Dragon Prince's props: the checklist scroll in its left hand, the gold coin and the mug in its right.
+for prop, name, side in ((dragon.scroll, "dragonScroll", "Left"), (dragon.coin, "dragonCoin", "Right"),
                          (dragon.mug, "dragonMug", "Right")):
     for shading, obj in prop.items():
         shading = {"gold": "antiqueGold"}.get(shading, shading)
@@ -501,8 +501,11 @@ for food_id, objects in meals.bites.items():
 
 add_anchor("laptop", model_matrix(props.laptop), None, "free")
 add_anchor("laptopLid", model_matrix(props.lid), "laptop", "anchor")
-add_part("laptopBase", [bpy.data.objects["LaptopBase"]], "laptop", "laptopShell", group="laptop")
-add_part("laptopLid", [bpy.data.objects["LaptopLidShell"]], "laptopLid", "laptopShell", group="laptop")
+add_part("laptopBase", [bpy.data.objects["LaptopBase"]], "laptop", "laptopShell", group="laptop", outfit="!dragonPrince")
+add_part("laptopLid", [bpy.data.objects["LaptopLidShell"]], "laptopLid", "laptopShell", group="laptop", outfit="!dragonPrince")
+# The Dragon Prince's laptop is black, its gold dragon on the lid.
+add_part("laptopBaseDragon", [bpy.data.objects["LaptopBase"]], "laptop", "laptopBlack", group="laptop", outfit="dragonPrince")
+add_part("laptopLidDragon", [bpy.data.objects["LaptopLidShell"]], "laptopLid", "laptopBlack", group="laptop", outfit="dragonPrince")
 add_part("laptopScreen", [bpy.data.objects["LaptopScreen"]], "laptopLid", "screen", group="laptop")
 add_part("laptopMark", [bpy.data.objects["LaptopMark"]], "laptopLid", "white", group="laptop", outfit="!dragonPrince")
 add_part("laptopMarkDragon", dragon.laptop_mark, "laptopLid", "antiqueGold", group="laptop", outfit="dragonPrince")
@@ -569,6 +572,7 @@ MATCAPS = {
     "tailViolet": lambda: materials.solid("mTailViolet", materials.SCARF_VIOLET, materials.TAIL, emission=True),
     "tailBlue": lambda: materials.solid("mTailBlue", materials.SCARF_BLUE, materials.TAIL, emission=True),
     "laptopShell": lambda: materials.soft("mLaptop", (0.80, 0.80, 0.90, 1), roughness=0.3),
+    "laptopBlack": lambda: materials.soft("mLaptopBlack", (0.018, 0.017, 0.022, 1), roughness=0.3),
     "dumbbell": lambda: materials.glossy("mDumbbell", (0.40, 0.42, 0.98, 1), coat=0.6),
     "letter": lambda: bpy.data.materials["Letterz"],
     "sweat": lambda: materials.glossy("mSweat", (0.55, 0.80, 1.0, 1), coat=1.0),

@@ -38,7 +38,7 @@ studio = Studio(scene, collection)
 if arguments.outfit != "classic":
     outfit = {"fairy": FairyOutfit, "bellplume": BellplumeOutfit, "dragon": DragonOutfit}[arguments.outfit](character)
     if arguments.outfit == "dragon":
-        for prop in (outfit.scroll, outfit.chart, outfit.mug):
+        for prop in (outfit.scroll, outfit.coin, outfit.mug):
             for obj in prop.values():
                 obj.hide_render = True
         for key, fangs in outfit.fangs.items():

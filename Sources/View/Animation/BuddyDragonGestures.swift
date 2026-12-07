@@ -1,11 +1,11 @@
 import simd
 
-/// The arm poses the Dragon Prince holds its props in: (swing, raise). Its scroll, chart and mug were modelled where
-/// these poses put them (Blender/buddy/dragon.py: SCROLL_HOLD, CHART_HOLD, MUG_HOLD), so held like this they face the
+/// The arm poses the Dragon Prince holds its props in: (swing, raise). Its scroll, coin and mug were modelled where
+/// these poses put them (Blender/buddy/dragon.py: SCROLL_HOLD, COIN_HOLD, MUG_HOLD), so held like this they face the
 /// viewer upright.
 private enum DragonHold {
     static let scroll: (Float, Float) = (0.75, 0.55)
-    static let chart: (Float, Float) = (0.8, 0.5)
+    static let coin: (Float, Float) = (2.0, -0.3)
     static let mug: (Float, Float) = (1.25, -0.35)
 }
 
@@ -79,43 +79,69 @@ final class PlanScrollGesture: BuddyGesture {
     }
 }
 
-/// Track: holds up its progress chart in its right hand, gives it a proud shake as the bars sparkle, and bobs on its
-/// toes, delighted with the numbers.
-final class TrackChartGesture: BuddyGesture {
-    let kind = BuddyGestureKind.trackChart
-    let duration: Float = 5.4
+/// Hoard: a gold coin from its hoard in its right hand. It holds it up and turns it to catch the light (glints),
+/// bites it to check it is real gold (a chomp and a "ting"), then lifts it higher, fist on hip and chin up, bobbing
+/// on its toes with its tail swishing, sparkles all round its treasure.
+final class HoardCountGesture: BuddyGesture {
+    let kind = BuddyGestureKind.hoardCount
+    let duration: Float = 6.0
     let isExact = true
+    private let _bite: Float = 2.5
+    /// Where the coin is: held up beside it, and at its mouth for the bite (model space).
+    private let _held = SIMD3<Float>(-0.61, 1.01, 0.6)
+    private let _atMouth = SIMD3<Float>(-0.09, 0.89, 0.71)
 
     func apply(_ p: inout BuddyPose, at t: Float) {
-        p.chart += t.ramp(0.2, 0.6) * (1 - t.ramp(4.7, 5.0))
-        let hold = t.window(0.05, 0.55, 4.6, 5.2)
-        let shake = t.window(1.2, 1.4, 2.6, 2.9) * sin(t * 18)
-        arm(&p, side: -1, to: (DragonHold.chart.0 + 0.06 * shake, DragonHold.chart.1 + 0.08 * shake), amount: hold)
-        // The other fist on its hip, chest out.
-        let proud = t.window(0.6, 1.0, 4.3, 4.8)
+        p.coin += t.ramp(0.2, 0.6) * (1 - t.ramp(5.3, 5.6))
+        let hold = t.window(0.05, 0.55, 5.2, 5.8)
+        // Admires it, turning it in the light.
+        let turn = t.window(0.9, 1.1, 1.6, 1.8) * sin((t - 0.9) * 9)
+        var target = (DragonHold.coin.0 + 0.05 * turn, DragonHold.coin.1 + 0.07 * turn)
+        // The bite: up to its mouth, a chomp, and back.
+        let bite = t.window(1.9, 2.25, 2.8, 3.15)
+        target = (target.0 + (1.8 - target.0) * bite, target.1 + (-1.0 - target.1) * bite)
+        // Then lifted higher, proud.
+        let proud = t.window(3.1, 3.5, 4.9, 5.3)
+        target = (target.0 + (2.12 - target.0) * proud, target.1 + (-0.36 - target.1) * proud)
+        arm(&p, side: -1, to: target, amount: hold)
+        let admire = t.window(0.4, 0.8, 1.8, 2.0)
+        p.headYaw -= 0.2 * admire + 0.14 * bite
+        p.lookX -= 0.6 * admire + 0.4 * bite
+        p.lookY += 0.2 * admire
+        p.headPitch += 0.1 * bite - 0.12 * proud
+        p.pitch += 0.05 * bite
+        p.headRoll -= 0.05 * admire
+        let chomp = ((t - _bite) / 0.25).hump
+        p.squash += 0.05 * chomp
+        p.headPitch += 0.06 * chomp
+        // Fist on hip, chest out, bobbing on its toes.
         arm(&p, side: 1, to: (-0.25, 0.45), amount: proud)
-        p.pitch -= 0.05 * proud
-        p.headPitch -= 0.08 * proud
-        p.headYaw -= 0.16 * t.window(0.4, 0.8, 1.6, 2.0)
-        p.lookX -= 0.5 * t.window(0.4, 0.8, 1.6, 2.0)
-        let bob = abs(sin((t - 2.8) * 2 * .pi / 0.8))
-        let bobbing = t.window(2.8, 3.0, 4.2, 4.5)
+        p.pitch -= 0.06 * proud
+        let bob = abs(sin((t - 3.5) * 2 * .pi / 0.8))
+        let bobbing = t.window(3.5, 3.7, 4.7, 5.0)
         p.lift += 0.05 * bob * bobbing
         p.squash -= 0.025 * bob * bobbing
-        p.tailSwish += 0.3 * sin(t * 6) * bobbing
+        p.tailSwish += 0.3 * sin(t * 6) * bobbing + 0.25 * sin((t - 0.6) * 4) * admire
+        p.wingSpread += 0.3 * proud
     }
 
     func expression(at t: Float) -> String? {
-        if t > 0.4 && t < 1.2 { return BuddyExpression.curious }
-        if t >= 1.2 && t < 4.6 { return BuddyExpression.joy }
+        if t > 0.4 && t < 0.9 { return BuddyExpression.curious }
+        if t >= 0.9 && t < 1.9 { return BuddyExpression.wow }
+        if t >= 1.9 && t < _bite + 0.05 { return BuddyExpression.effort }
+        if t >= _bite + 0.05 && t < 5.2 { return BuddyExpression.joy }
         return nil
     }
 
     func cues(from: Float, to: Float) -> [BuddyEffectCue] {
         var cues: [BuddyEffectCue] = []
-        for (moment, position) in [(Float(1.3), SIMD3<Float>(-0.53, 1.03, 0.45)), (1.7, SIMD3(-0.69, 0.95, 0.45)),
-                                   (2.1, SIMD3(-0.84, 0.87, 0.45))] where crossed(moment, from, to) {
-            cues.append(sparkle(position, size: 0.14))
+        for moment in [Float(1.0), 1.45] where crossed(moment, from, to) {
+            cues.append(sparkle(_held + SIMD3(0.04 * (moment - 1.2), 0.08, 0.05), size: 0.15))
+        }
+        if crossed(_bite, from, to) { cues.append(sparkle(_atMouth + SIMD3(-0.08, 0.06, 0.04), size: 0.18)) }
+        for (moment, offset) in [(Float(3.7), SIMD3<Float>(-0.12, 0.12, 0.1)), (4.1, SIMD3(0.1, 0.18, 0.1)),
+                                 (4.5, SIMD3(-0.05, 0.3, 0.1))] where crossed(moment, from, to) {
+            cues.append(sparkle(SIMD3(-0.57, 1.08, 0.56) + offset, size: 0.16))
         }
         return cues
     }

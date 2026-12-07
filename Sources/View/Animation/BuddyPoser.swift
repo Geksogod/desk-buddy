@@ -675,7 +675,7 @@ final class BuddyPoser {
             }
         }
         _rig.setBellMics(left: pose.bells, right: max(pose.bells, pose.mic))
-        _rig.setDragonProps(scroll: pose.scroll, chart: pose.chart, mug: pose.mug)
+        _rig.setDragonProps(scroll: pose.scroll, coin: pose.coin, mug: pose.mug)
         updateMeal(pose: pose, body: body)
         if _skin == BuddySkin.bellplume, weight(BuddyActivity.work) > 0.7, _clock >= _nextHum {
             _effects.spawn(BuddyEffectCue(kind: BuddyEffectKind.note, position: _kinematics.headPoint(pose, SIMD3(-0.75, 1.6, 0.1)),

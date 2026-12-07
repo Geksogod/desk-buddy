@@ -561,7 +561,7 @@ do {
     var s = Scenario()
     // The Dragon Prince plans, tracks, takes coffee breaks and shows off: its own gestures, only it does them, and it
     // flies on its wings like the fairy.
-    let dragonGestures: Set<String> = [BuddyGestureKind.planScroll, BuddyGestureKind.trackChart, BuddyGestureKind.coffeeBreak,
+    let dragonGestures: Set<String> = [BuddyGestureKind.planScroll, BuddyGestureKind.hoardCount, BuddyGestureKind.coffeeBreak,
                                        BuddyGestureKind.wingFlare, BuddyGestureKind.emberSnort]
     var seen: [String: Set<String>] = [:]
     for skin in BuddySkin.all {

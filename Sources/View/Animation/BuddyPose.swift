@@ -50,10 +50,10 @@ struct BuddyPose {
     var mealEaten: Float = 0
     var utensil: Float = 0
     var bite: Float = 0
-    /// Dragon Prince: its checklist scroll (left hand), progress chart and mug (right hand), 0 hidden, 1 shown; and a
+    /// Dragon Prince: its checklist scroll (left hand), gold coin and mug (right hand), 0 hidden, 1 shown; and a
     /// swish of its tail on top of the way it sways by itself (radians, positive to its left).
     var scroll: Float = 0
-    var chart: Float = 0
+    var coin: Float = 0
     var mug: Float = 0
     var tailSwish: Float = 0
 
@@ -62,7 +62,7 @@ struct BuddyPose {
         \.headPitch, \.headYaw, \.headRoll, \.headSquash, \.armLeftSwing, \.armLeftRaise, \.armRightSwing, \.armRightRaise,
         \.legLeftSwing, \.legLeftSpread, \.legRightSwing, \.legRightSpread, \.eyeOpen, \.lookX, \.lookY, \.shadow,
         \.wingBeat, \.wingSpread, \.tailSpread, \.tailFlap, \.bells, \.mic, \.meal, \.mealEaten, \.utensil, \.bite,
-        \.scroll, \.chart, \.mug, \.tailSwish,
+        \.scroll, \.coin, \.mug, \.tailSwish,
     ]
 
     func mixed(with other: BuddyPose, amount: Float) -> BuddyPose {

@@ -1,9 +1,9 @@
 """The Vicious Dragon Prince: a body without ear-wings or tuft under a mop of spiky silver-white hair, two curved
-obsidian horns ringed with gold, a gold tiara with a ruby, bat wings (crimson membrane on black bones, gold claws) and
-a crimson scaled tail with a gold spade; a layered mantle of black scales edged in gold over a crimson collar with a
+obsidian horns ringed with gold, a gold tiara with a ruby, bat wings (ruby membrane on black bones, edged in gold) and
+a ruby scaled tail with a gold spade; a layered mantle of black scales edged in gold over a crimson collar with a
 ruby clasp, a long crimson cape trimmed with gold, and a brown leather seal pouch with a gold dragon on a crossbody
-strap. Also what it holds: a parchment checklist scroll with a wax seal, a progress chart and a dragon mug, and the
-gold dragon on its laptop. Built in model space (x to the character's left, y up, z towards the face) on the classic
+strap. Also what it holds: a parchment checklist scroll with a wax seal, a gold coin from its hoard and a dragon mug,
+and the gold dragon on its laptop. Built in model space (x to the character's left, y up, z towards the face) on the classic
 skeleton; the wings hang on the forest fairy's wing frames so they beat the same way."""
 
 import math
@@ -90,7 +90,7 @@ def hand_posed(side, raise_, swing):
 
 # The poses the dragon's gestures hold its props in: (side, raise, swing). BuddyDragonGestures.swift uses the same.
 SCROLL_HOLD = (1, 0.55, 0.75)
-CHART_HOLD = (-1, 0.5, 0.8)
+COIN_HOLD = (-1, -0.3, 2.0)
 MUG_HOLD = (-1, -0.35, 1.25)
 
 
@@ -129,7 +129,7 @@ class DragonOutfit(OutfitShapes):
         self.cape, self.cape_trim = self._build_cape()
         self.strap, self.pouch, self.pouch_gold = self._build_pouch()
         self.scroll = self._build_scroll()
-        self.chart = self._build_chart()
+        self.coin = self._build_coin()
         self.mug = self._build_mug()
         self.laptop_mark = self._build_laptop_mark()
 
@@ -707,29 +707,36 @@ class DragonOutfit(OutfitShapes):
         self._unpose(pieces.values(), SCROLL_HOLD, grow=1.35)
         return pieces
 
-    def _build_chart(self):
-        """A progress board held up in the right hand: parchment in a gold frame, three crimson bars climbing."""
-        side, raise_, swing = CHART_HOLD
+    def _build_coin(self):
+        """A big gold coin from its hoard, held up beside its cheek between its fingers: a raised rim, and a crown with
+        a ruby stamped on both faces."""
+        side, raise_, swing = COIN_HOLD
         hand = hand_posed(side, raise_, swing)
-        centre = hand + np.array([0.08, 0.22, 0.08])
+        centre = hand + np.array([-0.05, 0.13, 0.13])
         n = normal(np.array([0.2, 0.0, 1.0]))
         u = normal(np.cross([0, 1.0, 0], n))
         v = np.cross(n, u)
-        half_w, half_h = 0.2, 0.16
-        board = self._plate("ChartBoard", [(-half_w, -half_h), (half_w, -half_h), (half_w, half_h), (-half_w, half_h)],
-                            centre - n * 0.01, u, v, n, 0.016, self.parchment, bevel=0.004)
-        frame = [centre + n * 0.008 + u * a + v * b for a, b in ((-half_w, -half_h), (half_w, -half_h), (half_w, half_h), (-half_w, half_h))]
-        gold = [self._loop("ChartFrame", frame, 0.024, self.gold)]
-        bars = []
-        for k, height in enumerate((0.1, 0.17, 0.24)):
-            x = -0.11 + k * 0.11
-            bars.append(self._plate(f"ChartBar{k}", [(x - 0.035, -0.12), (x + 0.035, -0.12), (x + 0.035, -0.12 + height),
-                                                     (x - 0.035, -0.12 + height)], centre + n * 0.006, u, v, n, 0.02,
-                                    self.crimson, bevel=0.005))
-        gold.append(self._sweep("ChartBase", [centre + n * 0.01 + u * -0.16 + v * -0.125, centre + n * 0.01 + u * 0.16 + v * -0.125],
-                                lambda t: 0.007, self.gold, depth=0.6, samples=4, ring=8))
-        pieces = {"parchment": board, "crimson": self._join("ChartBars", bars), "gold": self._join("ChartGold", gold)}
-        self._unpose(pieces.values(), CHART_HOLD, grow=1.35)
+        radius, thickness = 0.145, 0.034
+
+        def flat(unit):
+            # A thick disc: straight sides, flat faces.
+            x, y, z = unit
+            return np.array([x, y, math.copysign(abs(z) ** 0.25, z)])
+
+        gold = [self._ellipsoid("CoinBody", centre, (radius, radius, thickness / 2), self.gold, axes=np.stack([u, v, n], axis=1),
+                                shape=flat, segments=40, rings=12)]
+        crown = [(-0.62, -0.42), (0.62, -0.42), (0.72, 0.42), (0.36, 0.06), (0.0, 0.6), (-0.36, 0.06), (-0.72, 0.42)]
+        gems = []
+        for face in (1, -1):
+            front = n * face
+            across = u * face
+            gold.append(self._ring(f"CoinRim{face}", centre + front * thickness * 0.46, front, radius * 0.84, 0.011, self.gold))
+            gold.append(self._plate(f"CoinCrown{face}", [(x * 0.07, y * 0.07) for x, y in crown],
+                                    centre + front * thickness * 0.45, across, v, front, 0.01, self.gold, bevel=0.003))
+            gems.append(self._gem(f"CoinRuby{face}", centre + front * (thickness * 0.45 + 0.012) - v * 0.008, across, v, front,
+                                  (0.019, 0.024, 0.012), self.ruby))
+        pieces = {"gold": self._join("CoinGold", gold), "ruby": self._join("CoinRubies", gems)}
+        self._unpose(pieces.values(), COIN_HOLD, grow=1.4)
         return pieces
 
     def _build_mug(self):
