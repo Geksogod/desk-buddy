@@ -84,7 +84,7 @@ WING_ROOT = (0.03, -0.07)
 # How much bigger than that the wings are built, about their root (so they still meet the back at the same place).
 WING_SCALE = 1.4
 CAPE_TOP, CAPE_PHI = 0.58, (88.0, 272.0)
-COLLAR = (0.745, 0.605)
+COLLAR = (0.69, 0.56)
 POUCH_CENTRE = np.array([-0.16, 0.25, 0.30])
 # A dragon's head in profile, facing left: snout, horn swept back, jaw. Unit size.
 DRAGON_GLYPH = [(-1.0, 0.08), (-0.55, 0.28), (-0.18, 0.38), (0.05, 0.62), (0.38, 1.0), (0.28, 0.55), (0.58, 0.68),
