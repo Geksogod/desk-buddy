@@ -103,6 +103,28 @@ enum BuddyMenu {
                 BuddyFood(id: "pumpkinStew", name: "Pumpkin Stew", style: BuddyEatStyle.spoon),
             ],
         ],
+        BuddySkin.dragonPrince: [
+            BuddyMealTime.breakfast.name: [
+                BuddyFood(id: "hornCroissants", name: "Horn Croissants", style: BuddyEatStyle.nibble),
+                BuddyFood(id: "rubyWaffles", name: "Ruby Waffles", style: BuddyEatStyle.fork),
+                BuddyFood(id: "crownEggs", name: "Crown Eggs", style: BuddyEatStyle.nibble),
+            ],
+            BuddyMealTime.lunch.name: [
+                BuddyFood(id: "emberRamen", name: "Ember Ramen", style: BuddyEatStyle.fork),
+                BuddyFood(id: "dragonBao", name: "Dragon Bao", style: BuddyEatStyle.nibble),
+                BuddyFood(id: "scaleSalad", name: "Scale Salad", style: BuddyEatStyle.fork),
+            ],
+            BuddyMealTime.snack.name: [
+                BuddyFood(id: "royalSealCookie", name: "Royal Seal Cookie", style: BuddyEatStyle.nibble),
+                BuddyFood(id: "rubyJelly", name: "Ruby Jelly", style: BuddyEatStyle.spoon),
+                BuddyFood(id: "goldCoins", name: "Gold Coins", style: BuddyEatStyle.nibble),
+            ],
+            BuddyMealTime.dinner.name: [
+                BuddyFood(id: "dragonScalePie", name: "Dragon Scale Pie", style: BuddyEatStyle.spoon),
+                BuddyFood(id: "crimsonRisotto", name: "Crimson Risotto", style: BuddyEatStyle.spoon),
+                BuddyFood(id: "emberRoast", name: "Ember Roast", style: BuddyEatStyle.fork),
+            ],
+        ],
     ]
 
     /// The three dishes `skin` can have for `meal`.

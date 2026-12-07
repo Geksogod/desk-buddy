@@ -187,12 +187,12 @@ final class BuddyFigureRig {
 
     /// The forest fairy's wings, turned at their roots: `sweep` folds them back behind the body (negative opens them
     /// forward), `lift` raises their tips.
-    func setWings(sweep: Float, lift: Float) {
+    func setWings(sweep: Float, lift: Float, scale: Float = 1) {
         for (name, side) in [("wingLeft", Float(1)), ("wingRight", Float(-1))] {
             guard let node = _figure.anchors[name], let rest = _rest[name] else { continue }
             // Each wing's frame has x out along the span and y up: both turn the same way on either side.
             let turn = simd_quatf(angle: sweep * side, axis: SIMD3(0, 1, 0)) * simd_quatf(angle: lift, axis: SIMD3(0, 0, 1))
-            node.simdTransform = rest * simd_float4x4(turn)
+            node.simdTransform = rest * simd_float4x4(turn) * simd_float4x4(diagonal: SIMD4(scale, scale, scale, 1))
         }
     }
 

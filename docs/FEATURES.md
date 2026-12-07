@@ -99,8 +99,9 @@ Right-click it (or use the menu-bar icon) and pick **Skin**: the choice is remem
     lazily while it stands about, swinging out when it turns or walks, curling up in the air.
   - Things only the dragon does: **plan**, unrolling its checklist scroll and ticking off three goals; **track**,
     holding up its progress chart with a proud shake; a **coffee break** with its dragon mug, steam curling up;
-    a **wing flare**, fists on hips and chin up; an **ember snort**, a deep breath and a puff of sparks.
-  - It eats from the classic menu, and celebrates in crimson, ruby, antique gold, obsidian and silver white.
+    a **wing flare**, wings thrown open wide, fists on hips and chin up; an **ember snort**, a deep breath and a puff of sparks.
+  - It eats from its own café menu with an antique gold fork and spoon, and celebrates in crimson, ruby, antique gold,
+    obsidian and silver white.
 
 ## Meal times
 
@@ -110,27 +111,27 @@ dish appears in its hands, a caption says what it is ("Lunch: Tomato Soup"), and
 over it, five to ten minutes (picked at random): a few bites, then a rest where it looks around and sways happily,
 then a few more. It eats each food the way that food is eaten:
 
-- **Nibbled**: toast, cookies, crackers, wraps and fruit are held up in both hands and eaten in four bites, getting
+- **Nibbled**: toast, cookies, crackers, croissants, bao, wraps and fruit are held up in both hands and eaten in four bites, getting
   smaller each time.
 - **Sipped**: soups come in a cup, blown on first, then sipped with the head tipped back and an "ahh".
-- **With a spoon**: oats, porridge, yogurt, rice, stews and risotto sit in a bowl in one hand, spooned up with the
+- **With a spoon**: oats, porridge, yogurt, rice, stews, risotto, pies and jelly sit in a bowl or on a plate in one hand, spooned up with the
   other.
-- **With a fork**: pancakes, waffles, pasta, salad, ravioli and the bento are speared (pasta is twirled).
+- **With a fork**: pancakes, waffles, pasta, ramen, salad, ravioli, roast veg and the bento are speared (pasta and
+  noodles are twirled).
 
 Clicks and pats make it happy but don't stop the meal; picking it up, a fall, sleep or focus, or handing it files
 does, and the rest of the dish goes. If it is asleep, busy or being carried at the hour, it eats as soon as it is
 free, within two hours. Each meal is eaten
 once a day, even if the app is restarted.
 
-<img src="media/meals.png" alt="Classic, Forest Fairy and Bellplume each eating breakfast, lunch, a snack and dinner" width="100%">
+<img src="media/meals.png" alt="Classic, Forest Fairy, Bellplume and the Dragon Prince each eating breakfast, lunch, a snack and dinner" width="100%">
 
 | | Breakfast | Lunch | Snack | Dinner |
 | --- | --- | --- | --- | --- |
 | **Classic** | Checkmark Waffle, Egg Muffin, Blueberry Oats | Keyboard Sandwich, Tomato Soup, Rainbow Salad | Cursor Cookie, Apple Chips, Yogurt Bites | Bowtie Pasta, Veggie Rice Bowl, Potato Gratin |
 | **Forest Fairy** | Daisy Pancakes, Bramble Porridge, Honey Toast | Garden Pea Soup, Leaf Ravioli, Picnic Tart | Acorn Biscuit, Berry Basket, Flower Crackers | Mushroom Pot Pie, Pumpkin Risotto, Root Veg Stew |
 | **Bellplume** | Berry Pancakes, Sunny Toast, Yogurt Cup | Mini Bento, Tomato Soup, Veggie Wrap | Apple Bunnies, Star Crackers, Bell Cookie | Mushroom Pasta, Salmon Rice, Pumpkin Stew |
-
-The Dragon Prince eats from the classic menu.
+| **Dragon Prince** | Horn Croissants, Ruby Waffles, Crown Eggs | Ember Ramen, Dragon Bao, Scale Salad | Royal Seal Cookie, Ruby Jelly, Gold Coins | Dragon Scale Pie, Crimson Risotto, Ember Roast |
 
 ## Time of day and weather
 

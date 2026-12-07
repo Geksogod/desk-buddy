@@ -22,17 +22,23 @@ HEAD_CENTRE = np.array([0.0, 1.25, 0.0])
 SHOULDERS = {1: np.array([0.30, 0.56, 0.03]), -1: np.array([-0.30, 0.56, 0.03])}
 
 # Bangs: (angle round the head from the front, degrees; how far down from the crown, degrees; width; how far the tip
-# turns round the head). Pointed and messy, stopping at the brows over the eyes, longer between and beside them.
-BANGS = [(66, 104, 0.32, 14), (46, 84, 0.34, -10), (25, 80, 0.34, 8), (5, 92, 0.36, -12), (-15, 82, 0.34, 9),
-         (-36, 85, 0.34, -9), (-58, 102, 0.32, 12)]
-SIDE_LOCKS = [(80, 124, 0.30, 8), (-80, 124, 0.30, -8)]
-# Locks radiating down the back from the crown, pointed tips flicking out.
-BACK_LOCKS = ([(phi, 114 + 9 * (k % 2), 0.44, (-1) ** k * 9) for k, phi in enumerate(range(96, 265, 21))]
-              + [(phi, 92 + 6 * (k % 2), 0.38, (-1) ** k * 7) for k, phi in enumerate(range(106, 255, 25))])
-# Spikes sticking out at the sides, cheek to ear: (angle round, angle down from the crown, length, width, droop).
-SIDE_SPIKES = [(98, 98, 0.27, 0.24, 0.4), (114, 114, 0.25, 0.22, 0.9), (128, 86, 0.22, 0.2, 0.05)]
-# A few locks standing up off the crown, behind the tiara: bed head.
-TOP_SPIKES = [(150, 0.0, 44, 0.22), (205, 4.0, 48, 0.22), (120, 6.0, 40, 0.18), (240, 6.0, 42, 0.18)]
+# turns round the head). Chunky, messy and pointed: an under layer down to the brows over the eyes, longer between
+# and beside them, and a puffier over layer swept the other way on top of it.
+BANGS = [(74, 110, 0.42, 16), (54, 94, 0.46, -12), (33, 85, 0.46, 10), (13, 98, 0.48, -15), (-8, 87, 0.46, 12),
+         (-29, 83, 0.46, -10), (-50, 92, 0.46, 12), (-70, 108, 0.42, -16)]
+OVER_BANGS = [(44, 74, 0.42, 20), (2, 78, 0.46, -18), (-40, 73, 0.42, 20), (64, 88, 0.36, 18), (-62, 86, 0.36, -18)]
+SIDE_LOCKS = [(84, 126, 0.34, 10), (-84, 126, 0.34, -10)]
+# Locks radiating down the back from the crown, in two layers, pointed tips flicking out.
+BACK_LOCKS = ([(phi, 116 + 9 * (k % 2), 0.52, (-1) ** k * 10) for k, phi in enumerate(range(96, 265, 19))]
+              + [(phi, 94 + 8 * (k % 2), 0.46, (-1) ** k * 8) for k, phi in enumerate(range(104, 257, 22))])
+# Fluffy clumps flaring out at the sides of the head, temple to nape, wider than the head like in the concept:
+# (angle round, angle down from the crown, length, width, droop: how far the tip points down).
+SIDE_SPIKES = [(80, 100, 0.34, 0.32, 0.5), (92, 88, 0.36, 0.32, 0.28), (100, 112, 0.38, 0.32, 0.8),
+               (114, 96, 0.36, 0.30, 0.42), (128, 116, 0.32, 0.28, 0.9), (140, 86, 0.30, 0.28, 0.3),
+               (154, 104, 0.28, 0.26, 0.6)]
+# Locks standing up off the crown, behind the tiara: bed head.
+TOP_SPIKES = [(150, 0.0, 50, 0.26), (205, 4.0, 54, 0.26), (120, 6.0, 46, 0.22), (240, 6.0, 48, 0.22), (178, 2.0, 58, 0.26),
+              (95, 10.0, 44, 0.2), (265, 10.0, 44, 0.2)]
 HORN = [(0.34, 1.69, -0.03), (0.55, 1.86, -0.10), (0.69, 2.02, -0.17), (0.74, 2.18, -0.21), (0.69, 2.30, -0.21),
         (0.61, 2.35, -0.17)]
 # The tiara: spikes (angle round the head, height, width) standing on a band over the hair.
@@ -242,7 +248,7 @@ class DragonOutfit(OutfitShapes):
         reach = np.array(reach)
         distance = self._head_surface(directions)
         phis = np.tile(np.linspace(-math.pi, math.pi, columns + 1), rows + 1)
-        lift = 0.016 + 0.055 * (1 - reach ** 2.5) + 0.01 * np.abs(np.sin(phis * 11)) * reach
+        lift = 0.03 + 0.05 * (1 - reach ** 2.5) + 0.012 * np.abs(np.sin(phis * 11)) * reach
         vertices = HEAD_CENTRE + directions * (distance + lift)[:, None]
         _, faces = self._grid(rows, columns, lambda i, j: (0, 0, 0))
         hair = self._mesh("DragonHair", vertices, faces, self.hair_material, merge=True)
@@ -251,7 +257,7 @@ class DragonOutfit(OutfitShapes):
         solid.offset = -1
         return hair
 
-    def _spike_lock(self, name, phi, reach, width, turn, start=38.0, root_lift=0.075, tip_lift=0.05, flick=0.04):
+    def _spike_lock(self, name, phi, reach, width, turn, start=38.0, root_lift=0.085, tip_lift=0.06, flick=0.07, depth=0.5):
         """A pointed lock lying on the head, from under the crown down to `reach`, its tip flicking off the head."""
         steps = 9
         directions = np.array([self._direction(start + (reach - start) * k / (steps - 1), phi + turn * (k / (steps - 1)) ** 1.5)
@@ -261,30 +267,34 @@ class DragonOutfit(OutfitShapes):
                   for k, (d, r) in enumerate(zip(directions, distance))]
 
         def radius(t):
-            return width / 2 * (0.8 + 0.2 * math.sin(math.pi * min(1.0, t / 0.35))) * max(0.0, 1 - t) ** 0.85
+            return width / 2 * (0.78 + 0.22 * math.sin(math.pi * min(1.0, t / 0.4))) * max(0.0, 1 - t) ** 0.75
 
-        return self._sweep(name, points, radius, self.hair_material, depth=0.36, grooves=0.06, lobes=2, samples=30, ring=22,
+        return self._sweep(name, points, radius, self.hair_material, depth=depth, grooves=0.08, lobes=2, samples=30, ring=24,
                            facing=self._head_normal)
 
     def _build_locks(self):
         locks = [self._spike_lock(f"DragonBang{k}", *lock) for k, lock in enumerate(BANGS)]
-        locks += [self._spike_lock(f"DragonSideLock{k}", *lock, start=52.0, flick=0.07) for k, lock in enumerate(SIDE_LOCKS)]
-        locks += [self._spike_lock(f"DragonBackLock{k}", *lock, start=12.0, root_lift=0.07 + 0.02 * (k >= 9), tip_lift=0.06,
-                                   flick=0.13)
+        locks += [self._spike_lock(f"DragonOverBang{k}", *lock, start=45.0, root_lift=0.11, tip_lift=0.09, flick=0.08, depth=0.55)
+                  for k, lock in enumerate(OVER_BANGS)]
+        locks += [self._spike_lock(f"DragonSideLock{k}", *lock, start=52.0, flick=0.1) for k, lock in enumerate(SIDE_LOCKS)]
+        locks += [self._spike_lock(f"DragonBackLock{k}", *lock, start=12.0, root_lift=0.085 + 0.03 * (k >= 9), tip_lift=0.08,
+                                   flick=0.18, depth=0.55)
                   for k, lock in enumerate(BACK_LOCKS)]
         for side in (1, -1):
             for k, (phi, theta, length, width, droop) in enumerate(SIDE_SPIKES):
-                d = self._direction(theta - 18, phi * side)
-                root = HEAD_CENTRE + d * (self._head_surface(d[None, :])[0] + 0.03)
-                out = normal(np.array([d[0], 0.0, d[2]]) + np.array([0, -droop, 0]) + np.array([0, 0, -0.25]))
-                tip = root + out * length
-                bend = root + out * length * 0.5 + np.array([0, 0.03, 0])
+                d = self._direction(theta - 10, phi * side)
+                root = HEAD_CENTRE + d * (self._head_surface(d[None, :])[0] + 0.05)
+                out = normal(np.array([d[0], 0.0, d[2]]) * 1.2 + np.array([0, -droop, 0]) + np.array([0, 0, -0.2]))
+                # Out from the head over a soft bulge, the tip flicking back up a little: a clump, not a strip.
+                tip = root + out * length + np.array([0, 0.03, 0])
+                bend = root + out * length * 0.45 + np.array([0, 0.05, 0])
                 locks.append(self._sweep(f"DragonSideSpike{side}{k}", [root, bend, tip],
-                                         lambda t, w=width: w / 2 * max(0.0, 1 - t) ** 0.9, self.hair_material, depth=0.4,
-                                         grooves=0.05, lobes=2, samples=20, ring=18))
+                                         lambda t, w=width: w / 2 * (0.75 + 0.25 * math.sin(math.pi * min(1.0, t / 0.3)))
+                                         * max(0.0, 1 - t) ** 0.8, self.hair_material, depth=0.55,
+                                         grooves=0.08, lobes=2, samples=22, ring=20))
         for k, (phi, start, reach, width) in enumerate(TOP_SPIKES):
-            locks.append(self._spike_lock(f"DragonTopSpike{k}", phi, reach, width, 10 * (-1) ** k, start=start,
-                                          root_lift=0.06, tip_lift=0.09, flick=0.12))
+            locks.append(self._spike_lock(f"DragonTopSpike{k}", phi, reach, width, 12 * (-1) ** k, start=start,
+                                          root_lift=0.07, tip_lift=0.13, flick=0.18))
         return locks
 
     def _horn_line(self, side):
@@ -310,7 +320,7 @@ class DragonOutfit(OutfitShapes):
                 bands.append(self._ring(f"DragonHornBand{side}{k}", line[i], tangent, radius(t) + 0.004, 0.034, self.gold))
         return horns, bands
 
-    def _crown_point(self, theta, phi, lift=0.085):
+    def _crown_point(self, theta, phi, lift=0.1):
         d = self._direction(theta, phi)
         return HEAD_CENTRE + d * (self._head_surface(d[None, :])[0] + lift)
 
@@ -325,12 +335,12 @@ class DragonOutfit(OutfitShapes):
         solid.thickness = 0.022
         solid.offset = 0
         pieces = [band]
-        pieces.append(self._loop("DragonCrownEdge", [self._crown_point(high, phi, 0.09) for phi in np.linspace(-76, 76, 50)]
-                                 + [self._crown_point(low, phi, 0.09) for phi in np.linspace(76, -76, 50)], 0.012, self.gold))
+        pieces.append(self._loop("DragonCrownEdge", [self._crown_point(high, phi, 0.105) for phi in np.linspace(-76, 76, 50)]
+                                 + [self._crown_point(low, phi, 0.105) for phi in np.linspace(76, -76, 50)], 0.012, self.gold))
         gems = []
         for phi, height, width in CROWN_SPIKES:
-            base = self._crown_point(low + 1.5, phi, 0.09)
-            above = self._crown_point(low - 12, phi, 0.09)
+            base = self._crown_point(low + 1.5, phi, 0.105)
+            above = self._crown_point(low - 12, phi, 0.105)
             n = self._head_normal(base)
             up = normal(above - base + n * 0.06)
             path = [base, base + up * height * 0.55 + n * 0.012, base + up * height]

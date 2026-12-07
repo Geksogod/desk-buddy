@@ -483,25 +483,20 @@ def translation(point):
     return matrix
 
 
-def menu_outfit(skin):
-    """The Dragon Prince eats from the classic menu, with the classic fork and spoon."""
-    return "classic|dragonPrince" if skin == "classic" else skin
-
-
 for food_id, dish in meals.dishes.items():
     anchor = "food." + food_id
     add_anchor(anchor, translation(dish["centre"]), "hand" + ("Left" if dish["hand"] > 0 else "Right"), "anchor")
     for shading, (obj, paint) in dish["objects"].items():
-        add_part(f"{anchor}.{shading}", [obj], anchor, shading, group=anchor, paint=paint, outfit=menu_outfit(dish["skin"]))
+        add_part(f"{anchor}.{shading}", [obj], anchor, shading, group=anchor, paint=paint, outfit=dish["skin"])
 add_anchor("utensil", translation(meals.utensil_root), "handRight", "anchor")
 for (kind, skin), objects in meals.utensils.items():
     for shading, (obj, paint) in objects.items():
-        add_part(f"{kind}.{skin}.{shading}", [obj], "utensil", shading, group=f"{kind}.{skin}", paint=paint, outfit=menu_outfit(skin))
+        add_part(f"{kind}.{skin}.{shading}", [obj], "utensil", shading, group=f"{kind}.{skin}", paint=paint, outfit=skin)
 add_anchor("bite", translation(meals.bite_centre), "utensil", "anchor")
 for food_id, objects in meals.bites.items():
     for shading, (obj, paint) in objects.items():
         add_part(f"bite.{food_id}.{shading}", [obj], "bite", shading, group="bite." + food_id, paint=paint,
-                 outfit=menu_outfit(meals.dishes[food_id]["skin"]))
+                 outfit=meals.dishes[food_id]["skin"])
 
 add_anchor("laptop", model_matrix(props.laptop), None, "free")
 add_anchor("laptopLid", model_matrix(props.lid), "laptop", "anchor")

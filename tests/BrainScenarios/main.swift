@@ -582,7 +582,7 @@ do {
         s.expect((seen[skin] ?? []).intersection(dragonGestures).isEmpty, "\(skin) never does the dragon's gestures")
     }
     s.expect(BuddySkin.hasWings(BuddySkin.dragonPrince) && !BuddySkin.hasWings(BuddySkin.bellplume), "the dragon has wings")
-    s.expect(BuddyMenu.menuSkin(BuddySkin.dragonPrince) == BuddySkin.classic, "the dragon eats from the classic menu")
+    s.expect(BuddyMenu.menuSkin(BuddySkin.dragonPrince) == BuddySkin.dragonPrince, "the dragon eats from its own menu")
     results.append(("dragon prince: own gestures \(own.count)", s.failures))
 }
 
@@ -611,7 +611,7 @@ do {
         let foods = BuddyMealTime.all.flatMap { BuddyMenu.foods(skin: skin, meal: $0) }
         s.expect(foods.count == 12 && Set(foods.map(\.id)).count == 12, "\(skin) has 12 dishes")
     }
-    s.expect(Set(BuddyMenu.allFoods.map(\.id)).count == 36, "every dish has its own id")
+    s.expect(Set(BuddyMenu.allFoods.map(\.id)).count == 12 * BuddySkin.all.count, "every dish has its own id")
 
     var eaten: [String: Set<String>] = [:]
     for skin in BuddySkin.all {

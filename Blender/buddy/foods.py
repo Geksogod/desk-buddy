@@ -1555,6 +1555,374 @@ def root_veg_stew(d):
     sprig(d, (0.0, 0.1, 0.0), 0.075, turn=ry(-0.6))
 
 
+# ---- the Vicious Dragon Prince's menu: crimson, obsidian and antique gold, rubies and little dragons -------------
+
+OBSIDIAN = "#221c22"
+OBSIDIAN_IN = "#2e252c"
+CRIMSON = "#9e1b2c"
+ANTIQUE_GOLD = "#d4a24a"
+RUBY = "#d0102e"
+# The prince's dragon, as on his menu: a head in profile facing right, jaws open, two horns swept back and a spiky mane.
+DRAGON_HEAD = [(1.0, 0.12), (0.55, 0.26), (0.3, 0.38), (0.1, 0.52), (-0.35, 0.98), (-0.18, 0.46), (-0.78, 0.62),
+               (-0.38, 0.22), (-0.98, 0.04), (-0.44, -0.12), (-0.72, -0.62), (-0.14, -0.42), (0.2, -0.4), (0.55, -0.32),
+               (0.94, -0.22), (0.5, -0.08), (0.97, 0.02)]
+
+
+def normal(v):
+    v = np.asarray(v, dtype=np.float64)
+    return v / max(np.linalg.norm(v), 1e-9)
+
+
+def faceted(piece):
+    """A piece with every face given its own corners, so it shades flat: cut facets on a gem or a jelly."""
+    v, f = np.asarray(piece[0]), piece[1]
+    vertices, faces = [], []
+    for face in f:
+        faces.append(tuple(range(len(vertices), len(vertices) + len(face))))
+        vertices.extend(v[i] for i in face)
+    return np.array(vertices), faces
+
+
+def dragon_emblem(dish, at, size, turn=None, colour=ANTIQUE_GOLD, gloss=True):
+    """The prince's little dragon head, as on his pouch and seal: a flat badge facing +z (before `turn`)."""
+    outline = rounded_polygon([(x * size, y * size) for x, y in DRAGON_HEAD], size * 0.04, steps=2)
+    v, f, _ = pillow(outline, size * 0.14, size * 0.02, steps=2, inner=0, concave=True)
+    dish.add((v, f), colour, at=at, turn=turn, gloss=gloss)
+    t = np.asarray(turn) if turn is not None else np.eye(3)
+    dish.add(ellipsoid((size * 0.09, size * 0.07, size * 0.04), rings=4, segments=8), "#2a1a1a",
+             at=np.asarray(at) + t @ np.array([size * 0.24, size * 0.2, size * 0.08]), turn=t)
+
+
+def gem(dish, at, size, turn=None, colour=RUBY):
+    """A small cut ruby: a faceted point-down jewel."""
+    v, f = lathe([(0, -size), (size * 0.75, -size * 0.1), (size * 0.6, size * 0.35), (0, size * 0.45)], 6)
+    dish.add(faceted((v, f)), colour, at=at, turn=turn, gloss=True)
+
+
+def bowl_wall(radius, height, y):
+    """How far out the outside of a bowl() is at height y, and how steeply it leans out there (radians from upright)."""
+    ts = np.linspace(0, 1, 60)
+    ys = -height / 2 + 0.02 + (height - 0.02) * (1 - np.cos(ts * math.pi / 2)) ** 0.9
+    rs = radius * (0.55 + 0.45 * np.sin(ts * math.pi / 2))
+    r = float(np.interp(y, ys, rs))
+    lean = math.atan(float(np.interp(y, ys, np.gradient(rs, ys))))
+    return r, lean
+
+
+def dark_bowl(dish, radius=0.19, height=0.14, emblem=True):
+    """An obsidian bowl with an antique gold rim and a gold dragon on its front."""
+    bowl(dish, radius, height, OBSIDIAN_IN, OBSIDIAN, ANTIQUE_GOLD, rim_at=0.975)
+    dish.add(torus(radius * 0.53, 0.006, 40, 6), ANTIQUE_GOLD, at=(0, -height / 2 + 0.012, 0), gloss=True)
+    if emblem:
+        y = height * 0.2
+        r, lean = bowl_wall(radius, height, y)
+        dragon_emblem(dish, (0, y, r + 0.004), 0.05, turn=rx(lean))
+
+
+def gold_plate(dish, radius=0.2, y=0.0):
+    plate(dish, radius, "#3a2a26", ANTIQUE_GOLD, shape=scallops(16, 0.04), y=y)
+
+
+def horn_croissant(dish, path, radius, turn=None, at=(0, 0, 0)):
+    """A croissant rolled into a curved horn: plump rolls tapering to a point, striped with dark chocolate."""
+    sides = 14
+
+    def r(t):
+        return (radius * (1 - t ** 1.6) ** 0.9 + 0.006) * (0.9 + 0.14 * abs(math.sin(t * math.pi * 4.5)))
+    v, f = tube(path, r, sides=sides, samples=48)
+    rings = (len(v) - 2) // sides
+    colours = np.tile(lin("#d8913a"), (len(v), 1))
+    for i in range(rings * sides):
+        k, j = divmod(i, sides)
+        t = k / max(1, rings - 1)
+        roll = abs(math.sin(t * math.pi * 4.5))
+        base = mix(lin("#c47a2c"), lin("#f4bc5e"), roll ** 0.5)
+        # Thin drizzles of dark chocolate wound round it, on the top and front (where it is seen).
+        seen = math.sin(2 * math.pi * j / sides) > -0.3
+        stripe = seen and ((t * 4.5 + j / sides * 0.5) % 1) < 0.16 and 0.05 < t < 0.9
+        colours[i] = lin("#3b2216") if stripe else base
+    colours[rings * sides:] = lin("#3b2216")
+    noise = (0.93 + 0.12 * dish.rng.random(len(v)))[:, None]
+    dish.add((v, f), lambda _v, _r: colours * noise, at=at, turn=turn, gloss=True)
+
+
+def horn_croissants(d):
+    tilt = rx(0.45)
+    path = [(-0.12, -0.06, 0.0), (-0.03, -0.07, 0.0), (0.05, -0.04, 0.0), (0.1, 0.03, 0.0), (0.1, 0.12, 0.0), (0.06, 0.17, 0.0)]
+    horn_croissant(d, path, 0.07, turn=tilt @ ry(0.5), at=(-0.07, 0.0, -0.04))
+    horn_croissant(d, path, 0.072, turn=tilt @ ry(0.1), at=(0.05, -0.03, 0.05))
+
+
+def waffle_square(d, y, half, turn):
+    t = ry(turn)
+    d.add(box((half, 0.02, half), 0.013), d.speckle("#c8822f", 0.06), at=(0, y, 0), turn=t)
+    for k in range(5):
+        x = -half * 0.8 + half * 0.4 * k
+        d.add(box((0.007, 0.008, half * 0.92), 0.005), d.speckle("#efb252", 0.05), at=t @ np.array([x, 0.022, 0]) + np.array([0, y, 0]), turn=t)
+        d.add(box((half * 0.92, 0.008, 0.007), 0.005), d.speckle("#efb252", 0.05), at=t @ np.array([0, 0.022, x]) + np.array([0, y, 0]), turn=t)
+    return y + 0.046
+
+
+def ruby_waffles(d):
+    gold_plate(d)
+    y = 0.03
+    for k, a in enumerate((0.1, -0.15, 0.25)):
+        y = waffle_square(d, y, 0.105 - 0.006 * k, a)
+    syrup(d, y - 0.01, 0.085, "#b0122c", drips=7, side=0.11, lengths=(0.04, 0.12), thickness=0.009)
+    for k in range(3):
+        d.add(ellipsoid((0.055 - 0.014 * k, 0.03, 0.055 - 0.014 * k), rings=8, segments=24, shape=flutes(8, 0.12)),
+              "#fff8f0", at=(0, y + 0.02 + 0.03 * k, 0))
+    d.add(tube([(0, y + 0.1, 0), (0.01, y + 0.125, 0)], lambda t: 0.014 * (1 - t) + 0.002, sides=8), "#fff8f0")
+    drupe(d, (0.04, y + 0.08, 0.035), 0.026, "#d4203c", long=1.1)
+    blueberries(d, [(-0.14, 0.03, 0.08), (0.13, 0.03, 0.1), (-0.04, 0.03, 0.16)], size=0.022)
+    mint(d, (0.06, y + 0.1, -0.01), 0.05)
+
+
+def crown_eggs(d):
+    corners = [(-0.16, -0.15), (0.16, -0.15), (0.165, 0.16), (0.08, 0.095), (0.0, 0.185), (-0.08, 0.095), (-0.165, 0.16)]
+    outline = rounded_polygon(corners, 0.025, steps=5)
+    bread(d, outline, 0.08, face="#f1bf6a", toast="#d48a36", crust="#9c561f", centre=(0, -0.01))
+    for x, y in ((0.145, 0.135), (0.0, 0.16), (-0.145, 0.135)):
+        gem(d, (x, y, 0.045), 0.022, turn=rx(math.pi / 2) @ rx(math.pi))
+    white = smooth_outline([(-0.1, -0.11), (0.0, -0.125), (0.11, -0.09), (0.12, 0.0), (0.08, 0.06), (-0.03, 0.07),
+                            (-0.11, 0.03), (-0.125, -0.05)], 56)
+    wv, wf, _ = pillow(white, 0.022, 0.01, centre=(0, -0.03))
+    d.add((wv, wf), "#fffaf0", at=(0, 0, 0.046), gloss=True)
+    d.add(ellipsoid((0.05, 0.05, 0.03), rings=10, segments=18), "#ffa810", at=(0.0, -0.03, 0.06), gloss=True)
+    d.add(ellipsoid((0.016, 0.012, 0.006), rings=4, segments=8), "#fff2c0", at=(-0.016, -0.008, 0.088), gloss=True)
+    for k in range(12):
+        a = k * 2.4
+        rr = 0.03 + 0.06 * ((k * 0.37) % 1)
+        d.add(ellipsoid((0.005, 0.005, 0.003), rings=3, segments=5), "#2a1e1a" if k % 4 else "#3d8f3a",
+              at=(rr * math.cos(a), -0.03 + rr * math.sin(a) * 0.9, 0.062))
+
+
+def ember_ramen(d):
+    dark_bowl(d)
+    surface(d, 0.165, 0.04, "#d8401e", bumps=0.006)
+    swirl(d, 0.11, 0.05, "#f0702e", turns=1.2, thickness=0.006)
+    noodles(d, 0.12, 0.052, "#f3d27a", count=30, thickness=0.0068, height=0.035)
+
+    def chashu(v_, _):
+        r = np.hypot(v_[:, 0], v_[:, 2])
+        return mix(mix(lin("#f4c0a8"), lin("#e79a80"), np.sin(r * 160) * 0.5 + 0.5), lin("#8e4220"), (r > 0.04) * 1.0)
+    for x, z, a in ((-0.06, -0.02, 0.5), (-0.02, -0.06, 0.2)):
+        d.add(disc(0.05, 0.013), chashu, at=(x, 0.085, z), turn=rx(0.45) @ rz(a), local=True)
+    egg = lathe([(0, -0.032)] + [(0.04 * math.sin(a), -0.032 * math.cos(a)) for a in np.linspace(0.3, math.pi / 2, 6)] + [(0, 0)], 20)
+
+    def yolk(v_, _):
+        out = np.tile(lin("#fffaf0"), (len(v_), 1))
+        cut = v_[:, 1] > -0.003
+        out[cut & (np.hypot(v_[:, 0], v_[:, 2]) < 0.022)] = lin("#f39a1e")
+        return out
+    d.add(egg, yolk, at=(0.07, 0.09, 0.04), turn=rx(0.55) @ ry(0.4), gloss=True, local=True)
+    d.add(box((0.05, 0.07, 0.003), 0.002), "#1d2a22", at=(0.02, 0.12, -0.11), turn=rx(-0.25) @ rz(0.1))
+    for k in range(10):
+        a, r = k * 2.4 + 0.3, 0.1 * math.sqrt((k + 0.5) / 10)
+        d.add(torus(0.009, 0.0035, 12, 5), "#6cbf4a" if k % 2 else "#a6dc6a", at=(r * math.cos(a) + 0.01, 0.09, r * math.sin(a) + 0.02))
+    flecks(d, (0, 0, 0), 0.12, 14, "#fff2d6", 0.09, size=0.004)
+
+
+def dragon_bun(d, at, size, turn):
+    t = np.asarray(turn)
+    at = np.asarray(at)
+
+    def dough(v_, _):
+        return np.tile(lin("#f6e9d4"), (len(v_), 1)) * (0.95 + 0.06 * d.rng.random(len(v_)))[:, None]
+    d.add(ellipsoid((size, size * 0.82, size), rings=10, segments=24, shape=flutes(10, 0.035)), dough, at=at, turn=t)
+    # Spikes down its back, two little horns, two red eyes.
+    for k in range(4):
+        u = k / 3
+        p = np.array([0, size * (0.8 - 0.15 * u), -size * (0.05 + 0.65 * u)])
+        dirn = np.array([0, 0.8, -0.2 - 0.6 * u])
+        d.add(tube([at + t @ p, at + t @ (p + dirn * size * 0.45)], lambda s, k=k: size * 0.17 * (1 - s) + 0.002, sides=8), dough)
+    for side in (1, -1):
+        root = np.array([side * size * 0.42, size * 0.62, size * 0.15])
+        d.add(tube([at + t @ root, at + t @ (root + np.array([side * 0.15, 0.32, -0.05]) * size)],
+                   lambda s: size * 0.1 * (1 - s) + 0.002, sides=6), "#f4ead8")
+        d.add(ellipsoid((size * 0.11, size * 0.13, size * 0.05), rings=5, segments=8), RUBY,
+              at=at + t @ np.array([side * size * 0.32, size * 0.22, size * 0.86]), turn=t, gloss=True)
+    d.add(ellipsoid((size * 0.1, size * 0.05, size * 0.04), rings=4, segments=8), "#f4a8a8",
+          at=at + t @ np.array([0, size * 0.02, size * 0.95]), turn=t)
+
+
+def dragon_bao(d):
+    tilt = rx(0.45)
+    bowl(d, 0.17, 0.1, "#d9b47a", "#e6c58e", "#c9a067", foot=False, gloss=False)
+    d.meshes["food"][2][-1] = mix(d.meshes["food"][2][-1], lin("#b58a52"),
+                                  (np.sin(d.meshes["food"][0][-1][:, 1] * 120) > 0.85) * 0.6)
+    d.add(torus(0.172, 0.01, 40, 8), "#c9a067", at=(0, 0.05, 0))
+    r, lean = bowl_wall(0.17, 0.1, 0.012)
+    dragon_emblem(d, (0, 0.012, r + 0.004), 0.05, turn=rx(lean), colour="#7a4a22", gloss=False)
+    for x, z, a, s in ((-0.07, -0.03, 0.4, 0.068), (0.075, -0.02, -0.4, 0.068), (0.0, 0.06, 0.0, 0.07)):
+        dragon_bun(d, (x, 0.04 + s * 0.4, z), s, ry(a))
+    # Tipped towards the viewer, so the buns show over the rim.
+    for mesh in d.meshes.values():
+        for i, part in enumerate(mesh[0]):
+            mesh[0][i] = part @ tilt.T
+
+
+def scale_salad(d):
+    dark_bowl(d)
+    surface(d, 0.17, 0.035, "#2f6a2a", bumps=0.03)
+    for k in range(10):
+        a = math.pi * 0.85 + math.pi * 1.3 * k / 9
+        lv, lf, _ = pillow([(x * (1 + 0.15 * math.sin(y * 130)), y) for x, y in leaf_outline(0.1, 0.08, 64)], 0.01, 0.004)
+        d.add((lv, lf), "#5fbf4a" if k % 2 else "#3f9a3a", at=(0.15 * math.cos(a), 0.09, 0.15 * math.sin(a)),
+              turn=ry(-a + math.pi / 2) @ rx(-0.35))
+
+    def beet(v_, _):
+        r = np.hypot(v_[:, 0], v_[:, 2])
+        return mix(lin("#7a0f3a"), lin("#b8245c"), (np.sin(r * 260) > 0.3) * 0.7)
+
+    def radish(v_, _):
+        r = np.hypot(v_[:, 0], v_[:, 2])
+        return mix(lin("#fbf5f2"), lin("#e0436a"), np.clip((r - 0.036) / 0.006, 0, 1))
+    for k in range(16):
+        a, r = k * 2.4, 0.13 * math.sqrt((k + 0.5) / 16)
+        size = 0.05 if k % 3 else 0.044
+        slice_ = beet if k % 3 else radish
+        d.add(disc(size, 0.01), slice_, at=(r * math.cos(a), 0.11 + 0.03 * (1 - r / 0.13), r * math.sin(a) + 0.01),
+              turn=ry(-a + math.pi / 2) @ rx(-1.15 + 0.25 * math.sin(k)), local=True)
+    flecks(d, (0, 0, 0.02), 0.1, 14, "#e8c06a", 0.13, size=0.006)
+
+
+def royal_seal_cookie(d):
+    v, f, rim = pillow(flower(0.15, 16, 0.07, samples=128), 0.05, 0.018, inner=8)
+
+    def choc(v_, r):
+        edge = np.clip(1 - np.abs(r - 0.5) * 2.4, 0, 1)
+        rr = np.hypot(v_[:, 0], v_[:, 1])
+        out = mix(lin("#4a2a1c"), lin("#2e1a12"), edge)
+        out[(np.abs(rr - 0.118) < 0.008) & ((r > 0.97) | (r < 0.03))] = lin("#5c3826")
+        return out * (0.92 + 0.14 * d.rng.random(len(v_)))[:, None]
+    d.add((v, f, rim), choc, local=True)
+    d.add(torus(0.118, 0.007, 64, 6), "#d9a441", at=(0, 0, 0.026), turn=rx(math.pi / 2), gloss=True)
+    dragon_emblem(d, (0.0, 0.0, 0.03), 0.09, colour="#d81e30")
+
+
+def ruby_jelly(d):
+    gold_plate(d, radius=0.19)
+    profile = [(0, 0.0), (0.105, 0.0), (0.128, 0.04), (0.132, 0.085), (0.112, 0.13), (0.07, 0.165), (0, 0.172)]
+    v, f = lathe(profile, 10, shape=lambda th: 1 + 0.04 * math.cos(5 * th))
+
+    def ruby(v_, _):
+        lit = np.clip(v_[:, 1] / 0.17, 0, 1) * 0.6 + 0.4 * (np.sin(np.arctan2(v_[:, 2], v_[:, 0]) * 5 + v_[:, 1] * 30) > 0.4)
+        return mix(lin("#7a0616"), lin("#f0303e"), lit)
+    d.add(faceted((v, f)), ruby, gloss=True)
+    top = np.array([0.0, 0.172, 0.0])
+    for k in range(6):
+        a = k * 2.4
+        r = 0.018 * math.sqrt(k + 0.5)
+        p = top + np.array([r * math.cos(a), 0.012 + 0.006 * (k % 2), r * math.sin(a)])
+        d.add(ellipsoid((0.017,) * 3, rings=8, segments=12), "#d4102a", at=p, gloss=True)
+        d.add(tube([p + np.array([0, 0.015, 0]), top + np.array([0.0, 0.06, -0.01])], 0.0025, sides=4), "#5a7a34")
+    mint(d, top + np.array([-0.03, 0.05, -0.03]), 0.055)
+
+
+def gold_coin(d, at, turn, size=0.085):
+    v, f, rim = pillow(circle(size, 48), 0.036, 0.013, inner=8)
+
+    def bake(v_, r):
+        edge = np.clip(1 - np.abs(r - 0.5) * 2.4, 0, 1)
+        rr = np.hypot(v_[:, 0], v_[:, 1]) / size
+        out = mix(lin("#f3c66a"), lin("#cf8f34"), np.maximum(edge, (rr > 0.86) * 0.55))
+        return out * (0.94 + 0.1 * d.rng.random(len(v_)))[:, None]
+    d.add((v, f, rim), bake, at=at, turn=turn, local=True)
+    crown = [[(-0.55, -0.35), (-0.6, 0.35), (-0.28, 0.02), (0.0, 0.45), (0.28, 0.02), (0.6, 0.35), (0.55, -0.35), (-0.55, -0.35)]]
+    glyph(d, np.asarray(at) + np.asarray(turn) @ np.array([0, -0.005, 0.02]), size * 1.1, crown, "#c98a2c", turn=turn, thickness=0.006)
+
+
+def gold_coins(d):
+    gold_coin(d, (-0.05, 0.06, -0.04), rz(0.15) @ rx(-0.1))
+    gold_coin(d, (0.07, 0.03, -0.02), rz(-0.2) @ rx(-0.15))
+    gold_coin(d, (-0.02, -0.07, 0.03), rz(0.05) @ rx(-0.05))
+
+
+def dragon_scale_pie(d):
+    ramekin(d, 0.17, 0.12, CRIMSON, ANTIQUE_GOLD, count=24, depth=0.02)
+    dragon_emblem(d, (0, -0.01, 0.176), 0.045)
+    y0, height, radius = 0.045, 0.06, 0.175
+    d.add(ellipsoid((radius, height, radius), rings=12, segments=40), "#d9963e", at=(0, y0, 0))
+    scale = 0.034
+    outline = [(scale * math.cos(a), scale * 0.9 * math.sin(a) - scale * 0.15) for a in np.linspace(math.pi * 1.0, math.pi * 2.0, 14)]
+    outline += [(scale * 0.8, scale * 0.35), (0.0, scale * 0.45), (-scale * 0.8, scale * 0.35)]
+    sv, sf, srim = pillow(outline, 0.016, 0.007, centre=(0, -scale * 0.2), inner=3)
+
+    def pastry(v_, r):
+        # Browned round each scale's edge (the sides, and the outer ring of its face), golden in the middle.
+        edge = np.where(r > 1, np.clip(1 - (r - 1) * 2.5, 0, 1), 1.0)
+        low = np.clip(-v_[:, 1] / scale, 0, 1)
+        return mix(lin("#f8cc6c"), lin("#a4561a"), np.maximum(edge * 0.85, low ** 2 * 0.6)) * (0.94 + 0.1 * d.rng.random(len(v_)))[:, None]
+    for row, ring_r in enumerate((0.158, 0.128, 0.098, 0.068, 0.038, 0.0)):
+        count = max(1, int(2 * math.pi * ring_r / (scale * 1.25)))
+        for k in range(count):
+            a = 2 * math.pi * (k + 0.5 * (row % 2)) / count
+            out = np.array([math.cos(a), 0.0, math.sin(a)])
+            y = y0 + height * math.sqrt(max(0.0, 1 - (ring_r / radius) ** 2))
+            n = normal(out * ring_r / radius ** 2 + np.array([0, (y - y0) / height ** 2, 0]))
+            down = out - n * np.dot(out, n)
+            down = down / max(np.linalg.norm(down), 1e-6) if ring_r > 0.03 else np.array([0, 0, 1.0])
+            across = np.cross(n, down)
+            turn = np.stack([across, -down, n], axis=1)
+            d.add((sv, sf, srim), pastry, at=out * ring_r + np.array([0, y + 0.004, 0]), turn=turn, local=True)
+    flecks(d, (0, 0, 0), 0.04, 6, "#4f8a3a", y0 + height + 0.012, size=0.006)
+
+
+def crimson_risotto(d):
+    dark_bowl(d)
+    surface(d, 0.165, 0.045, "#9a1838", bumps=0.025)
+    grains(d, (0, 0, 0), (0.15, 0.05, 0.15), 0.04, 140, colour="#b8264a", size=0.012)
+    for k in range(5):
+        a = k * 1.3 + 0.4
+        r = 0.035 * (k > 0)
+        d.add(box((0.032, 0.0025, 0.022), 0.002), "#fbf1d6", at=(r * math.cos(a), 0.1 + 0.006 * k, r * math.sin(a)),
+              turn=ry(a * 2) @ rx(0.4 * math.sin(k * 2)) @ rz(0.3))
+    for k in range(4):
+        lv, lf, _ = pillow(leaf_outline(0.03, 0.016), 0.004, 0.002)
+        d.add((lv, lf), "#5fbf4a", at=(0.02 * math.cos(k * 1.6), 0.13, 0.02 * math.sin(k * 1.6)), turn=ry(k * 1.6) @ rx(-0.7))
+
+
+def pumpkin_wedge(d, at, size, turn):
+    outline = [(size * math.cos(a), size * math.sin(a)) for a in np.linspace(0, math.pi, 24)]
+    outline += [(size * 0.55 * math.cos(a), size * 0.45 * math.sin(a)) for a in np.linspace(math.pi, 0, 18)][1:-1]
+    v, f, rim = pillow(outline, size * 0.55, size * 0.12, inner=3, concave=True, depth=size * 0.08)
+
+    def roast(v_, r):
+        rr = np.hypot(v_[:, 0] / size, v_[:, 1] / size)
+        out = mix(lin("#f58a1c"), lin("#ffb340"), np.clip(1 - rr, 0, 1))
+        out[rr > 0.93] = lin("#4a5a22")
+        char = d.rng.random(len(v_)) < 0.12
+        out[char] = lin("#5a2a10")
+        return out
+    d.add((v, f, rim), roast, at=at, turn=turn, local=True)
+
+
+def carrot(d, at, length, turn):
+    t = np.asarray(turn)
+    at = np.asarray(at)
+    pts = [at + t @ np.array([0, 0, -length / 2]), at + t @ np.array([0, 0.004, 0]), at + t @ np.array([0, 0, length / 2])]
+
+    def paint(v_, _):
+        out = np.tile(lin("#f07a1a"), (len(v_), 1))
+        out[d.rng.random(len(v_)) < 0.1] = lin("#6a2a0c")
+        return out
+    d.add(tube(pts, lambda s: 0.02 * (1 - s) ** 0.6 + 0.003, sides=10, samples=12), paint, gloss=True)
+
+
+def ember_roast(d):
+    dark_bowl(d)
+    surface(d, 0.165, 0.04, "#6a3a1a", bumps=0.01)
+    pumpkin_wedge(d, (-0.06, 0.1, -0.03), 0.085, ry(0.4) @ rx(-0.35))
+    pumpkin_wedge(d, (0.03, 0.11, -0.07), 0.08, ry(-0.3) @ rx(-0.3) @ rz(0.3))
+    pumpkin_wedge(d, (-0.08, 0.09, 0.06), 0.075, ry(0.9) @ rx(-0.6))
+    for k, (x, z, a) in enumerate(((0.06, 0.03, 0.9), (0.09, -0.02, 0.6), (0.04, 0.08, 1.2))):
+        carrot(d, (x, 0.09 + 0.01 * k, z), 0.15, ry(a) @ rx(-0.35))
+    sprig(d, (0.08, 0.13, -0.06), 0.09, turn=ry(0.6) @ rx(0.5))
+    sprig(d, (-0.02, 0.12, 0.02), 0.07, turn=ry(-0.8))
+    flecks(d, (0, 0, 0), 0.12, 16, "#2a1a10", 0.12, size=0.004)
+
+
 MENU = {
     "bellplume": [("berryPancakes", "fork", berry_pancakes), ("sunnyToast", "nibble", sunny_toast),
                   ("yogurtCup", "spoon", yogurt_cup), ("miniBento", "fork", mini_bento),
@@ -1574,6 +1942,12 @@ MENU = {
                     ("acornBiscuit", "nibble", acorn_biscuit), ("berryBasket", "nibble", berry_basket),
                     ("flowerCrackers", "nibble", flower_crackers), ("mushroomPotPie", "spoon", mushroom_pot_pie),
                     ("pumpkinRisotto", "spoon", pumpkin_risotto), ("rootVegStew", "spoon", root_veg_stew)],
+    "dragonPrince": [("hornCroissants", "nibble", horn_croissants), ("rubyWaffles", "fork", ruby_waffles),
+                     ("crownEggs", "nibble", crown_eggs), ("emberRamen", "fork", ember_ramen),
+                     ("dragonBao", "nibble", dragon_bao), ("scaleSalad", "fork", scale_salad),
+                     ("royalSealCookie", "nibble", royal_seal_cookie), ("rubyJelly", "spoon", ruby_jelly),
+                     ("goldCoins", "nibble", gold_coins), ("dragonScalePie", "spoon", dragon_scale_pie),
+                     ("crimsonRisotto", "spoon", crimson_risotto), ("emberRoast", "fork", ember_roast)],
 }
 
 # What a spoonful or forkful of each looks like.
@@ -1583,10 +1957,14 @@ BITES = {
     "rainbowSalad": "#6cbf4a", "yogurtBites": "#fbf8ff", "bowtiePasta": "#f6cf60", "veggieRiceBowl": "#f6f1e4",
     "potatoGratin": "#f2c460", "daisyPancakes": "#e3a74e", "bramblePorridge": "#efdcb5", "leafRavioli": "#f6d777",
     "mushroomPotPie": "#f0bd62", "pumpkinRisotto": "#f5bd52", "rootVegStew": "#c8562a",
+    "rubyWaffles": "#e0a040", "emberRamen": "#f3d27a", "scaleSalad": "#a8174a", "rubyJelly": "#c8102e",
+    "dragonScalePie": "#e8b25a", "crimsonRisotto": "#a01a3c", "emberRoast": "#f08a24",
 }
 
-# The fork and spoon of each outfit: gold for Bellplume, lavender for the classic buddy, carved wood for the fairy.
-UTENSIL_COLOURS = {"bellplume": (GOLD, True), "classic": ("#b9b6ea", True), "forestFairy": (WOOD, False)}
+# The fork and spoon of each outfit: gold for Bellplume, lavender for the classic buddy, carved wood for the fairy,
+# antique gold for the Dragon Prince.
+UTENSIL_COLOURS = {"bellplume": (GOLD, True), "classic": ("#b9b6ea", True), "forestFairy": (WOOD, False),
+                   "dragonPrince": (ANTIQUE_GOLD, True)}
 
 
 class Meals:
@@ -1653,10 +2031,10 @@ class Meals:
         root = np.array(UTENSIL_ROOT)
         axis = (tip - root) / np.linalg.norm(tip - root)
         centre = tip - axis * 0.045 + np.array([0, 0.016, 0.0])
-        if food_id in ("mushroomPasta", "bowtiePasta"):
+        if food_id in ("mushroomPasta", "bowtiePasta", "emberRamen"):
             dish.add(torus(0.034, 0.014, 18, 6), colour, at=centre, turn=rx(math.pi / 2) @ rz(0.4))
             dish.add(torus(0.022, 0.012, 18, 6), colour, at=centre + np.array([0, 0.016, 0.0]), turn=rx(math.pi / 2) @ rz(-0.3))
-        elif food_id in ("berryPancakes", "daisyPancakes", "checkmarkWaffle", "leafRavioli"):
+        elif food_id in ("berryPancakes", "daisyPancakes", "checkmarkWaffle", "leafRavioli", "rubyWaffles"):
             dish.add(box((0.036, 0.022, 0.03), 0.01), colour, at=centre, turn=ry(0.4))
         else:
             dish.add(ellipsoid((0.042, 0.03, 0.042), rings=7, segments=12, shape=lambda th: 1 + 0.1 * math.sin(5 * th)),

@@ -1125,6 +1125,8 @@ final class BuddyBrain {
         BuddyGestureKind.fairyDust: 3.1, BuddyGestureKind.wingStretch: 2.9,
         BuddyGestureKind.idolDance: 6.1, BuddyGestureKind.listenMusic: 6.1, BuddyGestureKind.ringBells: 5.7,
         BuddyGestureKind.sing: 5.3, BuddyGestureKind.tailTwirl: 3.5,
+        BuddyGestureKind.planScroll: 6.4, BuddyGestureKind.trackChart: 5.4, BuddyGestureKind.coffeeBreak: 7.2,
+        BuddyGestureKind.wingFlare: 4.2, BuddyGestureKind.emberSnort: 3.8,
     ]
 
     private func event(_ kind: String, amount: Double) {

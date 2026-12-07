@@ -745,8 +745,18 @@ final class BuddyPoser {
         _wingPhase += dt * 2 * .pi * (dragon ? 1.0 + 4.2 * min(1, amount) : 1.4 + 8.0 * min(1, amount))
         let flap = sin(_wingPhase)
         let breathe = 0.05 * sin(_clock * 1.7)
-        let sweep = -0.45 * _wingSpread.value + amount * (0.55 * flap + 0.15) + breathe
-        let lift = 0.2 * amount * cos(_wingPhase) + 0.18 * _wingSpread.value
+        let spreadValue = _wingSpread.value
+        if dragon {
+            // The dragon's wings rest half hidden behind its head: spreading them swings them forward and out to the
+            // sides, tips raised, and opens them out bigger, so a proud flare reads from the front.
+            let open = max(0, spreadValue)
+            let sweep = -0.55 * spreadValue + amount * (0.45 * flap + 0.1) + breathe
+            let lift = 0.22 * amount * cos(_wingPhase) + 0.5 * open + 0.18 * min(0, spreadValue)
+            _rig.setWings(sweep: max(-0.75, sweep), lift: lift, scale: 1 + 0.3 * open)
+            return
+        }
+        let sweep = -0.45 * spreadValue + amount * (0.55 * flap + 0.15) + breathe
+        let lift = 0.2 * amount * cos(_wingPhase) + 0.18 * spreadValue
         _rig.setWings(sweep: max(-0.5, sweep), lift: lift)
     }
 
