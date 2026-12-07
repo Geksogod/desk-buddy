@@ -93,7 +93,7 @@ Right-click it (or use the menu-bar icon) and pick **Skin**: the choice is remem
   black scales edged in gold over a crimson collar with a ruby clasp, a long crimson cape trimmed with gold filigree,
   and a brown leather seal pouch stamped with a gold dragon on a crossbody strap. Its laptop wears a gold dragon too.
 
-  <img src="media/dragon.png" alt="The Dragon Prince skin: standing, planning with its scroll, admiring a gold coin from its hoard, a coffee break, a wing flare, an ember snort, flying and working" width="100%">
+  <img src="media/dragon.png" alt="The Dragon Prince skin: standing, planning with its scroll, admiring a gold coin from its hoard, a coffee break, a wing flare, breathing fire, flying and working" width="100%">
 
   - It flies on its ruby bat wings, black-boned and edged in gold (slower, deeper beats than the fairy, a trail of
     embers), and its matching ruby tail swishes on a spring: lazily while it stands about, swinging out when it
@@ -101,7 +101,7 @@ Right-click it (or use the menu-bar icon) and pick **Skin**: the choice is remem
   - Things only the dragon does: **plan**, unrolling its checklist scroll and ticking off three goals; **hoard**,
     holding up a gold coin from its hoard to catch the light, biting it to check it is real, then lifting it proudly;
     a **coffee break** with its dragon mug, steam curling up; a **wing flare**, wings thrown open wide, fists on hips
-    and chin up; an **ember snort**, a deep breath and a puff of sparks.
+    and chin up; a furious **fire breath**: a huge breath, a roaring blast of flame off to one side, and a huff of smoke.
   - Its laptop is black, with a gold dragon on the lid.
   - It eats from its own café menu with an antique gold fork and spoon, and celebrates in crimson, ruby, antique gold,
     obsidian and silver white.

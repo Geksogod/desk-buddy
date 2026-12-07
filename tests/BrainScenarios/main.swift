@@ -562,7 +562,7 @@ do {
     // The Dragon Prince plans, tracks, takes coffee breaks and shows off: its own gestures, only it does them, and it
     // flies on its wings like the fairy.
     let dragonGestures: Set<String> = [BuddyGestureKind.planScroll, BuddyGestureKind.hoardCount, BuddyGestureKind.coffeeBreak,
-                                       BuddyGestureKind.wingFlare, BuddyGestureKind.emberSnort]
+                                       BuddyGestureKind.wingFlare, BuddyGestureKind.fireBreath]
     var seen: [String: Set<String>] = [:]
     for skin in BuddySkin.all {
         let brain = BuddyBrain(random: SeededRandom(13))

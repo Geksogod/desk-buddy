@@ -383,7 +383,7 @@ final class BuddyScenarioProbe {
             var steps = [Step(label: "stand", duration: 1.5, shots: 1, setup: stand)]
             for (kind, length, shots) in [(BuddyGestureKind.planScroll, 6.5, 8), (BuddyGestureKind.hoardCount, 6.1, 12),
                                           (BuddyGestureKind.coffeeBreak, 7.3, 7), (BuddyGestureKind.wingFlare, 4.3, 5),
-                                          (BuddyGestureKind.emberSnort, 3.9, 6), (BuddyGestureKind.think, 3.5, 2)] {
+                                          (BuddyGestureKind.fireBreath, 4.7, 10), (BuddyGestureKind.think, 3.5, 2)] {
                 steps.append(Step(label: kind, duration: length, shots: shots, setup: stand, events: gesture(kind)))
             }
             steps.append(Step(label: "walk", duration: 1.2, shots: 2, setup: { b, _ in

@@ -1,4 +1,4 @@
-"""Things around the character: laptop, dumbbells, sleepy letters, nose bubble, sweat, confetti, sparkles."""
+"""Things around the character: laptop, dumbbells, sleepy letters, nose bubble, sweat, confetti, sparkles, flames."""
 
 import math
 import random
@@ -28,6 +28,7 @@ class Props:
         self.bubble = self._build_bubble()
         self.drops = [self._build_drop() for _ in range(5)]
         self.sparkles = [self._build_sparkle() for _ in range(8)]
+        self.flame = self._build_flame()
         self.heart = self._build_heart()
         self.confetti = self._build_confetti(44)
 
@@ -148,6 +149,25 @@ class Props:
         drop.data.materials.append(materials.glossy("Sweat", (0.55, 0.80, 1.0, 1), coat=1.0))
         drop.hide_render = True
         return drop
+
+    def _build_flame(self):
+        """A tongue of fire, flat like the sparkle (the app stands it up to face the camera): a round base and three
+        flickering tongues, the middle one tallest. Glows in whatever colour the app tints it."""
+        outline = [(0.5, 0.0), (0.44, 0.5), (0.4, 0.88), (0.24, 0.6), (0.12, 0.95), (0.0, 1.4), (-0.1, 1.0), (-0.22, 0.56),
+                   (-0.42, 0.78), (-0.46, 0.42), (-0.5, 0.0)]
+        outline += [(0.5 * math.cos(a), 0.5 * math.sin(a)) for a in [math.pi + math.pi * k / 10 for k in range(1, 10)]]
+        mesh = bpy.data.meshes.new("Flame")
+        bm = bmesh.new()
+        ring = [bm.verts.new((x, y - 0.35, 0)) for x, y in outline]
+        bm.faces.new(ring)
+        bmesh.ops.triangulate(bm, faces=bm.faces[:])
+        bm.to_mesh(mesh)
+        bm.free()
+        flame = self._add("Flame", mesh)
+        flame.data.materials.append(materials.glow("FlameGlow", (1.0, 0.55, 0.15, 1), 4.0))
+        flame.rotation_mode = "QUATERNION"
+        flame.hide_render = True
+        return flame
 
     def _build_sparkle(self):
         """A four-pointed star, like the ones on the character sheet."""

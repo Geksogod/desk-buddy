@@ -29,6 +29,8 @@ struct BuddyExpression {
     static let neutral = "neutral"
     /// Brows up, eyes a little wider, a small mouth.
     static let curious = "curious"
+    /// Brows down hard, eyes narrowed, mouth open in a snarl (the Dragon Prince's fangs show).
+    static let angry = "angry"
 
     private init() {}
 }
@@ -58,6 +60,7 @@ final class BuddyFigureRig {
         BuddyExpression.yawn: Face(eyes: "Down", mouth: "wide", browTilt: nil, browRaise: 0, eyeSize: 1),
         BuddyExpression.neutral: Face(eyes: "Open", mouth: "dot", browTilt: nil, browRaise: 0, eyeSize: 1),
         BuddyExpression.curious: Face(eyes: "Open", mouth: "dot", browTilt: 0.16, browRaise: 0.05, eyeSize: 1.08),
+        BuddyExpression.angry: Face(eyes: "Open", mouth: "big", browTilt: -0.6, browRaise: -0.03, eyeSize: 0.86),
     ]
     private let _mouths = ["smile", "big", "line", "flat", "dot", "o", "wide"]
     private var _expression = ""

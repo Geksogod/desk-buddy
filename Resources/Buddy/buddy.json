@@ -1748,6 +1748,28 @@
    "parent": null,
    "kind": "free"
   },
+  "flame": {
+   "matrix": [
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ],
+   "parent": null,
+   "kind": "free"
+  },
   "drop": {
    "matrix": [
     1.0,
@@ -8025,6 +8047,31 @@
    "outfit": null
   },
   {
+   "name": "flame",
+   "anchor": "flame",
+   "group": null,
+   "shading": "sparkle",
+   "vertexCount": 20,
+   "triangleCount": 18,
+   "positions": {
+    "offset": 84613552,
+    "length": 240
+   },
+   "normals": {
+    "offset": 84613792,
+    "length": 240
+   },
+   "paint": {
+    "offset": 84614032,
+    "length": 320
+   },
+   "triangles": {
+    "offset": 84614352,
+    "length": 216
+   },
+   "outfit": null
+  },
+  {
    "name": "drop",
    "anchor": "drop",
    "group": null,
@@ -8032,19 +8079,19 @@
    "vertexCount": 266,
    "triangleCount": 528,
    "positions": {
-    "offset": 84613552,
+    "offset": 84614576,
     "length": 3192
    },
    "normals": {
-    "offset": 84616752,
+    "offset": 84617776,
     "length": 3192
    },
    "paint": {
-    "offset": 84619952,
+    "offset": 84620976,
     "length": 4256
    },
    "triangles": {
-    "offset": 84624208,
+    "offset": 84625232,
     "length": 6336
    },
    "outfit": null
@@ -8057,19 +8104,19 @@
    "vertexCount": 4,
    "triangleCount": 2,
    "positions": {
-    "offset": 84630544,
+    "offset": 84631568,
     "length": 48
    },
    "normals": {
-    "offset": 84630592,
+    "offset": 84631616,
     "length": 48
    },
    "paint": {
-    "offset": 84630640,
+    "offset": 84631664,
     "length": 64
    },
    "triangles": {
-    "offset": 84630704,
+    "offset": 84631728,
     "length": 24
    },
    "outfit": null
@@ -8082,19 +8129,19 @@
    "vertexCount": 6002,
    "triangleCount": 12000,
    "positions": {
-    "offset": 84630736,
+    "offset": 84631760,
     "length": 72024
    },
    "normals": {
-    "offset": 84702768,
+    "offset": 84703792,
     "length": 72024
    },
    "paint": {
-    "offset": 84774800,
+    "offset": 84775824,
     "length": 96032
    },
    "triangles": {
-    "offset": 84870832,
+    "offset": 84871856,
     "length": 144000
    },
    "outfit": null
@@ -8107,19 +8154,19 @@
    "vertexCount": 274,
    "triangleCount": 544,
    "positions": {
-    "offset": 85014832,
+    "offset": 85015856,
     "length": 3288
    },
    "normals": {
-    "offset": 85018128,
+    "offset": 85019152,
     "length": 3288
    },
    "paint": {
-    "offset": 85021424,
+    "offset": 85022448,
     "length": 4384
    },
    "triangles": {
-    "offset": 85025808,
+    "offset": 85026832,
     "length": 6528
    },
    "outfit": null
@@ -8132,19 +8179,19 @@
    "vertexCount": 182,
    "triangleCount": 360,
    "positions": {
-    "offset": 85032336,
+    "offset": 85033360,
     "length": 2184
    },
    "normals": {
-    "offset": 85034528,
+    "offset": 85035552,
     "length": 2184
    },
    "paint": {
-    "offset": 85036720,
+    "offset": 85037744,
     "length": 2912
    },
    "triangles": {
-    "offset": 85039632,
+    "offset": 85040656,
     "length": 4320
    },
    "outfit": null
@@ -8157,19 +8204,19 @@
    "vertexCount": 412,
    "triangleCount": 744,
    "positions": {
-    "offset": 85043952,
+    "offset": 85044976,
     "length": 4944
    },
    "normals": {
-    "offset": 85048896,
+    "offset": 85049920,
     "length": 4944
    },
    "paint": {
-    "offset": 85053840,
+    "offset": 85054864,
     "length": 6592
    },
    "triangles": {
-    "offset": 85060432,
+    "offset": 85061456,
     "length": 8928
    },
    "outfit": null
@@ -8182,19 +8229,19 @@
    "vertexCount": 146,
    "triangleCount": 288,
    "positions": {
-    "offset": 85069360,
+    "offset": 85070384,
     "length": 1752
    },
    "normals": {
-    "offset": 85071120,
+    "offset": 85072144,
     "length": 1752
    },
    "paint": {
-    "offset": 85072880,
+    "offset": 85073904,
     "length": 2336
    },
    "triangles": {
-    "offset": 85075216,
+    "offset": 85076240,
     "length": 3456
    },
    "outfit": null
@@ -8207,19 +8254,19 @@
    "vertexCount": 416,
    "triangleCount": 820,
    "positions": {
-    "offset": 85078672,
+    "offset": 85079696,
     "length": 4992
    },
    "normals": {
-    "offset": 85083664,
+    "offset": 85084688,
     "length": 4992
    },
    "paint": {
-    "offset": 85088656,
+    "offset": 85089680,
     "length": 6656
    },
    "triangles": {
-    "offset": 85095312,
+    "offset": 85096336,
     "length": 9840
    },
    "outfit": null
@@ -8232,19 +8279,19 @@
    "vertexCount": 656,
    "triangleCount": 1292,
    "positions": {
-    "offset": 85105152,
+    "offset": 85106176,
     "length": 7872
    },
    "normals": {
-    "offset": 85113024,
+    "offset": 85114048,
     "length": 7872
    },
    "paint": {
-    "offset": 85120896,
+    "offset": 85121920,
     "length": 10496
    },
    "triangles": {
-    "offset": 85131392,
+    "offset": 85132416,
     "length": 15504
    },
    "outfit": null

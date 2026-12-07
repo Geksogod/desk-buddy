@@ -236,45 +236,88 @@ final class WingFlareGesture: BuddyGesture {
     }
 }
 
-/// Fierce: draws a deep breath, leaning back and swelling up, then snorts a puff of embers out in front of it with a
-/// jolt, blinks, and grins, pleased with itself.
-final class EmberSnortGesture: BuddyGesture {
-    let kind = BuddyGestureKind.emberSnort
-    let duration: Float = 3.8
-    private let _snort: Float = 1.5
+/// Fire Breath: glares, furious, draws a huge breath, leaning back and swelling up with its wings rising, then lunges
+/// and roars a long blast of fire off to one side, wings flared and tail lashing, and finishes with a grumpy huff of
+/// smoke from its nostrils.
+final class FireBreathGesture: BuddyGesture {
+    let kind = BuddyGestureKind.fireBreath
+    let duration: Float = 4.6
+    private let _blastStart: Float = 1.45
+    private let _blastEnd: Float = 2.85
+    /// Where the fire leaves its mouth with the head turned and thrust forward, and which way it blasts.
+    private let _mouth = SIMD3<Float>(-0.22, 0.98, 0.7)
+    private let _aim = SIMD3<Float>(-2.6, 0.05, 1.0)
 
     func apply(_ p: inout BuddyPose, at t: Float) {
-        let breathe = t.window(0.2, 1.3, 1.45, 1.6)
-        p.pitch -= 0.1 * breathe
-        p.headPitch -= 0.12 * breathe
-        p.headSquash += 0.06 * breathe
-        p.squash += 0.04 * breathe
-        arm(&p, side: 1, to: (0.4, 0.5), amount: breathe)
-        arm(&p, side: -1, to: (0.4, 0.5), amount: breathe)
-        let jolt = ((t - _snort) / 0.45).hump
-        p.pitch += 0.1 * jolt
-        p.headPitch += 0.2 * jolt
-        p.squash -= 0.05 * jolt
-        p.wingSpread += 0.5 * jolt
-        p.tailSwish += 0.4 * jolt
-        let grin = t.window(2.1, 2.4, 3.2, 3.7)
-        p.headRoll += 0.1 * grin
-        p.lift += 0.05 * ((t - 2.2) / 0.4).hump
+        // A low, glowering crouch.
+        let glare = t.window(0.0, 0.35, 0.55, 0.8)
+        p.headPitch += 0.14 * glare
+        p.pitch += 0.05 * glare
+        p.squash -= 0.04 * glare
+        // The breath: rears back and swells, fists clenched by its sides, wings lifting.
+        let inhale = t.window(0.5, 1.3, 1.35, 1.5)
+        p.pitch -= 0.14 * inhale
+        p.headPitch -= 0.24 * inhale
+        p.headSquash += 0.08 * inhale
+        p.squash += 0.07 * inhale
+        p.wingSpread += 0.45 * inhale
+        arm(&p, side: 1, to: (0.25, 0.35), amount: inhale)
+        arm(&p, side: -1, to: (0.25, 0.35), amount: inhale)
+        // The blast: lunges with its head turned, roaring, the whole body shaking with it.
+        let blast = t.window(_blastStart - 0.12, _blastStart + 0.05, _blastEnd - 0.1, _blastEnd + 0.25)
+        let shake = blast * sin(t * 55)
+        p.pitch += 0.12 * blast
+        p.headPitch += 0.06 * blast + 0.02 * shake
+        p.headYaw -= 0.55 * blast
+        p.headRoll -= 0.08 * blast + 0.015 * shake
+        p.twist -= 0.18 * blast
+        p.lookX -= 0.6 * blast
+        p.squash -= 0.05 * blast
+        p.wingSpread += 1.0 * blast
+        p.wingBeat += 0.3 * blast
+        p.tailSwish += 0.7 * blast * sin(t * 9)
+        arm(&p, side: 1, to: (0.55, 0.15), amount: blast)
+        arm(&p, side: -1, to: (0.55, 0.15), amount: blast)
+        // The huff: a sharp little snort, then settles back, still cross.
+        let huff = ((t - 3.35) / 0.35).hump
+        p.headPitch += 0.12 * huff
+        p.squash -= 0.04 * huff
+        p.headRoll += 0.06 * t.window(3.2, 3.5, 4.1, 4.5)
     }
 
     func expression(at t: Float) -> String? {
-        if t > 0.3 && t < 1.45 { return BuddyExpression.effort }
-        if t >= 1.45 && t < 2.1 { return BuddyExpression.wow }
-        if t >= 2.1 && t < 3.5 { return BuddyExpression.joy }
-        return nil
+        if t < 0.55 { return BuddyExpression.angry }
+        if t < _blastStart - 0.05 { return BuddyExpression.effort }
+        if t < _blastEnd + 0.15 { return BuddyExpression.angry }
+        return t < 4.4 ? BuddyExpression.angry : nil
     }
 
     func cues(from: Float, to: Float) -> [BuddyEffectCue] {
-        guard crossed(_snort, from, to) else { return [] }
-        return (0..<9).map { index in
-            let spread = Float(index) / 8 - 0.5
-            return ember(SIMD3(0.06 * spread, 1.02, 0.66), size: 0.1 + 0.04 * Float(index % 3),
-                         push: SIMD3(spread * 1.4, 0.2 * Float(index % 2), 1.4))
+        var cues: [BuddyEffectCue] = []
+        // A steady stream of flame, a tongue every 30 ms, spraying a little and swelling to full strength.
+        let step: Float = 0.03
+        var moment = (max(from, _blastStart) / step).rounded(.up) * step
+        while moment < to && moment <= _blastEnd {
+            let index = Int((moment / step).rounded())
+            let strength = min(1, (moment - _blastStart) / 0.2 + 0.4) * min(1, (_blastEnd - moment) / 0.25 + 0.3)
+            let wobble = sin(moment * 23)
+            var flame = BuddyEffectCue(kind: BuddyEffectKind.flame, position: _mouth, size: 0.2 + 0.14 * strength)
+            flame.push = _aim * (0.75 + 0.25 * strength) + SIMD3(0, 0.3 * wobble, 0.35 * cos(moment * 17))
+            cues.append(flame)
+            if index % 4 == 0 {
+                cues.append(ember(_mouth, size: 0.08, push: _aim * 0.9 + SIMD3(0, 0.5 * wobble + 0.3, 0)))
+            }
+            moment += step
         }
+        // Smoke curling from its nostrils as the fire dies, then the huff.
+        for (moment, count) in [(_blastEnd + 0.1, 2), (_blastEnd + 0.35, 2), (Float(3.35), 3)] where crossed(moment, from, to) {
+            for k in 0..<count {
+                let side: Float = k % 2 == 0 ? 1 : -1
+                var puff = BuddyEffectCue(kind: BuddyEffectKind.smoke, position: SIMD3(0.1 * side, 1.0, 0.8), size: 2.2)
+                puff.push = SIMD3(1.7 * side, -0.3, 0.6)
+                cues.append(puff)
+            }
+        }
+        return cues
     }
 }

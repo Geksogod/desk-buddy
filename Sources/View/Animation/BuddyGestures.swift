@@ -45,6 +45,10 @@ struct BuddyEffectKind {
     static let ember = "ember"
     /// Dragon Prince: a wisp of steam curling up off its coffee.
     static let steam = "steam"
+    /// Dragon Prince: a tongue of fire breathed out along the cue's push, swelling, rising and fading.
+    static let flame = "flame"
+    /// Dragon Prince: a puff of dark smoke from its nostrils after breathing fire.
+    static let smoke = "smoke"
 
     private init() {}
 }

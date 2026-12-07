@@ -700,7 +700,7 @@ final class BuddyBrain {
             choices += _mood.isTired
                 ? [BuddyGestureKind.coffeeBreak, BuddyGestureKind.coffeeBreak, BuddyGestureKind.planScroll]
                 : [BuddyGestureKind.planScroll, BuddyGestureKind.hoardCount, BuddyGestureKind.coffeeBreak, BuddyGestureKind.wingFlare,
-                   BuddyGestureKind.emberSnort, BuddyGestureKind.planScroll, BuddyGestureKind.wingFlare, BuddyGestureKind.hoardCount]
+                   BuddyGestureKind.fireBreath, BuddyGestureKind.planScroll, BuddyGestureKind.wingFlare, BuddyGestureKind.hoardCount]
         }
         if let weather = _mood.weather {
             if weather.isHot { choices += [BuddyGestureKind.fan, BuddyGestureKind.fan] }
@@ -1126,7 +1126,7 @@ final class BuddyBrain {
         BuddyGestureKind.idolDance: 6.1, BuddyGestureKind.listenMusic: 6.1, BuddyGestureKind.ringBells: 5.7,
         BuddyGestureKind.sing: 5.3, BuddyGestureKind.tailTwirl: 3.5,
         BuddyGestureKind.planScroll: 6.4, BuddyGestureKind.hoardCount: 6.0, BuddyGestureKind.coffeeBreak: 7.2,
-        BuddyGestureKind.wingFlare: 4.2, BuddyGestureKind.emberSnort: 3.8,
+        BuddyGestureKind.wingFlare: 4.2, BuddyGestureKind.fireBreath: 4.6,
     ]
 
     private func event(_ kind: String, amount: Double) {

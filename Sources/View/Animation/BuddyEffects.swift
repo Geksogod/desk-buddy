@@ -61,6 +61,13 @@ final class BuddyEffects {
     ]
     private var _nextEmber = 0
     private let _steamColour = NSColor(srgbRed: 0.95, green: 0.95, blue: 1.0, alpha: 0.8)
+    /// Fire: a white-hot yellow core, orange, and red at the edges.
+    private let _flameColours = [
+        NSColor(srgbRed: 1.0, green: 0.92, blue: 0.45, alpha: 1), NSColor(srgbRed: 1.0, green: 0.62, blue: 0.12, alpha: 1),
+        NSColor(srgbRed: 1.0, green: 0.4, blue: 0.08, alpha: 1), NSColor(srgbRed: 0.92, green: 0.16, blue: 0.08, alpha: 1),
+    ]
+    private var _nextFlame = 0
+    private let _smokeColour = NSColor(srgbRed: 0.8, green: 0.78, blue: 0.8, alpha: 0.65)
     /// Music notes in gold, coral and pink, bright enough to read on light and dark desktops.
     private let _noteColours = [
         NSColor(srgbRed: 1.0, green: 0.76, blue: 0.27, alpha: 1), NSColor(srgbRed: 0.96, green: 0.42, blue: 0.45, alpha: 1),
@@ -154,6 +161,17 @@ final class BuddyEffects {
             let velocity = SIMD3<Float>(Float.random(in: -0.25...0.25, using: &_random), Float.random(in: 0.5...0.9, using: &_random), 0)
             add(kind: cue.kind, prop: "sparkle", tint: colour, life: Float.random(in: 0.8...1.2, using: &_random), at: cue.position,
                 velocity: velocity + cue.push, size: cue.size, spin: Float.random(in: -4...4, using: &_random))
+        case BuddyEffectKind.flame:
+            let colour = _flameColours[_nextFlame % _flameColours.count]
+            _nextFlame += 1
+            let jitter = SIMD3<Float>(Float.random(in: -0.15...0.15, using: &_random), Float.random(in: -0.12...0.18, using: &_random),
+                                      Float.random(in: -0.1...0.1, using: &_random))
+            add(kind: cue.kind, prop: "flame", tint: colour, life: Float.random(in: 0.5...0.75, using: &_random), at: cue.position,
+                velocity: cue.push + jitter, size: cue.size * Float.random(in: 0.8...1.2, using: &_random), spin: 0)
+        case BuddyEffectKind.smoke:
+            add(kind: cue.kind, prop: "drop", tint: _smokeColour, life: 1.1, at: cue.position,
+                velocity: cue.push + SIMD3(Float.random(in: -0.05...0.05, using: &_random), 0.35, 0), size: cue.size,
+                spin: Float.random(in: -1...1, using: &_random))
         case BuddyEffectKind.steam:
             add(kind: cue.kind, prop: "sparkle", tint: _steamColour, life: 1.5, at: cue.position,
                 velocity: SIMD3(Float.random(in: -0.06...0.06, using: &_random), 0.32, 0), size: cue.size,
@@ -290,6 +308,22 @@ final class BuddyEffects {
             p.angle += p.spin * dt
             scale = p.size * pow(progress.hump, 0.5) * (0.8 + 0.2 * sin(p.age * 31))
             turn = simd_quatf(angle: p.angle, axis: SIMD3(0, 0, 1))
+        case BuddyEffectKind.flame:
+            // Blasts out along its push, the air slowing it as it swells, rises and flickers out; its tongues trail
+            // back from where it is going.
+            p.velocity.x *= 1 - min(1, 1.6 * dt)
+            p.velocity.z *= 1 - min(1, 1.6 * dt)
+            p.velocity.y += 1.4 * dt
+            p.position += p.velocity * dt
+            scale = p.size * (0.55 + 1.2 * progress) * (progress / 0.08).smoothStep * pow(1 - progress, 0.5)
+                * (0.85 + 0.15 * sin(p.age * 37 + p.angle))
+            turn = simd_quatf(angle: max(-1.1, min(1.1, p.velocity.x * 0.4)), axis: SIMD3(0, 0, 1))
+        case BuddyEffectKind.smoke:
+            // Puffs out, drifts up, spreading and thinning.
+            p.velocity.x *= 1 - min(1, 2 * dt)
+            p.velocity.z *= 1 - min(1, 2 * dt)
+            p.position += p.velocity * dt + SIMD3(0.04 * sin(p.age * 3 + p.angle) * dt, 0, 0)
+            scale = p.size * (0.5 + 1.1 * progress) * pow(progress.hump, 0.6)
         case BuddyEffectKind.steam:
             // Curls up, swaying, growing as it thins out.
             p.position = p.origin + SIMD3(0.06 * sin(p.age * 3.2 + p.angle), p.velocity.y * p.age, 0)

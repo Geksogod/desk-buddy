@@ -106,8 +106,8 @@ struct BuddyGestureKind {
     static let coffeeBreak = "coffeeBreak"
     /// Dragon Prince: throws its wings wide, chin up, tail swishing: proud and relentless.
     static let wingFlare = "wingFlare"
-    /// Dragon Prince: draws a deep breath and snorts out a puff of embers, then looks rather pleased about it.
-    static let emberSnort = "emberSnort"
+    /// Dragon Prince: glares, draws a huge breath and roars a long blast of fire off to one side, then huffs smoke.
+    static let fireBreath = "fireBreath"
     /// Meal time: eats something held up to its mouth in both hands, bite by bite (`BuddyEatStyle.nibble`).
     static let eatNibble = "eatNibble"
     /// Meal time: blows on a cup of soup and sips it (`BuddyEatStyle.sip`).
