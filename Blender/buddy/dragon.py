@@ -81,6 +81,8 @@ TAIL_SPADE = [(0.0, 0.36), (0.035, 0.29), (0.075, 0.21), (0.12, 0.13), (0.165, 0
 WING_WRIST = (0.44, 0.34)
 WING_TIPS = [(0.98, 0.66), (1.02, 0.14), (0.74, -0.24)]
 WING_ROOT = (0.03, -0.07)
+# How much bigger than that the wings are built, about their root (so they still meet the back at the same place).
+WING_SCALE = 1.4
 CAPE_TOP, CAPE_PHI = 0.58, (88.0, 272.0)
 COLLAR = (0.745, 0.605)
 POUCH_CENTRE = np.array([-0.16, 0.25, 0.30])
@@ -516,7 +518,7 @@ class DragonOutfit(OutfitShapes):
 
         def to_model(x, y, lift=0.0):
             r = math.hypot(x, y)
-            return origin + turn @ np.array([x, y, cup * (r / span) ** 2 + lift])
+            return origin + turn @ np.array([x * WING_SCALE, y * WING_SCALE, cup * WING_SCALE * (r / span) ** 2 + lift])
 
         wrist = np.array(WING_WRIST)
         spokes = [np.array(p) for p in WING_TIPS] + [np.array(WING_ROOT)]
@@ -541,13 +543,13 @@ class DragonOutfit(OutfitShapes):
         solid.offset = 0
 
         bones = [self._sweep(f"DragonWingArm{side}", [to_model(0.0, 0.0, 0.01), to_model(*(wrist * 0.5 + [0, 0.04]), 0.01),
-                                                       to_model(*wrist, 0.01)], lambda t: 0.05 - 0.014 * t, self.obsidian,
+                                                       to_model(*wrist, 0.01)], lambda t: (0.05 - 0.014 * t) * 1.15, self.obsidian,
                              samples=16, ring=14)]
         for k, tip in enumerate(spokes[:-1]):
             mid = wrist + (tip - wrist) * 0.5 + np.array([0, 0.02])
             bones.append(self._sweep(f"DragonWingFinger{side}{k}", [to_model(*wrist, 0.01), to_model(*mid, 0.01),
                                                                      to_model(*tip, 0.01)],
-                                     lambda t: 0.034 - 0.024 * t, self.obsidian, samples=16, ring=12))
+                                     lambda t: (0.034 - 0.024 * t) * 1.15, self.obsidian, samples=16, ring=12))
         claws = []
         top = spokes[0]
         out = normal(top - wrist)
@@ -568,7 +570,7 @@ class DragonOutfit(OutfitShapes):
     def wing_paint(local):
         """0...1 per vertex of a wing's membrane, in the wing's own frame: dark maroon along the bones and the arm,
         brightening to ruby in the middle of each panel and out towards the edge."""
-        points = np.asarray(local)[:, :2]
+        points = np.asarray(local)[:, :2] / WING_SCALE
         wrist = np.array(WING_WRIST)
         segments = [(np.array([0.0, 0.0]), wrist)] + [(wrist, np.array(tip)) for tip in WING_TIPS]
         distance = np.full(len(points), np.inf)
