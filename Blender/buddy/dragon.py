@@ -475,7 +475,7 @@ class DragonOutfit(OutfitShapes):
             base = 0.105 * (1 - t) + 0.03 * t
             return base * (1 + 0.08 * abs(math.sin(TAIL_RINGS * math.pi * t)) ** 0.6)
 
-        tail = self._sweep("DragonTail", [np.array(p) for p in TAIL], radius, self.crimson, samples=180, ring=24)
+        tail = self._sweep("DragonTail", [np.array(p) for p in TAIL], radius, self.membrane, samples=180, ring=24)
         tangent = normal(line[-1] - line[-12])
         n = normal(np.array([0, 0, 1.0]) - tangent * tangent[2])
         u = np.cross(tangent, n)
@@ -485,12 +485,13 @@ class DragonOutfit(OutfitShapes):
         return tail, spade
 
     def tail_paint(self, model):
-        """0...1 per vertex: dark in the grooves between the tail's rings of scales."""
+        """0...1 per vertex: maroon in the grooves between the tail's rings of scales and towards its root, ruby on the
+        rings, like the wings."""
         line = self._tail_line
         index = np.array([int(np.argmin(np.sum((line - p) ** 2, axis=1))) for p in model])
         t = index / (len(line) - 1)
         groove = np.exp(-(np.sin(TAIL_RINGS * math.pi * t) ** 2) / 0.05)
-        return 0.15 + 0.7 * groove
+        return np.clip(0.18 + 0.7 * groove + 0.35 * (1 - t) ** 3, 0, 1)
 
     # ---- mantle, collar, cape ------------------------------------------------------------
 

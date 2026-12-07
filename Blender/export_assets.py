@@ -445,7 +445,8 @@ for side_sign, side in ((1, "Left"), (-1, "Right")):
 tail_root = np.eye(4)
 tail_root[:3, 3] = dragon.tail_root()
 add_anchor("dragonTail", tail_root, "torso", "bone")
-add_part("dragonTail", [dragon.tail], "dragonTail", "crimson", outfit=DRAGON,
+# The tail matches the wings: ruby, maroon in the grooves between its rings and where it grows from the body.
+add_part("dragonTail", [dragon.tail], "dragonTail", "wingMembrane", outfit=DRAGON,
          paint=lambda local, model: gradient(dragon.tail_paint(model)))
 add_part("dragonTailSpade", [dragon.tail_spade], "dragonTail", "antiqueGold", outfit=DRAGON)
 

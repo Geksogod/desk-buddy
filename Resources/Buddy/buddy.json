@@ -4178,7 +4178,7 @@
    "name": "dragonTail",
    "anchor": "dragonTail",
    "group": null,
-   "shading": "crimson",
+   "shading": "wingMembrane",
    "vertexCount": 4345,
    "triangleCount": 8664,
    "positions": {
