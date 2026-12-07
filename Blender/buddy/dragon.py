@@ -1,5 +1,5 @@
 """The Vicious Dragon Prince: a body without ear-wings or tuft under a mop of spiky silver-white hair, two curved
-obsidian horns ringed with gold, a gold tiara with a ruby, bat wings (ruby membrane on black bones, edged in gold) and
+obsidian horns ringed with gold, a spiked gold crown set with a big ruby, bat wings (ruby membrane on black bones, edged in gold) and
 a ruby scaled tail with a gold spade; a layered mantle of black scales edged in gold over a crimson collar with a
 ruby clasp, a long crimson cape trimmed with gold, and a brown leather seal pouch with a gold dragon on a crossbody
 strap. Also what it holds: a parchment checklist scroll with a wax seal, a gold coin from its hoard and a dragon mug,
@@ -10,6 +10,7 @@ import math
 
 import bmesh
 import bpy
+from mathutils.bvhtree import BVHTree
 import numpy as np
 
 from . import anatomy, materials, space
@@ -36,15 +37,33 @@ BACK_LOCKS = ([(phi, 116 + 9 * (k % 2), 0.52, (-1) ** k * 10) for k, phi in enum
 SIDE_SPIKES = [(80, 100, 0.34, 0.32, 0.5), (92, 88, 0.36, 0.32, 0.28), (100, 112, 0.38, 0.32, 0.8),
                (114, 96, 0.36, 0.30, 0.42), (128, 116, 0.32, 0.28, 0.9), (140, 86, 0.30, 0.28, 0.3),
                (154, 104, 0.28, 0.26, 0.6)]
-# Locks standing up off the crown, behind the tiara: bed head.
+# Locks standing up off the top of the head, behind the crown: bed head.
 TOP_SPIKES = [(150, 0.0, 50, 0.26), (205, 4.0, 54, 0.26), (120, 6.0, 46, 0.22), (240, 6.0, 48, 0.22), (178, 2.0, 58, 0.26),
               (95, 10.0, 44, 0.2), (265, 10.0, 44, 0.2)]
 HORN = [(0.34, 1.69, -0.03), (0.55, 1.86, -0.10), (0.69, 2.02, -0.17), (0.74, 2.18, -0.21), (0.69, 2.30, -0.21),
         (0.61, 2.35, -0.17)]
-# The tiara: spikes (angle round the head, height, width) standing on a band over the hair.
-CROWN_SPIKES = [(0, 0.34, 0.17), (23, 0.21, 0.12), (-23, 0.21, 0.12), (44, 0.15, 0.1), (-44, 0.15, 0.1),
-                (63, 0.1, 0.08), (-63, 0.1, 0.08)]
-CROWN_THETA = (29.0, 42.0)
+# The crown, after the concept, drawn flat: u across (-1...1, outer spike to outer spike), y up (0 at the point under the
+# ruby, 1 at the tip of the middle spike). Its right half, from the top of the middle spike round to the point under it:
+# down the ruby's frame, a side spike, the outer spike curling out, and the bottom edge sweeping up from the point.
+CROWN_HALF = [(0.0, 1.0), (0.2, 0.54), (0.3, 0.56), (0.38, 0.62), (0.45, 0.78), (0.47, 0.62), (0.52, 0.5),
+              (0.62, 0.55), (0.72, 0.63), (0.9, 0.82), (0.88, 0.66), (0.93, 0.5), (0.97, 0.36), (0.94, 0.22),
+              (0.88, 0.11), (0.7, 0.15), (0.5, 0.14), (0.3, 0.09), (0.15, 0.045), (0.0, 0.0)]
+CROWN_BOTTOM = [(0.0, 0.0), (0.15, 0.045), (0.3, 0.09), (0.5, 0.14), (0.7, 0.15), (1.2, 0.15)]
+# The ruby's gold frame (a tall diamond from the middle spike's tip to the point), the gold band along the bottom, and
+# the gold spikes; between them the obsidian shows through, a gold bead in each panel.
+CROWN_FRAME = [(0.0, 1.0), (-0.25, 0.42), (0.0, 0.0), (0.25, 0.42)]
+CROWN_BAND = [(0.12, 0.036), (0.3, 0.09), (0.5, 0.14), (0.7, 0.15), (0.88, 0.11), (0.95, 0.22), (0.7, 0.26),
+              (0.5, 0.25), (0.3, 0.2), (0.18, 0.2)]
+CROWN_SIDE_SPIKE = [(0.19, 0.56), (0.3, 0.56), (0.38, 0.62), (0.45, 0.78), (0.47, 0.62), (0.52, 0.5), (0.45, 0.44),
+                    (0.28, 0.45)]
+CROWN_OUTER_SPIKE = [(0.52, 0.5), (0.62, 0.55), (0.72, 0.63), (0.9, 0.82), (0.88, 0.66), (0.93, 0.5), (0.97, 0.36),
+                     (0.94, 0.24), (0.86, 0.28), (0.78, 0.4), (0.62, 0.44)]
+CROWN_BEADS = [(0.38, 0.32), (0.72, 0.33)]
+CROWN_RUBY = (0.43, 0.13, 0.27)  # centre y, half width (u), half height (y), as fractions of the crown
+CROWN_PHI = 72.0  # how far round the head the outer spikes reach, degrees
+CROWN_HEIGHT = 0.48
+CROWN_POINT_THETA = 46.0  # where the point under the ruby rests on the hair, degrees down from the top
+CROWN_LEAN = 0.12  # how far it leans back, standing up off the hair
 # The tail: from the small of the back, out behind to the character's right, curling up to the spade.
 TAIL = [(0.0, 0.30, -0.20), (-0.12, 0.17, -0.40), (-0.42, 0.11, -0.50), (-0.70, 0.18, -0.44), (-0.87, 0.38, -0.32),
         (-0.92, 0.60, -0.24)]
@@ -118,7 +137,7 @@ class DragonOutfit(OutfitShapes):
 
         self.hair = [self._build_hair()] + self._build_locks()
         self.horns, self.horn_bands = self._build_horns()
-        self.crown, self.crown_gems = self._build_crown()
+        self.crown, self.crown_inlay, self.crown_gems = self._build_crown()
         self.lids = self._build_lids()
         self.fangs = self._build_fangs()
         self.wings = {side: self._build_wing(side) for side in (1, -1)}
@@ -133,7 +152,7 @@ class DragonOutfit(OutfitShapes):
         self.mug = self._build_mug()
         self.laptop_mark = self._build_laptop_mark()
 
-        for obj in self.hair + self.horns + self.horn_bands + [self.crown] + self.crown_gems:
+        for obj in self.hair + self.horns + self.horn_bands + [self.crown, self.crown_inlay] + self.crown_gems:
             bpy.context.view_layer.update()
             self.character.attach(obj, "head")
         for obj in ([self.tail, self.tail_spade, self.collar, self.collar_trim, self.clasp, self.clasp_gem, self.cape,
@@ -325,36 +344,121 @@ class DragonOutfit(OutfitShapes):
         d = self._direction(theta, phi)
         return HEAD_CENTRE + d * (self._head_surface(d[None, :])[0] + lift)
 
-    def _build_crown(self):
-        """A gold tiara over the front of the hair: a band and spikes, a ruby at the foot of the tall middle one."""
-        rows, columns = 3, 60
-        low, high = CROWN_THETA
-        vertices, faces = self._grid(rows, columns, lambda i, j: self._crown_point(high + (low - high) * i / rows,
-                                                                                    -76 + 152 * j / columns))
-        band = self._mesh("DragonCrownBand", vertices, faces, self.gold, merge=True)
-        solid = band.modifiers.new("thickness", "SOLIDIFY")
-        solid.thickness = 0.022
+    def _crown_place(self):
+        """Wraps the flat crown round the front of the head: `place(u, y, out)` is where (u, y) of the drawing goes,
+        `out` in front of it. Its bottom edge rests on the hair; from there it stands up, leaning back."""
+        def bottom(u):
+            return float(np.interp(abs(u), [p[0] for p in CROWN_BOTTOM], [p[1] for p in CROWN_BOTTOM]))
+        us = np.linspace(-1.1, 1.1, 89)
+        rest = self._crown_point(CROWN_POINT_THETA, 0.0)[1]
+        bases = []
+        for u in us:
+            target = rest + CROWN_HEIGHT * bottom(u)
+            low, high = 5.0, 85.0
+            for _ in range(22):
+                middle = (low + high) / 2
+                if self._crown_point(middle, u * CROWN_PHI)[1] > target:
+                    low = middle
+                else:
+                    high = middle
+            bases.append(self._crown_point((low + high) / 2, u * CROWN_PHI))
+        bases = np.array(bases)
+        push = np.zeros(len(us))
+
+        def place(u, y, out=0.0):
+            base = np.array([np.interp(u, us, bases[:, k]) for k in range(3)])
+            phi = math.radians(u * CROWN_PHI)
+            outward = np.array([math.sin(phi), 0.0, math.cos(phi)])
+            up = normal(np.array([0.0, 1.0, 0.0]) - CROWN_LEAN * outward)
+            return (base + up * CROWN_HEIGHT * (y - bottom(u)) / up[1]
+                    + outward * (out + float(np.interp(u, us, push))))
+
+        # Then out in front of the hair wherever the hair stands proud of that (the bangs are thick at the front),
+        # smoothly, so it rests on the hair rather than sinking into it.
+        graph = bpy.context.evaluated_depsgraph_get()
+        trees = [(BVHTree.FromObject(obj, graph), obj.matrix_world.inverted()) for obj in self.hair]
+
+        def hair_reach(direction):
+            start = space.point(HEAD_CENTRE + direction * 2.5)
+            towards = space.point(-direction)
+            nearest = 2.5
+            for tree, inverse in trees:
+                hit = tree.ray_cast(inverse @ start, (inverse.to_3x3() @ towards).normalized())
+                if hit[0] is not None:
+                    nearest = min(nearest, hit[3])
+            return 2.5 - nearest
+
+        need = []
+        for u in us:
+            deepest = 0.0
+            for y in np.linspace(0.0, 0.7, 8):
+                p = place(u, max(y, bottom(u)))
+                reach = np.linalg.norm(p - HEAD_CENTRE)
+                deepest = max(deepest, hair_reach(normal(p - HEAD_CENTRE)) + 0.012 - reach)
+            need.append(deepest)
+        need = np.array(need)
+        widest = np.array([need[max(0, k - 3):k + 4].max() for k in range(len(need))])
+        push[:] = np.convolve(np.pad(widest, 4, mode="edge"), np.ones(9) / 9, mode="valid")
+        return place
+
+    def _crown_plate(self, name, outline, place, out, thickness, material):
+        """A piece of the crown cut from the drawing, bent round the head, `thickness` deep."""
+        bm = bmesh.new()
+        bm.faces.new([bm.verts.new((u, y, 0.0)) for u, y in outline])
+        bmesh.ops.triangulate(bm, faces=bm.faces[:], quad_method="BEAUTY", ngon_method="BEAUTY")
+        for _ in range(3):
+            bmesh.ops.subdivide_edges(bm, edges=bm.edges[:], cuts=1, use_grid_fill=True)
+        bmesh.ops.triangulate(bm, faces=bm.faces[:])
+        bm.verts.index_update()
+        vertices = [place(v.co.x, v.co.y, out) for v in bm.verts]
+        faces = [tuple(v.index for v in f.verts) for f in bm.faces]
+        bm.free()
+        plate = self._mesh(name, vertices, faces, material, merge=True)
+        solid = plate.modifiers.new("thickness", "SOLIDIFY")
+        solid.thickness = thickness
         solid.offset = 0
-        pieces = [band]
-        pieces.append(self._loop("DragonCrownEdge", [self._crown_point(high, phi, 0.105) for phi in np.linspace(-76, 76, 50)]
-                                 + [self._crown_point(low, phi, 0.105) for phi in np.linspace(76, -76, 50)], 0.012, self.gold))
-        gems = []
-        for phi, height, width in CROWN_SPIKES:
-            base = self._crown_point(low + 1.5, phi, 0.105)
-            above = self._crown_point(low - 12, phi, 0.105)
-            n = self._head_normal(base)
-            up = normal(above - base + n * 0.06)
-            path = [base, base + up * height * 0.55 + n * 0.012, base + up * height]
-            pieces.append(self._sweep(f"DragonCrownSpike{phi}", path,
-                                      lambda t, w=width: w / 2 * max(0.0, 1 - t) ** 1.25 + 0.003, self.gold, depth=0.28,
-                                      samples=16, ring=16, facing=lambda p, n=n: n))
-            across = normal(np.cross(up, n))
-            if phi == 0:
-                gems.append(self._gem("DragonCrownRuby", base + up * 0.1 + n * 0.026, across, up, n, (0.055, 0.08, 0.035), self.ruby))
-            elif abs(phi) == 24:
-                gems.append(self._gem(f"DragonCrownRuby{phi}", base + up * 0.05 + n * 0.02, across, up, n,
-                                      (0.028, 0.038, 0.02), self.ruby))
-        return self._join("DragonCrown", pieces), gems
+        return plate
+
+    def _crown_line(self, outline, place, out, steps=6):
+        """Points along a closed outline of the drawing, finely, placed on the head."""
+        points = []
+        for k, (a, b) in enumerate(zip(outline, outline[1:] + outline[:1])):
+            for t in np.linspace(0, 1, steps, endpoint=False):
+                points.append(place(a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, out))
+        return points
+
+    def _build_crown(self):
+        """The crown from the concept: a big ruby in a tall gold frame that rises to the middle spike and dips to a point
+        under it, a side spike and an outer spike curling out on each side, a gold band along the bottom, obsidian
+        panels between with a gold bead in each, all rimmed in gold. Gold, obsidian and ruby come apart for export."""
+        place = self._crown_place()
+        right = list(CROWN_HALF)
+        outline = right + [(-u, y) for u, y in reversed(right[1:-1])]
+
+        def both(points):
+            return [points, [(-u, y) for u, y in reversed(points)]]
+
+        inlay = self._crown_plate("DragonCrownInlay", outline, place, 0.0, 0.018, self.obsidian)
+        gold = [self._crown_plate("DragonCrownFrame", CROWN_FRAME, place, 0.012, 0.014, self.gold)]
+        for k, shape in enumerate(both(CROWN_BAND) + both(CROWN_SIDE_SPIKE) + both(CROWN_OUTER_SPIKE)):
+            gold.append(self._crown_plate(f"DragonCrownGold{k}", shape, place, 0.01, 0.012, self.gold))
+        gold.append(self._loop("DragonCrownRim", self._crown_line(outline, place, 0.012), 0.022, self.gold))
+        y, w, h = CROWN_RUBY[0], CROWN_RUBY[1] * 1.12, CROWN_RUBY[2] * 1.1
+        setting = [(0.0, y + h), (-w, y), (0.0, y - h), (w, y)]
+        gold.append(self._loop("DragonCrownSetting", self._crown_line(setting, place, 0.022, 10), 0.018, self.gold))
+        for k, (u, v) in enumerate(CROWN_BEADS + [(-u, v) for u, v in CROWN_BEADS]):
+            gold.append(self._ellipsoid(f"DragonCrownBead{k}", place(u, v, 0.012), (0.017, 0.017, 0.017), self.gold,
+                                        segments=12, rings=8))
+        # The ruby, cut and standing proud of its frame.
+        centre = place(0.0, y, 0.02)
+        across = place(CROWN_RUBY[1], y, 0.02) - centre
+        up = place(0.0, y + CROWN_RUBY[2], 0.02) - centre
+        n = normal(np.cross(across, up))
+        if n[2] < 0:
+            n = -n
+        ruby = self._gem("DragonCrownRuby", centre, normal(across), normal(up), n,
+                         (np.linalg.norm(across), np.linalg.norm(up), 0.05), self.ruby)
+        return self._join("DragonCrown", gold), self._join("DragonCrownInlay", [inlay]), [ruby]
 
     def _build_lids(self):
         """Fierce eyes: a thick black lash line over each eye, low at the inner corner, flicked up at the outer one."""

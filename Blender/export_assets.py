@@ -424,6 +424,7 @@ add_part("dragonHair", dragon.hair, "headRest", "hairDragon", outfit=DRAGON, pai
 add_part("dragonHorns", dragon.horns, "headRest", "obsidian", outfit=DRAGON)
 add_part("dragonHornBands", dragon.horn_bands, "headRest", "antiqueGold", outfit=DRAGON)
 add_part("dragonCrown", [dragon.crown], "headRest", "antiqueGold", outfit=DRAGON)
+add_part("dragonCrownInlay", [dragon.crown_inlay], "headRest", "obsidian", outfit=DRAGON)
 add_part("dragonCrownGems", dragon.crown_gems, "headRest", "ruby", outfit=DRAGON)
 add_part("dragonMantle", dragon.mantle, "torsoRest", "obsidian", outfit=DRAGON)
 add_part("dragonMantleRims", dragon.mantle_rims, "torsoRest", "antiqueGold", outfit=DRAGON)

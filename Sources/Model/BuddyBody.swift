@@ -34,7 +34,7 @@ struct BuddySkin {
     /// Bellplume, a magical idol: pink curls fading to gold, chime plumes, bells, a mulberry capelet and a bell mic;
     /// it dances, sings and rings its bells.
     static let bellplume = "bellplume"
-    /// The Vicious Dragon Prince: spiky silver hair, obsidian horns, a ruby tiara, bat wings it flies on and a scaled
+    /// The Vicious Dragon Prince: spiky silver hair, obsidian horns, a spiked ruby crown, bat wings it flies on and a scaled
     /// tail; a mantle of black and gold scales over a crimson cape. It plans, tracks its progress, takes coffee breaks
     /// and shows off its wings.
     static let dragonPrince = "dragonPrince"
