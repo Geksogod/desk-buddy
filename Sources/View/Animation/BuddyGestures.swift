@@ -10,6 +10,8 @@ struct BuddyEffectCue {
     var isMirrored = false
     /// The gesture's speed: effects that follow a path keep time with it.
     var tempo: Float = 1
+    /// A push on top of the effect's own drift (embers snorted out forwards), units per second.
+    var push: SIMD3<Float> = .zero
 }
 
 /// Kinds of effects.
@@ -39,6 +41,10 @@ struct BuddyEffectKind {
     static let note = "note"
     /// Bellplume: a gold chime sparkling off a ringing bell.
     static let glow = "glow"
+    /// Dragon Prince: a spark of crimson, orange or gold drifting up and fading.
+    static let ember = "ember"
+    /// Dragon Prince: a wisp of steam curling up off its coffee.
+    static let steam = "steam"
 
     private init() {}
 }

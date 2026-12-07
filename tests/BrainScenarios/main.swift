@@ -557,6 +557,35 @@ do {
     results.append(("bellplume: own gestures \(own.count)", s.failures))
 }
 
+do {
+    var s = Scenario()
+    // The Dragon Prince plans, tracks, takes coffee breaks and shows off: its own gestures, only it does them, and it
+    // flies on its wings like the fairy.
+    let dragonGestures: Set<String> = [BuddyGestureKind.planScroll, BuddyGestureKind.trackChart, BuddyGestureKind.coffeeBreak,
+                                       BuddyGestureKind.wingFlare, BuddyGestureKind.emberSnort]
+    var seen: [String: Set<String>] = [:]
+    for skin in BuddySkin.all {
+        let brain = BuddyBrain(random: SeededRandom(13))
+        brain.skin = skin
+        brain.setBodyHeight(150)
+        brain.updateWorld(world())
+        brain.place(x: 1300, y: 74)
+        var kinds: Set<String> = []
+        run(brain, seconds: 1800) { _ in
+            for event in brain.drainEvents() where event.kind == BuddyBodyEventKind.gesture { kinds.insert(event.name) }
+        }
+        seen[skin] = kinds
+    }
+    let own = (seen[BuddySkin.dragonPrince] ?? []).intersection(dragonGestures)
+    s.expect(own.count >= 4, "the dragon prince does its own gestures, saw \(own.sorted())")
+    for skin in BuddySkin.all where skin != BuddySkin.dragonPrince {
+        s.expect((seen[skin] ?? []).intersection(dragonGestures).isEmpty, "\(skin) never does the dragon's gestures")
+    }
+    s.expect(BuddySkin.hasWings(BuddySkin.dragonPrince) && !BuddySkin.hasWings(BuddySkin.bellplume), "the dragon has wings")
+    s.expect(BuddyMenu.menuSkin(BuddySkin.dragonPrince) == BuddySkin.classic, "the dragon eats from the classic menu")
+    results.append(("dragon prince: own gestures \(own.count)", s.failures))
+}
+
 // Meal times: due at each meal's hour on the user's clock, once a day, for a while after; each outfit eats only from
 // its own menu, picking among the three dishes; never while asleep, carried or holding files.
 do {

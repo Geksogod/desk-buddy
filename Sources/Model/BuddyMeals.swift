@@ -106,6 +106,11 @@ enum BuddyMenu {
     ]
 
     /// The three dishes `skin` can have for `meal`.
+    /// The outfit whose menu (and fork and spoon) one wearing `skin` eats from: its own, or the classic one.
+    static func menuSkin(_ skin: String) -> String {
+        _menus[skin] == nil ? BuddySkin.classic : skin
+    }
+
     static func foods(skin: String, meal: BuddyMealTime) -> [BuddyFood] {
         _menus[skin]?[meal.name] ?? _menus[BuddySkin.classic]?[meal.name] ?? []
     }

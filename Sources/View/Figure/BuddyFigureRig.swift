@@ -85,6 +85,7 @@ final class BuddyFigureRig {
         setOutfit(BuddySkin.classic)
         setWings(sweep: 0, lift: 0)
         setBellMics(left: 0, right: 0)
+        setDragonProps(scroll: 0, chart: 0, mug: 0)
         setLaptop(scale: 0, lid: 0, facing: 0)
         setDumbbells(0)
         setBubble(0)
@@ -175,10 +176,12 @@ final class BuddyFigureRig {
 
     // MARK: - Outfit
 
-    /// Shows the parts of one outfit (`BuddySkin`) and hides the others'.
+    /// Shows the parts of one outfit (`BuddySkin`) and hides the others'. A part may belong to several outfits
+    /// ("classic|dragonPrince") or to every outfit but one ("!dragonPrince").
     func setOutfit(_ skin: String) {
         for (outfit, nodes) in _figure.outfits {
-            for node in nodes { node.isHidden = outfit != skin }
+            let worn = outfit.hasPrefix("!") ? String(outfit.dropFirst()) != skin : outfit.split(separator: "|").contains { $0 == skin }
+            for node in nodes { node.isHidden = !worn }
         }
     }
 
@@ -203,7 +206,23 @@ final class BuddyFigureRig {
         }
     }
 
+    /// The Dragon Prince's tail, turned at its root: `swing` sweeps it round to its left, `lift` raises the tip.
+    func setDragonTail(swing: Float, lift: Float) {
+        guard let node = _figure.anchors["dragonTail"], let rest = _rest["dragonTail"] else { return }
+        let turn = simd_quatf(angle: swing, axis: SIMD3(0, 1, 0)) * simd_quatf(angle: lift, axis: SIMD3(1, 0, 0))
+        node.simdTransform = rest * simd_float4x4(turn)
+    }
+
     // MARK: - Props
+
+    /// The Dragon Prince's checklist scroll, progress chart and mug: each pops in and out with a little overshoot.
+    func setDragonProps(scroll: Float, chart: Float, mug: Float) {
+        for (group, amount) in [("dragonScroll", scroll), ("dragonChart", chart), ("dragonMug", mug)] {
+            guard let node = _figure.groups[group] else { continue }
+            node.isHidden = amount <= 0.002
+            node.simdScale = SIMD3(repeating: max(0.001, amount.overshoot))
+        }
+    }
 
     /// Bellplume's bell mics, one for each hand: they pop in and out with a little overshoot.
     func setBellMics(left: Float, right: Float) {

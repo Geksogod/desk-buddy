@@ -100,6 +100,10 @@ final class BuddyPoser {
     private var _pigtailPhase: Float = 0
     /// Bellplume hums along at the laptop now and then: a note drifts up beside its head.
     private var _nextHum: Float = 5
+    /// The Dragon Prince's tail, on springs: swung round by turns and steps, lifted in the air, swishing idly.
+    private var _tailSwing = BuddySpring(stiffness: 30, damping: 5)
+    private var _tailLift = BuddySpring(stiffness: 40, damping: 7)
+    private var _lastFacing: Float = 0
 
     init(rig: BuddyFigureRig, effects: BuddyEffects, kinematics: BuddyKinematics, gestures: [BuddyGesture],
          onAffection: @escaping (Float) -> Void) {
@@ -154,7 +158,8 @@ final class BuddyPoser {
             sway.tailsBack += 0.35 * flying
         }
         _rig.apply(pose, sway: sway)
-        if _skin == BuddySkin.forestFairy { updateWings(pose: pose, body: body, dt: dt) }
+        if BuddySkin.hasWings(_skin) { updateWings(pose: pose, body: body, dt: dt) }
+        if _skin == BuddySkin.dragonPrince { updateDragonTail(pose: pose, body: body, dt: dt) }
         if _skin == BuddySkin.bellplume { updatePigtails(pose: pose, body: body, sway: sway, dt: dt) }
         _rig.setExpression(expression(body: body))
         _rig.update(dt: dt)
@@ -256,7 +261,7 @@ final class BuddyPoser {
         _skin = skin
         _rig.setOutfit(skin)
         _effects.setSkin(skin)
-        if skin != BuddySkin.forestFairy { _rig.setWings(sweep: 0, lift: 0) }
+        if !BuddySkin.hasWings(skin) { _rig.setWings(sweep: 0, lift: 0) }
         guard animated else { return }
         _squash.kick(-4)
         _headSquash.kick(-3)
@@ -267,6 +272,12 @@ final class BuddyPoser {
         }
         if skin == BuddySkin.forestFairy {
             _effects.spawn(BuddyEffectCue(kind: BuddyEffectKind.petals, position: SIMD3(0, 1.9, 0.3), size: 0.16))
+        }
+        if skin == BuddySkin.dragonPrince {
+            for index in 0..<10 {
+                _effects.spawn(BuddyEffectCue(kind: BuddyEffectKind.ember, position: SIMD3(Float.random(in: -0.9...0.9), 0.3 + Float(index) * 0.17, 0.3),
+                                              size: Float.random(in: 0.1...0.15)))
+            }
         }
         if skin == BuddySkin.bellplume {
             for (x, y) in [(Float(-1.05), Float(1.7)), (1.0, 1.95), (0.15, 2.45)] {
@@ -646,6 +657,11 @@ final class BuddyPoser {
                 _effects.spawn(BuddyEffectCue(kind: BuddyEffectKind.note, position: SIMD3(side * 2.2, 0.6 + Float.random(in: 0...0.5), -0.3),
                                               size: Float.random(in: 0.13...0.17)))
                 _nextTrail = _clock + 0.35
+            } else if _skin == BuddySkin.dragonPrince {
+                // The dragon's wings stir up embers.
+                _effects.spawn(BuddyEffectCue(kind: BuddyEffectKind.ember, position: SIMD3(side * 1.8, 0.6 + Float.random(in: 0...0.5), -0.25),
+                                              size: Float.random(in: 0.08...0.12)))
+                _nextTrail = _clock + 0.16
             } else if _skin == BuddySkin.forestFairy {
                 // The fairy's wings shed a trail of golden dust.
                 _effects.spawn(BuddyEffectCue(kind: BuddyEffectKind.pollen,
@@ -659,6 +675,7 @@ final class BuddyPoser {
             }
         }
         _rig.setBellMics(left: pose.bells, right: max(pose.bells, pose.mic))
+        _rig.setDragonProps(scroll: pose.scroll, chart: pose.chart, mug: pose.mug)
         updateMeal(pose: pose, body: body)
         if _skin == BuddySkin.bellplume, weight(BuddyActivity.work) > 0.7, _clock >= _nextHum {
             _effects.spawn(BuddyEffectCue(kind: BuddyEffectKind.note, position: _kinematics.headPoint(pose, SIMD3(-0.75, 1.6, 0.1)),
@@ -687,7 +704,8 @@ final class BuddyPoser {
             _rig.setMeal(food: nil, utensil: nil, shown: 0, eaten: 0, utensilShown: 0, bite: 0)
             return
         }
-        let utensil = meal.style == BuddyEatStyle.fork ? "fork.\(_skin)" : meal.style == BuddyEatStyle.spoon ? "spoon.\(_skin)" : nil
+        let menu = BuddyMenu.menuSkin(_skin)
+        let utensil = meal.style == BuddyEatStyle.fork ? "fork.\(menu)" : meal.style == BuddyEatStyle.spoon ? "spoon.\(menu)" : nil
         _rig.setMeal(food: meal.id, utensil: utensil, shown: pose.meal, eaten: pose.mealEaten, utensilShown: pose.utensil, bite: pose.bite)
         if pose.meal <= 0.001, pose.utensil <= 0.001, !eating.contains(_player.playing ?? "") { _meal = nil }
     }
@@ -722,13 +740,32 @@ final class BuddyPoser {
         _wingBeat.step(towards: min(1.2, max(0, beat)), dt: dt)
         _wingSpread.step(towards: max(-1, min(1.2, spread)), dt: dt)
         let amount = max(0, _wingBeat.value)
-        // Slow while resting, a blur of beats in flight.
-        _wingPhase += dt * 2 * .pi * (1.4 + 8.0 * min(1, amount))
+        // Slow while resting, a blur of beats in flight; a dragon's big leathery wings beat slower and deeper.
+        let dragon = _skin == BuddySkin.dragonPrince
+        _wingPhase += dt * 2 * .pi * (dragon ? 1.0 + 4.2 * min(1, amount) : 1.4 + 8.0 * min(1, amount))
         let flap = sin(_wingPhase)
         let breathe = 0.05 * sin(_clock * 1.7)
         let sweep = -0.45 * _wingSpread.value + amount * (0.55 * flap + 0.15) + breathe
         let lift = 0.2 * amount * cos(_wingPhase) + 0.18 * _wingSpread.value
         _rig.setWings(sweep: max(-0.5, sweep), lift: lift)
+    }
+
+    /// The Dragon Prince's tail: it swishes lazily from side to side, swings out the other way when the body turns or
+    /// walks, curls up in the air and in flight, lies flatter while it sleeps, and gestures add their own swishes.
+    private func updateDragonTail(pose: BuddyPose, body: BuddyBody, dt: Float) {
+        let turned = pose.facing + pose.spin
+        let turnSpeed = (turned - _lastFacing) / max(dt, 0.001)
+        _lastFacing = turned
+        let calm = weight(BuddyActivity.stand) + weight(BuddyActivity.sit)
+        let lying = weight(BuddyActivity.nap) + weight(BuddyActivity.deepSleep) + weight(BuddyActivity.fallen)
+        let walk = weight(BuddyActivity.walk)
+        var swing = 0.16 * sin(_clock * 1.3) * calm * (1 - min(1, lying)) + pose.tailSwish
+        swing += 0.22 * sin(_clock * 2 * .pi * 1.6) * walk
+        _tailSwing.step(towards: max(-0.9, min(0.9, swing)), force: -max(-12, min(12, turnSpeed)) * 1.5, dt: dt)
+        let lift = 0.35 * weight(BuddyActivity.air) + 0.3 * weight(BuddyActivity.float) + 0.25 * weight(BuddyActivity.held)
+            - 0.2 * min(1, lying) + 0.05 * sin(_clock * 0.9)
+        _tailLift.step(towards: lift, dt: dt)
+        _rig.setDragonTail(swing: _tailSwing.value, lift: _tailLift.value)
     }
 
     /// Bellplume's twin tails: they hang from where they are tied and keep hanging down while the head tips, trail behind

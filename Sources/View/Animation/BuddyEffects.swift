@@ -48,6 +48,19 @@ final class BuddyEffects {
         NSColor(srgbRed: 0.92, green: 0.37, blue: 0.41, alpha: 1), NSColor(srgbRed: 0.45, green: 0.13, blue: 0.25, alpha: 1),
         NSColor(srgbRed: 0.96, green: 0.74, blue: 0.29, alpha: 1),
     ]
+    /// The Dragon Prince celebrates in its palette: crimson, ruby, antique gold, obsidian and silver white.
+    private let _dragonConfetti = [
+        NSColor(srgbRed: 0.62, green: 0.08, blue: 0.13, alpha: 1), NSColor(srgbRed: 0.85, green: 0.10, blue: 0.20, alpha: 1),
+        NSColor(srgbRed: 0.86, green: 0.66, blue: 0.30, alpha: 1), NSColor(srgbRed: 0.12, green: 0.11, blue: 0.13, alpha: 1),
+        NSColor(srgbRed: 0.93, green: 0.92, blue: 0.96, alpha: 1),
+    ]
+    /// Embers: hot orange, crimson and gold.
+    private let _emberColours = [
+        NSColor(srgbRed: 1.0, green: 0.45, blue: 0.12, alpha: 1), NSColor(srgbRed: 0.95, green: 0.16, blue: 0.14, alpha: 1),
+        NSColor(srgbRed: 1.0, green: 0.78, blue: 0.32, alpha: 1),
+    ]
+    private var _nextEmber = 0
+    private let _steamColour = NSColor(srgbRed: 0.95, green: 0.95, blue: 1.0, alpha: 0.8)
     /// Music notes in gold, coral and pink, bright enough to read on light and dark desktops.
     private let _noteColours = [
         NSColor(srgbRed: 1.0, green: 0.76, blue: 0.27, alpha: 1), NSColor(srgbRed: 0.96, green: 0.42, blue: 0.45, alpha: 1),
@@ -76,6 +89,7 @@ final class BuddyEffects {
         switch skin {
         case BuddySkin.forestFairy: _confettiColours = _forestConfetti
         case BuddySkin.bellplume: _confettiColours = _bellplumeConfetti
+        case BuddySkin.dragonPrince: _confettiColours = _dragonConfetti
         default: _confettiColours = _classicConfetti
         }
     }
@@ -134,6 +148,16 @@ final class BuddyEffects {
             add(kind: cue.kind, prop: "sparkle", tint: _glowColour, life: 0.45, at: cue.position,
                 velocity: SIMD3(Float.random(in: -0.1...0.1, using: &_random), -0.15, 0), size: cue.size,
                 spin: Float.random(in: -4...4, using: &_random))
+        case BuddyEffectKind.ember:
+            let colour = _emberColours[_nextEmber % _emberColours.count]
+            _nextEmber += 1
+            let velocity = SIMD3<Float>(Float.random(in: -0.25...0.25, using: &_random), Float.random(in: 0.5...0.9, using: &_random), 0)
+            add(kind: cue.kind, prop: "sparkle", tint: colour, life: Float.random(in: 0.8...1.2, using: &_random), at: cue.position,
+                velocity: velocity + cue.push, size: cue.size, spin: Float.random(in: -4...4, using: &_random))
+        case BuddyEffectKind.steam:
+            add(kind: cue.kind, prop: "sparkle", tint: _steamColour, life: 1.5, at: cue.position,
+                velocity: SIMD3(Float.random(in: -0.06...0.06, using: &_random), 0.32, 0), size: cue.size,
+                spin: Float.random(in: -1...1, using: &_random))
         case BuddyEffectKind.sparkle:
             add(kind: cue.kind, prop: "sparkle", life: 0.65, at: cue.position, velocity: SIMD3(0, 0.15, 0), size: cue.size, spin: 3.5)
         case BuddyEffectKind.heart:
@@ -258,6 +282,19 @@ final class BuddyEffects {
             p.angle += p.spin * dt
             scale = p.size * pow(1 - progress, 0.8)
             turn = simd_quatf(angle: p.angle, axis: SIMD3(0, 0, 1))
+        case BuddyEffectKind.ember:
+            // Shoots out, slows as the air takes it, flickers and fades as it rises.
+            p.velocity.x *= 1 - min(1, 2.5 * dt)
+            p.velocity.z *= 1 - min(1, 2.5 * dt)
+            p.position += p.velocity * dt
+            p.angle += p.spin * dt
+            scale = p.size * pow(progress.hump, 0.5) * (0.8 + 0.2 * sin(p.age * 31))
+            turn = simd_quatf(angle: p.angle, axis: SIMD3(0, 0, 1))
+        case BuddyEffectKind.steam:
+            // Curls up, swaying, growing as it thins out.
+            p.position = p.origin + SIMD3(0.06 * sin(p.age * 3.2 + p.angle), p.velocity.y * p.age, 0)
+            scale = p.size * (0.6 + 0.8 * progress) * pow(progress.hump, 0.7)
+            turn = simd_quatf(angle: 0.4 * sin(p.age * 2), axis: SIMD3(0, 0, 1))
         case BuddyEffectKind.pollen:
             p.position += p.velocity * dt
             p.angle += p.spin * dt

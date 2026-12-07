@@ -1,7 +1,7 @@
 """Renders one still of the character.
 
     Blender -b --factory-startup --python render_still.py -- --out out/still.png [--size 900] [--samples 128]
-        [--outfit classic|fairy|bellplume] [--turn degrees]
+        [--outfit classic|fairy|bellplume|dragon] [--turn degrees]
 """
 
 import argparse
@@ -16,6 +16,7 @@ from buddy import space  # noqa: E402
 from buddy.character import Character  # noqa: E402
 from buddy.fairy import FairyOutfit  # noqa: E402
 from buddy.bellplume import BellplumeOutfit  # noqa: E402
+from buddy.dragon import DragonOutfit  # noqa: E402
 from buddy.studio import Studio  # noqa: E402
 
 parser = argparse.ArgumentParser()
@@ -24,7 +25,7 @@ parser.add_argument("--size", type=int, default=900)
 parser.add_argument("--samples", type=int, default=128)
 parser.add_argument("--pose", default="wave")
 parser.add_argument("--save")
-parser.add_argument("--outfit", default="classic", choices=["classic", "fairy", "bellplume"])
+parser.add_argument("--outfit", default="classic", choices=["classic", "fairy", "bellplume", "dragon"])
 parser.add_argument("--turn", type=float, default=0.0, help="extra turn of the whole body, degrees (180 shows the back)")
 arguments = parser.parse_args(sys.argv[sys.argv.index("--") + 1:])
 
@@ -35,7 +36,13 @@ collection = scene.collection
 character = Character(collection)
 studio = Studio(scene, collection)
 if arguments.outfit != "classic":
-    outfit = FairyOutfit(character) if arguments.outfit == "fairy" else BellplumeOutfit(character)
+    outfit = {"fairy": FairyOutfit, "bellplume": BellplumeOutfit, "dragon": DragonOutfit}[arguments.outfit](character)
+    if arguments.outfit == "dragon":
+        for prop in (outfit.scroll, outfit.chart, outfit.mug):
+            for obj in prop.values():
+                obj.hide_render = True
+        for key, fangs in outfit.fangs.items():
+            fangs.hide_render = key != "smile"
     if arguments.outfit == "bellplume":
         for mic in outfit.mics.values():
             for obj in mic.values():

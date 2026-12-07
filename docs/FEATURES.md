@@ -87,6 +87,20 @@ Right-click it (or use the menu-bar icon) and pick **Skin**: the choice is remem
     with gold chimes sparkling off them; **singing** into its bell mic with the other hand reaching out, holding the
     last note and taking a bow; a **twin-tail twirl** on its toes.
   - It hums along at the laptop now and then, and celebrates in cream, peach, coral, mulberry and gold.
+- **Dragon Prince**, the vicious dragon prince: spiky, messy silver-white hair, two curved obsidian horns ringed with
+  gold, a gold tiara with a ruby, red eyes under a fierce lash line and a fanged grin. Bat wings (a crimson membrane on
+  black bones, gold claws) and a crimson tail ringed with scales and tipped with a gold spade. It wears a mantle of
+  black scales edged in gold over a crimson collar with a ruby clasp, a long crimson cape trimmed with gold filigree,
+  and a brown leather seal pouch stamped with a gold dragon on a crossbody strap. Its laptop wears a gold dragon too.
+
+  <img src="media/dragon.png" alt="The Dragon Prince skin: standing, planning with its scroll, tracking its chart, a coffee break, a wing flare, an ember snort, flying and working" width="100%">
+
+  - It flies on its wings like the fairy (slower, deeper beats, a trail of embers), and its tail swishes on a spring:
+    lazily while it stands about, swinging out when it turns or walks, curling up in the air.
+  - Things only the dragon does: **plan**, unrolling its checklist scroll and ticking off three goals; **track**,
+    holding up its progress chart with a proud shake; a **coffee break** with its dragon mug, steam curling up;
+    a **wing flare**, fists on hips and chin up; an **ember snort**, a deep breath and a puff of sparks.
+  - It eats from the classic menu, and celebrates in crimson, ruby, antique gold, obsidian and silver white.
 
 ## Meal times
 
@@ -115,6 +129,8 @@ once a day, even if the app is restarted.
 | **Classic** | Checkmark Waffle, Egg Muffin, Blueberry Oats | Keyboard Sandwich, Tomato Soup, Rainbow Salad | Cursor Cookie, Apple Chips, Yogurt Bites | Bowtie Pasta, Veggie Rice Bowl, Potato Gratin |
 | **Forest Fairy** | Daisy Pancakes, Bramble Porridge, Honey Toast | Garden Pea Soup, Leaf Ravioli, Picnic Tart | Acorn Biscuit, Berry Basket, Flower Crackers | Mushroom Pot Pie, Pumpkin Risotto, Root Veg Stew |
 | **Bellplume** | Berry Pancakes, Sunny Toast, Yogurt Cup | Mini Bento, Tomato Soup, Veggie Wrap | Apple Bunnies, Star Crackers, Bell Cookie | Mushroom Pasta, Salmon Rice, Pumpkin Stew |
+
+The Dragon Prince eats from the classic menu.
 
 ## Time of day and weather
 

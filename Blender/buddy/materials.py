@@ -42,6 +42,18 @@ BELL_PEARL = (0.92, 0.88, 0.84, 1)
 BELL_PLUME = (1.0, 0.62, 0.12, 1)
 BELL_PLUME_LIGHT = (1.0, 0.86, 0.45, 1)
 
+# The Vicious Dragon Prince: crimson, obsidian, antique gold, ruby and silver white.
+DRAGON_SILVER = (0.80, 0.79, 0.86, 1)
+DRAGON_SILVER_SHADE = (0.40, 0.38, 0.52, 1)
+DRAGON_CRIMSON = (0.36, 0.012, 0.03, 1)
+DRAGON_CRIMSON_DARK = (0.10, 0.004, 0.012, 1)
+DRAGON_OBSIDIAN = (0.016, 0.014, 0.02, 1)
+DRAGON_GOLD = (0.70, 0.42, 0.11, 1)
+DRAGON_RUBY = (0.55, 0.0, 0.025, 1)
+DRAGON_EYE = (0.30, 0.0, 0.02, 1)
+DRAGON_LEATHER = (0.13, 0.05, 0.022, 1)
+DRAGON_PARCHMENT = (0.86, 0.66, 0.36, 1)
+
 
 def _principled(name):
     material = bpy.data.materials.new(name)

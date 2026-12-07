@@ -1,0 +1,254 @@
+import simd
+
+/// The arm poses the Dragon Prince holds its props in: (swing, raise). Its scroll, chart and mug were modelled where
+/// these poses put them (Blender/buddy/dragon.py: SCROLL_HOLD, CHART_HOLD, MUG_HOLD), so held like this they face the
+/// viewer upright.
+private enum DragonHold {
+    static let scroll: (Float, Float) = (0.75, 0.55)
+    static let chart: (Float, Float) = (0.8, 0.5)
+    static let mug: (Float, Float) = (1.25, -0.35)
+}
+
+/// Moves one arm towards (swing, raise) by `amount`, from wherever it was. `side` 1 is the left arm.
+private func arm(_ p: inout BuddyPose, side: Float, to target: (Float, Float), amount: Float) {
+    if side > 0 {
+        p.armLeftSwing += (target.0 - p.armLeftSwing) * amount
+        p.armLeftRaise += (target.1 - p.armLeftRaise) * amount
+    } else {
+        p.armRightSwing += (target.0 - p.armRightSwing) * amount
+        p.armRightRaise += (target.1 - p.armRightRaise) * amount
+    }
+}
+
+private func ember(_ position: SIMD3<Float>, size: Float = 0.12, push: SIMD3<Float> = .zero) -> BuddyEffectCue {
+    var cue = BuddyEffectCue(kind: BuddyEffectKind.ember, position: position, size: size)
+    cue.push = push
+    return cue
+}
+
+private func sparkle(_ position: SIMD3<Float>, size: Float = 0.16) -> BuddyEffectCue {
+    BuddyEffectCue(kind: BuddyEffectKind.sparkle, position: position, size: size)
+}
+
+/// Plan: unrolls its checklist scroll in its left hand, reads it with narrowed eyes, ticks off the three goals one by
+/// one with its right hand (a sparkle at each tick), then gives a satisfied nod, tail swishing.
+final class PlanScrollGesture: BuddyGesture {
+    let kind = BuddyGestureKind.planScroll
+    let duration: Float = 6.4
+    let isExact = true
+    private let _ticks: [Float] = [2.0, 2.9, 3.8]
+    /// The scroll's three boxes while it is held up (model space).
+    private let _boxes: [SIMD3<Float>] = [SIMD3(0.62, 1.03, 0.45), SIMD3(0.62, 0.9, 0.45), SIMD3(0.62, 0.76, 0.45)]
+
+    func apply(_ p: inout BuddyPose, at t: Float) {
+        p.scroll += t.ramp(0.2, 0.6) * (1 - t.ramp(5.7, 6.0))
+        let hold = t.window(0.05, 0.55, 5.6, 6.2)
+        arm(&p, side: 1, to: DragonHold.scroll, amount: hold)
+        // Reads it: head turned to the scroll, tipped a little.
+        let read = t.window(0.5, 0.9, 4.4, 4.9)
+        p.headYaw += 0.2 * read
+        p.headRoll -= 0.06 * read
+        p.lookX += 0.6 * read
+        p.lookY += 0.15 * read
+        // Ticks: the right hand comes across to each box and dabs at it.
+        let ticking = t.window(1.5, 1.8, 4.2, 4.6)
+        let dab = _ticks.map { ((t - $0 + 0.25) / 0.5).hump }.max() ?? 0
+        let row = Float(_ticks.filter { t > $0 - 0.4 }.count)
+        arm(&p, side: -1, to: (1.25 + 0.15 * dab, -0.55 - 0.05 * row + 0.08 * dab), amount: ticking)
+        p.twist += 0.12 * ticking
+        // Done: a nod and a smug swish of the tail.
+        let done = t.window(4.4, 4.7, 5.4, 5.9)
+        p.headPitch += 0.12 * ((t - 4.5) / 0.7).hump
+        p.tailSwish += 0.35 * sin((t - 4.4) * 7) * done
+        p.lift += 0.05 * ((t - 4.6) / 0.4).hump
+    }
+
+    func expression(at t: Float) -> String? {
+        if t > 0.6 && t < 4.4 { return BuddyExpression.focus }
+        if t >= 4.4 && t < 5.8 { return BuddyExpression.joy }
+        return nil
+    }
+
+    func cues(from: Float, to: Float) -> [BuddyEffectCue] {
+        var cues: [BuddyEffectCue] = []
+        for (tick, box) in zip(_ticks, _boxes) where crossed(tick, from, to) {
+            cues.append(sparkle(box, size: 0.13))
+        }
+        if crossed(4.5, from, to) { cues.append(sparkle(SIMD3(0.9, 1.15, 0.3), size: 0.2)) }
+        return cues
+    }
+}
+
+/// Track: holds up its progress chart in its right hand, gives it a proud shake as the bars sparkle, and bobs on its
+/// toes, delighted with the numbers.
+final class TrackChartGesture: BuddyGesture {
+    let kind = BuddyGestureKind.trackChart
+    let duration: Float = 5.4
+    let isExact = true
+
+    func apply(_ p: inout BuddyPose, at t: Float) {
+        p.chart += t.ramp(0.2, 0.6) * (1 - t.ramp(4.7, 5.0))
+        let hold = t.window(0.05, 0.55, 4.6, 5.2)
+        let shake = t.window(1.2, 1.4, 2.6, 2.9) * sin(t * 18)
+        arm(&p, side: -1, to: (DragonHold.chart.0 + 0.06 * shake, DragonHold.chart.1 + 0.08 * shake), amount: hold)
+        // The other fist on its hip, chest out.
+        let proud = t.window(0.6, 1.0, 4.3, 4.8)
+        arm(&p, side: 1, to: (-0.25, 0.45), amount: proud)
+        p.pitch -= 0.05 * proud
+        p.headPitch -= 0.08 * proud
+        p.headYaw -= 0.16 * t.window(0.4, 0.8, 1.6, 2.0)
+        p.lookX -= 0.5 * t.window(0.4, 0.8, 1.6, 2.0)
+        let bob = abs(sin((t - 2.8) * 2 * .pi / 0.8))
+        let bobbing = t.window(2.8, 3.0, 4.2, 4.5)
+        p.lift += 0.05 * bob * bobbing
+        p.squash -= 0.025 * bob * bobbing
+        p.tailSwish += 0.3 * sin(t * 6) * bobbing
+    }
+
+    func expression(at t: Float) -> String? {
+        if t > 0.4 && t < 1.2 { return BuddyExpression.curious }
+        if t >= 1.2 && t < 4.6 { return BuddyExpression.joy }
+        return nil
+    }
+
+    func cues(from: Float, to: Float) -> [BuddyEffectCue] {
+        var cues: [BuddyEffectCue] = []
+        for (moment, position) in [(Float(1.3), SIMD3<Float>(-0.53, 1.03, 0.45)), (1.7, SIMD3(-0.69, 0.95, 0.45)),
+                                   (2.1, SIMD3(-0.84, 0.87, 0.45))] where crossed(moment, from, to) {
+            cues.append(sparkle(position, size: 0.14))
+        }
+        return cues
+    }
+}
+
+/// Break: a coffee break: the dragon mug in its right hand, steam curling up; it blows on it, sips twice with its eyes
+/// closed, sighs happily and relaxes, its wings drooping.
+final class CoffeeBreakGesture: BuddyGesture {
+    let kind = BuddyGestureKind.coffeeBreak
+    let duration: Float = 7.2
+    let isExact = true
+    private let _sips: [Float] = [2.2, 4.4]
+
+    func apply(_ p: inout BuddyPose, at t: Float) {
+        p.mug += t.ramp(0.2, 0.6) * (1 - t.ramp(6.5, 6.8))
+        let hold = t.window(0.05, 0.55, 6.4, 7.0)
+        var sip: Float = 0
+        for start in _sips where t > start && t < start + 1.4 { sip = max(sip, t.window(start, start + 0.4, start + 1.0, start + 1.4)) }
+        // Up to its mouth for each sip; the other hand cupped under the mug.
+        arm(&p, side: -1, to: (DragonHold.mug.0 + 0.3 * sip, DragonHold.mug.1 - 0.12 * sip), amount: hold)
+        arm(&p, side: 1, to: (1.15, -0.3), amount: hold * (1 - sip))
+        p.headPitch += (0.08 - 0.12 * sip) * hold
+        p.headRoll += 0.05 * sip
+        let relax = t.window(1.0, 1.5, 6.2, 6.8)
+        p.wingSpread -= 0.5 * relax
+        p.squash -= 0.02 * relax
+        // A happy sigh after each sip.
+        for start in _sips where t > start + 1.3 && t < start + 2.1 {
+            let sigh = (t - start - 1.3) / 0.8
+            p.lift += 0.03 * sigh.hump
+            p.squash += 0.03 * sigh.hump
+        }
+        p.tailSwish += 0.12 * sin(t * 1.8) * relax
+    }
+
+    func expression(at t: Float) -> String? {
+        for start in _sips where t > start + 0.2 && t < start + 1.3 { return BuddyExpression.calm }
+        if t > 0.5 && t < 6.5 { return BuddyExpression.content }
+        return nil
+    }
+
+    func cues(from: Float, to: Float) -> [BuddyEffectCue] {
+        var cues: [BuddyEffectCue] = []
+        var moment: Float = 0.7
+        var index = 0
+        while moment < 6.2 {
+            if crossed(moment, from, to) {
+                cues.append(BuddyEffectCue(kind: BuddyEffectKind.steam, position: SIMD3(-0.46 + 0.03 * Float(index % 3 - 1), 0.82, 0.6),
+                                           size: 0.11))
+            }
+            moment += 0.55
+            index += 1
+        }
+        return cues
+    }
+}
+
+/// Proud: throws its wings out wide and gives them a flap, fists on its hips, chin up, a smug little smile and a
+/// swish of its tail; sparkles glint off the gold claws.
+final class WingFlareGesture: BuddyGesture {
+    let kind = BuddyGestureKind.wingFlare
+    let duration: Float = 4.2
+
+    func apply(_ p: inout BuddyPose, at t: Float) {
+        let flare = t.window(0.2, 0.6, 3.2, 3.9)
+        p.wingSpread += 1.2 * flare
+        p.wingBeat += 1.0 * t.window(0.5, 0.7, 1.6, 2.0)
+        arm(&p, side: 1, to: (-0.3, 0.5), amount: flare)
+        arm(&p, side: -1, to: (-0.3, 0.5), amount: flare)
+        p.pitch -= 0.07 * flare
+        p.headPitch -= 0.12 * flare
+        p.headRoll += 0.08 * flare
+        p.lift += 0.08 * ((t - 0.3) / 0.5).hump
+        p.squash += 0.04 * ((t - 0.2) / 0.3).hump - 0.03 * flare
+        p.tailSwish += 0.45 * sin((t - 1.5) * 5) * t.window(1.5, 1.8, 3.0, 3.5)
+        p.lookY += 0.2 * flare
+    }
+
+    func expression(at t: Float) -> String? {
+        if t > 0.3 && t < 3.6 { return t < 1.6 ? BuddyExpression.joy : BuddyExpression.smile }
+        return nil
+    }
+
+    func cues(from: Float, to: Float) -> [BuddyEffectCue] {
+        var cues: [BuddyEffectCue] = []
+        if crossed(0.7, from, to) {
+            cues.append(sparkle(SIMD3(1.25, 1.45, 0.0), size: 0.2))
+            cues.append(sparkle(SIMD3(-1.25, 1.45, 0.0), size: 0.2))
+        }
+        if crossed(1.6, from, to) { cues.append(sparkle(SIMD3(0.0, 2.45, 0.3), size: 0.18)) }
+        return cues
+    }
+}
+
+/// Fierce: draws a deep breath, leaning back and swelling up, then snorts a puff of embers out in front of it with a
+/// jolt, blinks, and grins, pleased with itself.
+final class EmberSnortGesture: BuddyGesture {
+    let kind = BuddyGestureKind.emberSnort
+    let duration: Float = 3.8
+    private let _snort: Float = 1.5
+
+    func apply(_ p: inout BuddyPose, at t: Float) {
+        let breathe = t.window(0.2, 1.3, 1.45, 1.6)
+        p.pitch -= 0.1 * breathe
+        p.headPitch -= 0.12 * breathe
+        p.headSquash += 0.06 * breathe
+        p.squash += 0.04 * breathe
+        arm(&p, side: 1, to: (0.4, 0.5), amount: breathe)
+        arm(&p, side: -1, to: (0.4, 0.5), amount: breathe)
+        let jolt = ((t - _snort) / 0.45).hump
+        p.pitch += 0.1 * jolt
+        p.headPitch += 0.2 * jolt
+        p.squash -= 0.05 * jolt
+        p.wingSpread += 0.5 * jolt
+        p.tailSwish += 0.4 * jolt
+        let grin = t.window(2.1, 2.4, 3.2, 3.7)
+        p.headRoll += 0.1 * grin
+        p.lift += 0.05 * ((t - 2.2) / 0.4).hump
+    }
+
+    func expression(at t: Float) -> String? {
+        if t > 0.3 && t < 1.45 { return BuddyExpression.effort }
+        if t >= 1.45 && t < 2.1 { return BuddyExpression.wow }
+        if t >= 2.1 && t < 3.5 { return BuddyExpression.joy }
+        return nil
+    }
+
+    func cues(from: Float, to: Float) -> [BuddyEffectCue] {
+        guard crossed(_snort, from, to) else { return [] }
+        return (0..<9).map { index in
+            let spread = Float(index) / 8 - 0.5
+            return ember(SIMD3(0.06 * spread, 1.02, 0.66), size: 0.1 + 0.04 * Float(index % 3),
+                         push: SIMD3(spread * 1.4, 0.2 * Float(index % 2), 1.4))
+        }
+    }
+}
