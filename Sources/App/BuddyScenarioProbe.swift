@@ -3,7 +3,7 @@ import Metal
 import SceneKit
 
 /// Plays a scripted scene through the real poser off screen and saves frames, to check motion without a window.
-///   DB_SCENE_OUT=/folder DB_SCENE=tour|gestures|look|fly|hold|mood|fall|variety|fairy|bellplume "…/DeskBuddy"
+///   DB_SCENE_OUT=/folder DB_SCENE=tour|gestures|look|fly|hold|mood|fall|variety|fairy|bellplume|meals "…/DeskBuddy"
 /// DB_SKIN=forestFairy or bellplume dresses it in another outfit (the fairy and bellplume scenes wear theirs anyway).
 /// The hold scene shows the icons of the files in DB_HOLD (paths separated by ":"). DB_SCENE_SIZE sets the
 /// picture size in pixels (480). The show-… scenes (show-hello, show-walk, show-jump, show-fall, show-hold,
@@ -373,6 +373,28 @@ final class BuddyScenarioProbe {
             steps.append(Step(label: "work", duration: 7.0, shots: 2, setup: { b, _ in b.activity = BuddyActivity.work }))
             steps.append(Step(label: "celebrate", duration: 2.5, shots: 3, setup: stand, events: gesture(BuddyGestureKind.celebrate)))
             steps.append(Step(label: "deep", duration: 3.5, shots: 1, setup: { b, _ in b.activity = BuddyActivity.deepSleep }))
+            return steps
+        case "meals":
+            // Every dish on every menu, sitting down to eat: two shots of each, holding it and taking a bite.
+            let sit: (inout BuddyBody, Double) -> Void = { b, _ in
+                b.activity = BuddyActivity.sit; b.velocityX = 0; b.velocityY = 0; b.facing = 0; b.x = 0; b.y = 0
+            }
+            var steps: [Step] = []
+            for skin in BuddySkin.all {
+                steps.append(Step(label: "sit-\(skin)", duration: 1.0, shots: 0, setup: sit,
+                                  prepare: { $0.setSkin(skin, animated: false) }))
+                for meal in BuddyMealTime.all {
+                    for food in BuddyMenu.foods(skin: skin, meal: meal) {
+                        let moments: [Double] = food.style == BuddyEatStyle.nibble ? [0.9, 1.5]
+                            : food.style == BuddyEatStyle.sip ? [1.4, 2.9] : [1.2, 1.82]
+                        let events = [BuddyBodyEvent(kind: BuddyBodyEventKind.meal, name: food.id, amount: 0)]
+                            + gesture(BuddyGestureKind.eating(food.style))
+                        steps.append(Step(label: "\(food.id)-hold", duration: moments[0], shots: 1, setup: sit, events: events))
+                        steps.append(Step(label: "\(food.id)-eat", duration: moments[1] - moments[0], shots: 1, setup: sit))
+                        steps.append(Step(label: "\(food.id)-rest", duration: 8.6 - moments[1], shots: 0, setup: sit))
+                    }
+                }
+            }
             return steps
         case "look":
             return [

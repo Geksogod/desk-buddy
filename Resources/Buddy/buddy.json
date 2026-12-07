@@ -494,6 +494,842 @@
    "parent": "armRight",
    "kind": "bone"
   },
+  "food.berryPancakes": {
+   "matrix": [
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    0.7272590915278301,
+    -0.11096955800728803,
+    0.0608142975632696,
+    1.0
+   ],
+   "parent": "handLeft",
+   "kind": "anchor"
+  },
+  "food.sunnyToast": {
+   "matrix": [
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    -0.8308091032272682,
+    -0.030227694273064043,
+    0.08977428246466396,
+    1.0
+   ],
+   "parent": "handRight",
+   "kind": "anchor"
+  },
+  "food.yogurtCup": {
+   "matrix": [
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    0.7272590915278301,
+    -0.11096955800728803,
+    0.0608142975632696,
+    1.0
+   ],
+   "parent": "handLeft",
+   "kind": "anchor"
+  },
+  "food.miniBento": {
+   "matrix": [
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    0.7272590915278301,
+    -0.11096955800728803,
+    0.0608142975632696,
+    1.0
+   ],
+   "parent": "handLeft",
+   "kind": "anchor"
+  },
+  "food.bellTomatoSoup": {
+   "matrix": [
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    -0.8246372499050172,
+    -0.027240285282355003,
+    0.10214293696266212,
+    1.0
+   ],
+   "parent": "handRight",
+   "kind": "anchor"
+  },
+  "food.veggieWrap": {
+   "matrix": [
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    -0.8308091032272682,
+    -0.030227694273064043,
+    0.08977428246466396,
+    1.0
+   ],
+   "parent": "handRight",
+   "kind": "anchor"
+  },
+  "food.appleBunnies": {
+   "matrix": [
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    -0.8308091032272682,
+    -0.030227694273064043,
+    0.08977428246466396,
+    1.0
+   ],
+   "parent": "handRight",
+   "kind": "anchor"
+  },
+  "food.starCrackers": {
+   "matrix": [
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    -0.8308091032272682,
+    -0.030227694273064043,
+    0.08977428246466396,
+    1.0
+   ],
+   "parent": "handRight",
+   "kind": "anchor"
+  },
+  "food.bellCookie": {
+   "matrix": [
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    -0.8308091032272682,
+    -0.030227694273064043,
+    0.08977428246466396,
+    1.0
+   ],
+   "parent": "handRight",
+   "kind": "anchor"
+  },
+  "food.mushroomPasta": {
+   "matrix": [
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    0.7272590915278301,
+    -0.11096955800728803,
+    0.0608142975632696,
+    1.0
+   ],
+   "parent": "handLeft",
+   "kind": "anchor"
+  },
+  "food.salmonRice": {
+   "matrix": [
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    0.7272590915278301,
+    -0.11096955800728803,
+    0.0608142975632696,
+    1.0
+   ],
+   "parent": "handLeft",
+   "kind": "anchor"
+  },
+  "food.pumpkinStew": {
+   "matrix": [
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    0.7272590915278301,
+    -0.11096955800728803,
+    0.0608142975632696,
+    1.0
+   ],
+   "parent": "handLeft",
+   "kind": "anchor"
+  },
+  "food.checkmarkWaffle": {
+   "matrix": [
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    0.7272590915278301,
+    -0.11096955800728803,
+    0.0608142975632696,
+    1.0
+   ],
+   "parent": "handLeft",
+   "kind": "anchor"
+  },
+  "food.eggMuffin": {
+   "matrix": [
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    -0.8308091032272682,
+    -0.030227694273064043,
+    0.08977428246466396,
+    1.0
+   ],
+   "parent": "handRight",
+   "kind": "anchor"
+  },
+  "food.blueberryOats": {
+   "matrix": [
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    0.7272590915278301,
+    -0.11096955800728803,
+    0.0608142975632696,
+    1.0
+   ],
+   "parent": "handLeft",
+   "kind": "anchor"
+  },
+  "food.keyboardSandwich": {
+   "matrix": [
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    -0.8308091032272682,
+    -0.030227694273064043,
+    0.08977428246466396,
+    1.0
+   ],
+   "parent": "handRight",
+   "kind": "anchor"
+  },
+  "food.classicTomatoSoup": {
+   "matrix": [
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    -0.8246372499050172,
+    -0.027240285282355003,
+    0.10214293696266212,
+    1.0
+   ],
+   "parent": "handRight",
+   "kind": "anchor"
+  },
+  "food.rainbowSalad": {
+   "matrix": [
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    0.7272590915278301,
+    -0.11096955800728803,
+    0.0608142975632696,
+    1.0
+   ],
+   "parent": "handLeft",
+   "kind": "anchor"
+  },
+  "food.cursorCookie": {
+   "matrix": [
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    -0.8308091032272682,
+    -0.030227694273064043,
+    0.08977428246466396,
+    1.0
+   ],
+   "parent": "handRight",
+   "kind": "anchor"
+  },
+  "food.appleChips": {
+   "matrix": [
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    -0.8308091032272682,
+    -0.030227694273064043,
+    0.08977428246466396,
+    1.0
+   ],
+   "parent": "handRight",
+   "kind": "anchor"
+  },
+  "food.yogurtBites": {
+   "matrix": [
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    0.7272590915278301,
+    -0.11096955800728803,
+    0.0608142975632696,
+    1.0
+   ],
+   "parent": "handLeft",
+   "kind": "anchor"
+  },
+  "food.bowtiePasta": {
+   "matrix": [
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    0.7272590915278301,
+    -0.11096955800728803,
+    0.0608142975632696,
+    1.0
+   ],
+   "parent": "handLeft",
+   "kind": "anchor"
+  },
+  "food.veggieRiceBowl": {
+   "matrix": [
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    0.7272590915278301,
+    -0.11096955800728803,
+    0.0608142975632696,
+    1.0
+   ],
+   "parent": "handLeft",
+   "kind": "anchor"
+  },
+  "food.potatoGratin": {
+   "matrix": [
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    0.7272590915278301,
+    -0.11096955800728803,
+    0.0608142975632696,
+    1.0
+   ],
+   "parent": "handLeft",
+   "kind": "anchor"
+  },
+  "food.daisyPancakes": {
+   "matrix": [
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    0.7272590915278301,
+    -0.11096955800728803,
+    0.0608142975632696,
+    1.0
+   ],
+   "parent": "handLeft",
+   "kind": "anchor"
+  },
+  "food.bramblePorridge": {
+   "matrix": [
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    0.7272590915278301,
+    -0.11096955800728803,
+    0.0608142975632696,
+    1.0
+   ],
+   "parent": "handLeft",
+   "kind": "anchor"
+  },
+  "food.honeyToast": {
+   "matrix": [
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    -0.8308091032272682,
+    -0.030227694273064043,
+    0.08977428246466396,
+    1.0
+   ],
+   "parent": "handRight",
+   "kind": "anchor"
+  },
+  "food.gardenPeaSoup": {
+   "matrix": [
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    -0.8246372499050172,
+    -0.027240285282355003,
+    0.10214293696266212,
+    1.0
+   ],
+   "parent": "handRight",
+   "kind": "anchor"
+  },
+  "food.leafRavioli": {
+   "matrix": [
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    0.7272590915278301,
+    -0.11096955800728803,
+    0.0608142975632696,
+    1.0
+   ],
+   "parent": "handLeft",
+   "kind": "anchor"
+  },
+  "food.picnicTart": {
+   "matrix": [
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    -0.8308091032272682,
+    -0.030227694273064043,
+    0.08977428246466396,
+    1.0
+   ],
+   "parent": "handRight",
+   "kind": "anchor"
+  },
+  "food.acornBiscuit": {
+   "matrix": [
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    -0.8308091032272682,
+    -0.030227694273064043,
+    0.08977428246466396,
+    1.0
+   ],
+   "parent": "handRight",
+   "kind": "anchor"
+  },
+  "food.berryBasket": {
+   "matrix": [
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    -0.8308091032272682,
+    -0.030227694273064043,
+    0.08977428246466396,
+    1.0
+   ],
+   "parent": "handRight",
+   "kind": "anchor"
+  },
+  "food.flowerCrackers": {
+   "matrix": [
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    -0.8308091032272682,
+    -0.030227694273064043,
+    0.08977428246466396,
+    1.0
+   ],
+   "parent": "handRight",
+   "kind": "anchor"
+  },
+  "food.mushroomPotPie": {
+   "matrix": [
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    0.7272590915278301,
+    -0.11096955800728803,
+    0.0608142975632696,
+    1.0
+   ],
+   "parent": "handLeft",
+   "kind": "anchor"
+  },
+  "food.pumpkinRisotto": {
+   "matrix": [
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    0.7272590915278301,
+    -0.11096955800728803,
+    0.0608142975632696,
+    1.0
+   ],
+   "parent": "handLeft",
+   "kind": "anchor"
+  },
+  "food.rootVegStew": {
+   "matrix": [
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    0.7272590915278301,
+    -0.11096955800728803,
+    0.0608142975632696,
+    1.0
+   ],
+   "parent": "handLeft",
+   "kind": "anchor"
+  },
+  "utensil": {
+   "matrix": [
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    -0.6421097305091554,
+    0.2316045462623122,
+    0.09940719166895565,
+    1.0
+   ],
+   "parent": "handRight",
+   "kind": "anchor"
+  },
+  "bite": {
+   "matrix": [
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    -0.9196930741111271,
+    -0.04600207083050889,
+    0.09034885291234508,
+    1.0
+   ],
+   "parent": "utensil",
+   "kind": "anchor"
+  },
   "laptop": {
    "matrix": [
     1.0,
@@ -2662,6 +3498,2206 @@
    "outfit": null
   },
   {
+   "name": "food.berryPancakes.food",
+   "anchor": "food.berryPancakes",
+   "group": "food.berryPancakes",
+   "shading": "food",
+   "vertexCount": 1240,
+   "triangleCount": 2448,
+   "positions": {
+    "offset": 47185664,
+    "length": 14880
+   },
+   "normals": {
+    "offset": 47200544,
+    "length": 14880
+   },
+   "paint": {
+    "offset": 47215424,
+    "length": 19840
+   },
+   "triangles": {
+    "offset": 47235264,
+    "length": 29376
+   },
+   "outfit": "bellplume"
+  },
+  {
+   "name": "food.berryPancakes.foodGloss",
+   "anchor": "food.berryPancakes",
+   "group": "food.berryPancakes",
+   "shading": "foodGloss",
+   "vertexCount": 800,
+   "triangleCount": 1548,
+   "positions": {
+    "offset": 47264640,
+    "length": 9600
+   },
+   "normals": {
+    "offset": 47274240,
+    "length": 9600
+   },
+   "paint": {
+    "offset": 47283840,
+    "length": 12800
+   },
+   "triangles": {
+    "offset": 47296640,
+    "length": 18576
+   },
+   "outfit": "bellplume"
+  },
+  {
+   "name": "food.sunnyToast.food",
+   "anchor": "food.sunnyToast",
+   "group": "food.sunnyToast",
+   "shading": "food",
+   "vertexCount": 1254,
+   "triangleCount": 2496,
+   "positions": {
+    "offset": 47315216,
+    "length": 15048
+   },
+   "normals": {
+    "offset": 47330272,
+    "length": 15048
+   },
+   "paint": {
+    "offset": 47345328,
+    "length": 20064
+   },
+   "triangles": {
+    "offset": 47365392,
+    "length": 29952
+   },
+   "outfit": "bellplume"
+  },
+  {
+   "name": "food.sunnyToast.foodGloss",
+   "anchor": "food.sunnyToast",
+   "group": "food.sunnyToast",
+   "shading": "foodGloss",
+   "vertexCount": 500,
+   "triangleCount": 992,
+   "positions": {
+    "offset": 47395344,
+    "length": 6000
+   },
+   "normals": {
+    "offset": 47401344,
+    "length": 6000
+   },
+   "paint": {
+    "offset": 47407344,
+    "length": 8000
+   },
+   "triangles": {
+    "offset": 47415344,
+    "length": 11904
+   },
+   "outfit": "bellplume"
+  },
+  {
+   "name": "food.yogurtCup.food",
+   "anchor": "food.yogurtCup",
+   "group": "food.yogurtCup",
+   "shading": "food",
+   "vertexCount": 1403,
+   "triangleCount": 2724,
+   "positions": {
+    "offset": 47427248,
+    "length": 16836
+   },
+   "normals": {
+    "offset": 47444096,
+    "length": 16836
+   },
+   "paint": {
+    "offset": 47460944,
+    "length": 22448
+   },
+   "triangles": {
+    "offset": 47483392,
+    "length": 32688
+   },
+   "outfit": "bellplume"
+  },
+  {
+   "name": "food.yogurtCup.foodGloss",
+   "anchor": "food.yogurtCup",
+   "group": "food.yogurtCup",
+   "shading": "foodGloss",
+   "vertexCount": 877,
+   "triangleCount": 1728,
+   "positions": {
+    "offset": 47516080,
+    "length": 10524
+   },
+   "normals": {
+    "offset": 47526608,
+    "length": 10524
+   },
+   "paint": {
+    "offset": 47537136,
+    "length": 14032
+   },
+   "triangles": {
+    "offset": 47551168,
+    "length": 20736
+   },
+   "outfit": "bellplume"
+  },
+  {
+   "name": "food.miniBento.food",
+   "anchor": "food.miniBento",
+   "group": "food.miniBento",
+   "shading": "food",
+   "vertexCount": 652,
+   "triangleCount": 1280,
+   "positions": {
+    "offset": 47571904,
+    "length": 7824
+   },
+   "normals": {
+    "offset": 47579728,
+    "length": 7824
+   },
+   "paint": {
+    "offset": 47587552,
+    "length": 10432
+   },
+   "triangles": {
+    "offset": 47597984,
+    "length": 15360
+   },
+   "outfit": "bellplume"
+  },
+  {
+   "name": "food.miniBento.foodGloss",
+   "anchor": "food.miniBento",
+   "group": "food.miniBento",
+   "shading": "foodGloss",
+   "vertexCount": 932,
+   "triangleCount": 1848,
+   "positions": {
+    "offset": 47613344,
+    "length": 11184
+   },
+   "normals": {
+    "offset": 47624528,
+    "length": 11184
+   },
+   "paint": {
+    "offset": 47635712,
+    "length": 14912
+   },
+   "triangles": {
+    "offset": 47650624,
+    "length": 22176
+   },
+   "outfit": "bellplume"
+  },
+  {
+   "name": "food.bellTomatoSoup.food",
+   "anchor": "food.bellTomatoSoup",
+   "group": "food.bellTomatoSoup",
+   "shading": "food",
+   "vertexCount": 1207,
+   "triangleCount": 2364,
+   "positions": {
+    "offset": 47672800,
+    "length": 14484
+   },
+   "normals": {
+    "offset": 47687296,
+    "length": 14484
+   },
+   "paint": {
+    "offset": 47701792,
+    "length": 19312
+   },
+   "triangles": {
+    "offset": 47721104,
+    "length": 28368
+   },
+   "outfit": "bellplume"
+  },
+  {
+   "name": "food.bellTomatoSoup.foodGloss",
+   "anchor": "food.bellTomatoSoup",
+   "group": "food.bellTomatoSoup",
+   "shading": "foodGloss",
+   "vertexCount": 660,
+   "triangleCount": 1304,
+   "positions": {
+    "offset": 47749472,
+    "length": 7920
+   },
+   "normals": {
+    "offset": 47757392,
+    "length": 7920
+   },
+   "paint": {
+    "offset": 47765312,
+    "length": 10560
+   },
+   "triangles": {
+    "offset": 47775872,
+    "length": 15648
+   },
+   "outfit": "bellplume"
+  },
+  {
+   "name": "food.veggieWrap.food",
+   "anchor": "food.veggieWrap",
+   "group": "food.veggieWrap",
+   "shading": "food",
+   "vertexCount": 228,
+   "triangleCount": 448,
+   "positions": {
+    "offset": 47791520,
+    "length": 2736
+   },
+   "normals": {
+    "offset": 47794256,
+    "length": 2736
+   },
+   "paint": {
+    "offset": 47796992,
+    "length": 3648
+   },
+   "triangles": {
+    "offset": 47800640,
+    "length": 5376
+   },
+   "outfit": "bellplume"
+  },
+  {
+   "name": "food.appleBunnies.food",
+   "anchor": "food.appleBunnies",
+   "group": "food.appleBunnies",
+   "shading": "food",
+   "vertexCount": 1158,
+   "triangleCount": 2304,
+   "positions": {
+    "offset": 47806016,
+    "length": 13896
+   },
+   "normals": {
+    "offset": 47819920,
+    "length": 13896
+   },
+   "paint": {
+    "offset": 47833824,
+    "length": 18528
+   },
+   "triangles": {
+    "offset": 47852352,
+    "length": 27648
+   },
+   "outfit": "bellplume"
+  },
+  {
+   "name": "food.starCrackers.food",
+   "anchor": "food.starCrackers",
+   "group": "food.starCrackers",
+   "shading": "food",
+   "vertexCount": 482,
+   "triangleCount": 960,
+   "positions": {
+    "offset": 47880000,
+    "length": 5784
+   },
+   "normals": {
+    "offset": 47885792,
+    "length": 5784
+   },
+   "paint": {
+    "offset": 47891584,
+    "length": 7712
+   },
+   "triangles": {
+    "offset": 47899296,
+    "length": 11520
+   },
+   "outfit": "bellplume"
+  },
+  {
+   "name": "food.bellCookie.food",
+   "anchor": "food.bellCookie",
+   "group": "food.bellCookie",
+   "shading": "food",
+   "vertexCount": 690,
+   "triangleCount": 1364,
+   "positions": {
+    "offset": 47910816,
+    "length": 8280
+   },
+   "normals": {
+    "offset": 47919104,
+    "length": 8280
+   },
+   "paint": {
+    "offset": 47927392,
+    "length": 11040
+   },
+   "triangles": {
+    "offset": 47938432,
+    "length": 16368
+   },
+   "outfit": "bellplume"
+  },
+  {
+   "name": "food.bellCookie.foodGloss",
+   "anchor": "food.bellCookie",
+   "group": "food.bellCookie",
+   "shading": "foodGloss",
+   "vertexCount": 600,
+   "triangleCount": 1192,
+   "positions": {
+    "offset": 47954800,
+    "length": 7200
+   },
+   "normals": {
+    "offset": 47962000,
+    "length": 7200
+   },
+   "paint": {
+    "offset": 47969200,
+    "length": 9600
+   },
+   "triangles": {
+    "offset": 47978800,
+    "length": 14304
+   },
+   "outfit": "bellplume"
+  },
+  {
+   "name": "food.mushroomPasta.food",
+   "anchor": "food.mushroomPasta",
+   "group": "food.mushroomPasta",
+   "shading": "food",
+   "vertexCount": 3061,
+   "triangleCount": 5964,
+   "positions": {
+    "offset": 47993104,
+    "length": 36732
+   },
+   "normals": {
+    "offset": 48029840,
+    "length": 36732
+   },
+   "paint": {
+    "offset": 48066576,
+    "length": 48976
+   },
+   "triangles": {
+    "offset": 48115552,
+    "length": 71568
+   },
+   "outfit": "bellplume"
+  },
+  {
+   "name": "food.mushroomPasta.foodGloss",
+   "anchor": "food.mushroomPasta",
+   "group": "food.mushroomPasta",
+   "shading": "foodGloss",
+   "vertexCount": 926,
+   "triangleCount": 1840,
+   "positions": {
+    "offset": 48187120,
+    "length": 11112
+   },
+   "normals": {
+    "offset": 48198240,
+    "length": 11112
+   },
+   "paint": {
+    "offset": 48209360,
+    "length": 14816
+   },
+   "triangles": {
+    "offset": 48224176,
+    "length": 22080
+   },
+   "outfit": "bellplume"
+  },
+  {
+   "name": "food.salmonRice.food",
+   "anchor": "food.salmonRice",
+   "group": "food.salmonRice",
+   "shading": "food",
+   "vertexCount": 1268,
+   "triangleCount": 2464,
+   "positions": {
+    "offset": 48246256,
+    "length": 15216
+   },
+   "normals": {
+    "offset": 48261472,
+    "length": 15216
+   },
+   "paint": {
+    "offset": 48276688,
+    "length": 20288
+   },
+   "triangles": {
+    "offset": 48296976,
+    "length": 29568
+   },
+   "outfit": "bellplume"
+  },
+  {
+   "name": "food.salmonRice.foodGloss",
+   "anchor": "food.salmonRice",
+   "group": "food.salmonRice",
+   "shading": "foodGloss",
+   "vertexCount": 926,
+   "triangleCount": 1840,
+   "positions": {
+    "offset": 48326544,
+    "length": 11112
+   },
+   "normals": {
+    "offset": 48337664,
+    "length": 11112
+   },
+   "paint": {
+    "offset": 48348784,
+    "length": 14816
+   },
+   "triangles": {
+    "offset": 48363600,
+    "length": 22080
+   },
+   "outfit": "bellplume"
+  },
+  {
+   "name": "food.pumpkinStew.food",
+   "anchor": "food.pumpkinStew",
+   "group": "food.pumpkinStew",
+   "shading": "food",
+   "vertexCount": 1527,
+   "triangleCount": 2964,
+   "positions": {
+    "offset": 48385680,
+    "length": 18324
+   },
+   "normals": {
+    "offset": 48404016,
+    "length": 18324
+   },
+   "paint": {
+    "offset": 48422352,
+    "length": 24432
+   },
+   "triangles": {
+    "offset": 48446784,
+    "length": 35568
+   },
+   "outfit": "bellplume"
+  },
+  {
+   "name": "food.pumpkinStew.foodGloss",
+   "anchor": "food.pumpkinStew",
+   "group": "food.pumpkinStew",
+   "shading": "foodGloss",
+   "vertexCount": 1102,
+   "triangleCount": 2192,
+   "positions": {
+    "offset": 48482352,
+    "length": 13224
+   },
+   "normals": {
+    "offset": 48495584,
+    "length": 13224
+   },
+   "paint": {
+    "offset": 48508816,
+    "length": 17632
+   },
+   "triangles": {
+    "offset": 48526448,
+    "length": 26304
+   },
+   "outfit": "bellplume"
+  },
+  {
+   "name": "food.checkmarkWaffle.food",
+   "anchor": "food.checkmarkWaffle",
+   "group": "food.checkmarkWaffle",
+   "shading": "food",
+   "vertexCount": 202,
+   "triangleCount": 392,
+   "positions": {
+    "offset": 48552752,
+    "length": 2424
+   },
+   "normals": {
+    "offset": 48555184,
+    "length": 2424
+   },
+   "paint": {
+    "offset": 48557616,
+    "length": 3232
+   },
+   "triangles": {
+    "offset": 48560848,
+    "length": 4704
+   },
+   "outfit": "classic"
+  },
+  {
+   "name": "food.checkmarkWaffle.foodGloss",
+   "anchor": "food.checkmarkWaffle",
+   "group": "food.checkmarkWaffle",
+   "shading": "foodGloss",
+   "vertexCount": 540,
+   "triangleCount": 1064,
+   "positions": {
+    "offset": 48565552,
+    "length": 6480
+   },
+   "normals": {
+    "offset": 48572032,
+    "length": 6480
+   },
+   "paint": {
+    "offset": 48578512,
+    "length": 8640
+   },
+   "triangles": {
+    "offset": 48587152,
+    "length": 12768
+   },
+   "outfit": "classic"
+  },
+  {
+   "name": "food.eggMuffin.food",
+   "anchor": "food.eggMuffin",
+   "group": "food.eggMuffin",
+   "shading": "food",
+   "vertexCount": 920,
+   "triangleCount": 1784,
+   "positions": {
+    "offset": 48599920,
+    "length": 11040
+   },
+   "normals": {
+    "offset": 48610960,
+    "length": 11040
+   },
+   "paint": {
+    "offset": 48622000,
+    "length": 14720
+   },
+   "triangles": {
+    "offset": 48636720,
+    "length": 21408
+   },
+   "outfit": "classic"
+  },
+  {
+   "name": "food.eggMuffin.foodGloss",
+   "anchor": "food.eggMuffin",
+   "group": "food.eggMuffin",
+   "shading": "foodGloss",
+   "vertexCount": 82,
+   "triangleCount": 156,
+   "positions": {
+    "offset": 48658128,
+    "length": 984
+   },
+   "normals": {
+    "offset": 48659120,
+    "length": 984
+   },
+   "paint": {
+    "offset": 48660112,
+    "length": 1312
+   },
+   "triangles": {
+    "offset": 48661424,
+    "length": 1872
+   },
+   "outfit": "classic"
+  },
+  {
+   "name": "food.blueberryOats.food",
+   "anchor": "food.blueberryOats",
+   "group": "food.blueberryOats",
+   "shading": "food",
+   "vertexCount": 1025,
+   "triangleCount": 2004,
+   "positions": {
+    "offset": 48663296,
+    "length": 12300
+   },
+   "normals": {
+    "offset": 48675600,
+    "length": 12300
+   },
+   "paint": {
+    "offset": 48687904,
+    "length": 16400
+   },
+   "triangles": {
+    "offset": 48704304,
+    "length": 24048
+   },
+   "outfit": "classic"
+  },
+  {
+   "name": "food.blueberryOats.foodGloss",
+   "anchor": "food.blueberryOats",
+   "group": "food.blueberryOats",
+   "shading": "foodGloss",
+   "vertexCount": 902,
+   "triangleCount": 1776,
+   "positions": {
+    "offset": 48728352,
+    "length": 10824
+   },
+   "normals": {
+    "offset": 48739184,
+    "length": 10824
+   },
+   "paint": {
+    "offset": 48750016,
+    "length": 14432
+   },
+   "triangles": {
+    "offset": 48764448,
+    "length": 21312
+   },
+   "outfit": "classic"
+  },
+  {
+   "name": "food.keyboardSandwich.food",
+   "anchor": "food.keyboardSandwich",
+   "group": "food.keyboardSandwich",
+   "shading": "food",
+   "vertexCount": 668,
+   "triangleCount": 1316,
+   "positions": {
+    "offset": 48785760,
+    "length": 8016
+   },
+   "normals": {
+    "offset": 48793776,
+    "length": 8016
+   },
+   "paint": {
+    "offset": 48801792,
+    "length": 10688
+   },
+   "triangles": {
+    "offset": 48812480,
+    "length": 15792
+   },
+   "outfit": "classic"
+  },
+  {
+   "name": "food.classicTomatoSoup.food",
+   "anchor": "food.classicTomatoSoup",
+   "group": "food.classicTomatoSoup",
+   "shading": "food",
+   "vertexCount": 1227,
+   "triangleCount": 2400,
+   "positions": {
+    "offset": 48828272,
+    "length": 14724
+   },
+   "normals": {
+    "offset": 48843008,
+    "length": 14724
+   },
+   "paint": {
+    "offset": 48857744,
+    "length": 19632
+   },
+   "triangles": {
+    "offset": 48877376,
+    "length": 28800
+   },
+   "outfit": "classic"
+  },
+  {
+   "name": "food.classicTomatoSoup.foodGloss",
+   "anchor": "food.classicTomatoSoup",
+   "group": "food.classicTomatoSoup",
+   "shading": "foodGloss",
+   "vertexCount": 536,
+   "triangleCount": 1064,
+   "positions": {
+    "offset": 48906176,
+    "length": 6432
+   },
+   "normals": {
+    "offset": 48912608,
+    "length": 6432
+   },
+   "paint": {
+    "offset": 48919040,
+    "length": 8576
+   },
+   "triangles": {
+    "offset": 48927616,
+    "length": 12768
+   },
+   "outfit": "classic"
+  },
+  {
+   "name": "food.rainbowSalad.food",
+   "anchor": "food.rainbowSalad",
+   "group": "food.rainbowSalad",
+   "shading": "food",
+   "vertexCount": 5195,
+   "triangleCount": 10252,
+   "positions": {
+    "offset": 48940384,
+    "length": 62340
+   },
+   "normals": {
+    "offset": 49002736,
+    "length": 62340
+   },
+   "paint": {
+    "offset": 49065088,
+    "length": 83120
+   },
+   "triangles": {
+    "offset": 49148208,
+    "length": 123024
+   },
+   "outfit": "classic"
+  },
+  {
+   "name": "food.rainbowSalad.foodGloss",
+   "anchor": "food.rainbowSalad",
+   "group": "food.rainbowSalad",
+   "shading": "foodGloss",
+   "vertexCount": 974,
+   "triangleCount": 1936,
+   "positions": {
+    "offset": 49271232,
+    "length": 11688
+   },
+   "normals": {
+    "offset": 49282928,
+    "length": 11688
+   },
+   "paint": {
+    "offset": 49294624,
+    "length": 15584
+   },
+   "triangles": {
+    "offset": 49310208,
+    "length": 23232
+   },
+   "outfit": "classic"
+  },
+  {
+   "name": "food.cursorCookie.food",
+   "anchor": "food.cursorCookie",
+   "group": "food.cursorCookie",
+   "shading": "food",
+   "vertexCount": 562,
+   "triangleCount": 1120,
+   "positions": {
+    "offset": 49333440,
+    "length": 6744
+   },
+   "normals": {
+    "offset": 49340192,
+    "length": 6744
+   },
+   "paint": {
+    "offset": 49346944,
+    "length": 8992
+   },
+   "triangles": {
+    "offset": 49355936,
+    "length": 13440
+   },
+   "outfit": "classic"
+  },
+  {
+   "name": "food.cursorCookie.foodGloss",
+   "anchor": "food.cursorCookie",
+   "group": "food.cursorCookie",
+   "shading": "foodGloss",
+   "vertexCount": 562,
+   "triangleCount": 1120,
+   "positions": {
+    "offset": 49369376,
+    "length": 6744
+   },
+   "normals": {
+    "offset": 49376128,
+    "length": 6744
+   },
+   "paint": {
+    "offset": 49382880,
+    "length": 8992
+   },
+   "triangles": {
+    "offset": 49391872,
+    "length": 13440
+   },
+   "outfit": "classic"
+  },
+  {
+   "name": "food.appleChips.food",
+   "anchor": "food.appleChips",
+   "group": "food.appleChips",
+   "shading": "food",
+   "vertexCount": 386,
+   "triangleCount": 768,
+   "positions": {
+    "offset": 49405312,
+    "length": 4632
+   },
+   "normals": {
+    "offset": 49409952,
+    "length": 4632
+   },
+   "paint": {
+    "offset": 49414592,
+    "length": 6176
+   },
+   "triangles": {
+    "offset": 49420768,
+    "length": 9216
+   },
+   "outfit": "classic"
+  },
+  {
+   "name": "food.yogurtBites.food",
+   "anchor": "food.yogurtBites",
+   "group": "food.yogurtBites",
+   "shading": "food",
+   "vertexCount": 1648,
+   "triangleCount": 3264,
+   "positions": {
+    "offset": 49429984,
+    "length": 19776
+   },
+   "normals": {
+    "offset": 49449760,
+    "length": 19776
+   },
+   "paint": {
+    "offset": 49469536,
+    "length": 26368
+   },
+   "triangles": {
+    "offset": 49495904,
+    "length": 39168
+   },
+   "outfit": "classic"
+  },
+  {
+   "name": "food.yogurtBites.foodGloss",
+   "anchor": "food.yogurtBites",
+   "group": "food.yogurtBites",
+   "shading": "foodGloss",
+   "vertexCount": 570,
+   "triangleCount": 1128,
+   "positions": {
+    "offset": 49535072,
+    "length": 6840
+   },
+   "normals": {
+    "offset": 49541920,
+    "length": 6840
+   },
+   "paint": {
+    "offset": 49548768,
+    "length": 9120
+   },
+   "triangles": {
+    "offset": 49557888,
+    "length": 13536
+   },
+   "outfit": "classic"
+  },
+  {
+   "name": "food.bowtiePasta.food",
+   "anchor": "food.bowtiePasta",
+   "group": "food.bowtiePasta",
+   "shading": "food",
+   "vertexCount": 3317,
+   "triangleCount": 6516,
+   "positions": {
+    "offset": 49571424,
+    "length": 39804
+   },
+   "normals": {
+    "offset": 49611232,
+    "length": 39804
+   },
+   "paint": {
+    "offset": 49651040,
+    "length": 53072
+   },
+   "triangles": {
+    "offset": 49704112,
+    "length": 78192
+   },
+   "outfit": "classic"
+  },
+  {
+   "name": "food.bowtiePasta.foodGloss",
+   "anchor": "food.bowtiePasta",
+   "group": "food.bowtiePasta",
+   "shading": "foodGloss",
+   "vertexCount": 1060,
+   "triangleCount": 2104,
+   "positions": {
+    "offset": 49782304,
+    "length": 12720
+   },
+   "normals": {
+    "offset": 49795024,
+    "length": 12720
+   },
+   "paint": {
+    "offset": 49807744,
+    "length": 16960
+   },
+   "triangles": {
+    "offset": 49824704,
+    "length": 25248
+   },
+   "outfit": "classic"
+  },
+  {
+   "name": "food.veggieRiceBowl.food",
+   "anchor": "food.veggieRiceBowl",
+   "group": "food.veggieRiceBowl",
+   "shading": "food",
+   "vertexCount": 1918,
+   "triangleCount": 3780,
+   "positions": {
+    "offset": 49849952,
+    "length": 23016
+   },
+   "normals": {
+    "offset": 49872976,
+    "length": 23016
+   },
+   "paint": {
+    "offset": 49896000,
+    "length": 30688
+   },
+   "triangles": {
+    "offset": 49926688,
+    "length": 45360
+   },
+   "outfit": "classic"
+  },
+  {
+   "name": "food.veggieRiceBowl.foodGloss",
+   "anchor": "food.veggieRiceBowl",
+   "group": "food.veggieRiceBowl",
+   "shading": "foodGloss",
+   "vertexCount": 802,
+   "triangleCount": 1600,
+   "positions": {
+    "offset": 49972048,
+    "length": 9624
+   },
+   "normals": {
+    "offset": 49981680,
+    "length": 9624
+   },
+   "paint": {
+    "offset": 49991312,
+    "length": 12832
+   },
+   "triangles": {
+    "offset": 50004144,
+    "length": 19200
+   },
+   "outfit": "classic"
+  },
+  {
+   "name": "food.potatoGratin.food",
+   "anchor": "food.potatoGratin",
+   "group": "food.potatoGratin",
+   "shading": "food",
+   "vertexCount": 273,
+   "triangleCount": 504,
+   "positions": {
+    "offset": 50023344,
+    "length": 3276
+   },
+   "normals": {
+    "offset": 50026624,
+    "length": 3276
+   },
+   "paint": {
+    "offset": 50029904,
+    "length": 4368
+   },
+   "triangles": {
+    "offset": 50034272,
+    "length": 6048
+   },
+   "outfit": "classic"
+  },
+  {
+   "name": "food.potatoGratin.foodGloss",
+   "anchor": "food.potatoGratin",
+   "group": "food.potatoGratin",
+   "shading": "foodGloss",
+   "vertexCount": 722,
+   "triangleCount": 1440,
+   "positions": {
+    "offset": 50040320,
+    "length": 8664
+   },
+   "normals": {
+    "offset": 50048992,
+    "length": 8664
+   },
+   "paint": {
+    "offset": 50057664,
+    "length": 11552
+   },
+   "triangles": {
+    "offset": 50069216,
+    "length": 17280
+   },
+   "outfit": "classic"
+  },
+  {
+   "name": "food.daisyPancakes.food",
+   "anchor": "food.daisyPancakes",
+   "group": "food.daisyPancakes",
+   "shading": "food",
+   "vertexCount": 1708,
+   "triangleCount": 3364,
+   "positions": {
+    "offset": 50086496,
+    "length": 20496
+   },
+   "normals": {
+    "offset": 50106992,
+    "length": 20496
+   },
+   "paint": {
+    "offset": 50127488,
+    "length": 27328
+   },
+   "triangles": {
+    "offset": 50154816,
+    "length": 40368
+   },
+   "outfit": "forestFairy"
+  },
+  {
+   "name": "food.daisyPancakes.foodGloss",
+   "anchor": "food.daisyPancakes",
+   "group": "food.daisyPancakes",
+   "shading": "foodGloss",
+   "vertexCount": 199,
+   "triangleCount": 364,
+   "positions": {
+    "offset": 50195184,
+    "length": 2388
+   },
+   "normals": {
+    "offset": 50197584,
+    "length": 2388
+   },
+   "paint": {
+    "offset": 50199984,
+    "length": 3184
+   },
+   "triangles": {
+    "offset": 50203168,
+    "length": 4368
+   },
+   "outfit": "forestFairy"
+  },
+  {
+   "name": "food.bramblePorridge.food",
+   "anchor": "food.bramblePorridge",
+   "group": "food.bramblePorridge",
+   "shading": "food",
+   "vertexCount": 3957,
+   "triangleCount": 7804,
+   "positions": {
+    "offset": 50207536,
+    "length": 47484
+   },
+   "normals": {
+    "offset": 50255024,
+    "length": 47484
+   },
+   "paint": {
+    "offset": 50302512,
+    "length": 63312
+   },
+   "triangles": {
+    "offset": 50365824,
+    "length": 93648
+   },
+   "outfit": "forestFairy"
+  },
+  {
+   "name": "food.bramblePorridge.foodGloss",
+   "anchor": "food.bramblePorridge",
+   "group": "food.bramblePorridge",
+   "shading": "foodGloss",
+   "vertexCount": 918,
+   "triangleCount": 1728,
+   "positions": {
+    "offset": 50459472,
+    "length": 11016
+   },
+   "normals": {
+    "offset": 50470496,
+    "length": 11016
+   },
+   "paint": {
+    "offset": 50481520,
+    "length": 14688
+   },
+   "triangles": {
+    "offset": 50496208,
+    "length": 20736
+   },
+   "outfit": "forestFairy"
+  },
+  {
+   "name": "food.honeyToast.food",
+   "anchor": "food.honeyToast",
+   "group": "food.honeyToast",
+   "shading": "food",
+   "vertexCount": 324,
+   "triangleCount": 640,
+   "positions": {
+    "offset": 50516944,
+    "length": 3888
+   },
+   "normals": {
+    "offset": 50520832,
+    "length": 3888
+   },
+   "paint": {
+    "offset": 50524720,
+    "length": 5184
+   },
+   "triangles": {
+    "offset": 50529904,
+    "length": 7680
+   },
+   "outfit": "forestFairy"
+  },
+  {
+   "name": "food.honeyToast.foodGloss",
+   "anchor": "food.honeyToast",
+   "group": "food.honeyToast",
+   "shading": "foodGloss",
+   "vertexCount": 170,
+   "triangleCount": 336,
+   "positions": {
+    "offset": 50537584,
+    "length": 2040
+   },
+   "normals": {
+    "offset": 50539632,
+    "length": 2040
+   },
+   "paint": {
+    "offset": 50541680,
+    "length": 2720
+   },
+   "triangles": {
+    "offset": 50544400,
+    "length": 4032
+   },
+   "outfit": "forestFairy"
+  },
+  {
+   "name": "food.gardenPeaSoup.food",
+   "anchor": "food.gardenPeaSoup",
+   "group": "food.gardenPeaSoup",
+   "shading": "food",
+   "vertexCount": 835,
+   "triangleCount": 1584,
+   "positions": {
+    "offset": 50548432,
+    "length": 10020
+   },
+   "normals": {
+    "offset": 50558464,
+    "length": 10020
+   },
+   "paint": {
+    "offset": 50568496,
+    "length": 13360
+   },
+   "triangles": {
+    "offset": 50581856,
+    "length": 19008
+   },
+   "outfit": "forestFairy"
+  },
+  {
+   "name": "food.gardenPeaSoup.foodGloss",
+   "anchor": "food.gardenPeaSoup",
+   "group": "food.gardenPeaSoup",
+   "shading": "foodGloss",
+   "vertexCount": 536,
+   "triangleCount": 1064,
+   "positions": {
+    "offset": 50600864,
+    "length": 6432
+   },
+   "normals": {
+    "offset": 50607296,
+    "length": 6432
+   },
+   "paint": {
+    "offset": 50613728,
+    "length": 8576
+   },
+   "triangles": {
+    "offset": 50622304,
+    "length": 12768
+   },
+   "outfit": "forestFairy"
+  },
+  {
+   "name": "food.leafRavioli.food",
+   "anchor": "food.leafRavioli",
+   "group": "food.leafRavioli",
+   "shading": "food",
+   "vertexCount": 1772,
+   "triangleCount": 3520,
+   "positions": {
+    "offset": 50635072,
+    "length": 21264
+   },
+   "normals": {
+    "offset": 50656336,
+    "length": 21264
+   },
+   "paint": {
+    "offset": 50677600,
+    "length": 28352
+   },
+   "triangles": {
+    "offset": 50705952,
+    "length": 42240
+   },
+   "outfit": "forestFairy"
+  },
+  {
+   "name": "food.picnicTart.food",
+   "anchor": "food.picnicTart",
+   "group": "food.picnicTart",
+   "shading": "food",
+   "vertexCount": 1048,
+   "triangleCount": 2020,
+   "positions": {
+    "offset": 50748192,
+    "length": 12576
+   },
+   "normals": {
+    "offset": 50760768,
+    "length": 12576
+   },
+   "paint": {
+    "offset": 50773344,
+    "length": 16768
+   },
+   "triangles": {
+    "offset": 50790112,
+    "length": 24240
+   },
+   "outfit": "forestFairy"
+  },
+  {
+   "name": "food.picnicTart.foodGloss",
+   "anchor": "food.picnicTart",
+   "group": "food.picnicTart",
+   "shading": "foodGloss",
+   "vertexCount": 552,
+   "triangleCount": 1080,
+   "positions": {
+    "offset": 50814352,
+    "length": 6624
+   },
+   "normals": {
+    "offset": 50820976,
+    "length": 6624
+   },
+   "paint": {
+    "offset": 50827600,
+    "length": 8832
+   },
+   "triangles": {
+    "offset": 50836432,
+    "length": 12960
+   },
+   "outfit": "forestFairy"
+  },
+  {
+   "name": "food.acornBiscuit.food",
+   "anchor": "food.acornBiscuit",
+   "group": "food.acornBiscuit",
+   "shading": "food",
+   "vertexCount": 242,
+   "triangleCount": 476,
+   "positions": {
+    "offset": 50849392,
+    "length": 2904
+   },
+   "normals": {
+    "offset": 50852304,
+    "length": 2904
+   },
+   "paint": {
+    "offset": 50855216,
+    "length": 3872
+   },
+   "triangles": {
+    "offset": 50859088,
+    "length": 5712
+   },
+   "outfit": "forestFairy"
+  },
+  {
+   "name": "food.acornBiscuit.foodGloss",
+   "anchor": "food.acornBiscuit",
+   "group": "food.acornBiscuit",
+   "shading": "foodGloss",
+   "vertexCount": 114,
+   "triangleCount": 224,
+   "positions": {
+    "offset": 50864800,
+    "length": 1368
+   },
+   "normals": {
+    "offset": 50866176,
+    "length": 1368
+   },
+   "paint": {
+    "offset": 50867552,
+    "length": 1824
+   },
+   "triangles": {
+    "offset": 50869376,
+    "length": 2688
+   },
+   "outfit": "forestFairy"
+  },
+  {
+   "name": "food.berryBasket.food",
+   "anchor": "food.berryBasket",
+   "group": "food.berryBasket",
+   "shading": "food",
+   "vertexCount": 1236,
+   "triangleCount": 2432,
+   "positions": {
+    "offset": 50872064,
+    "length": 14832
+   },
+   "normals": {
+    "offset": 50886896,
+    "length": 14832
+   },
+   "paint": {
+    "offset": 50901728,
+    "length": 19776
+   },
+   "triangles": {
+    "offset": 50921504,
+    "length": 29184
+   },
+   "outfit": "forestFairy"
+  },
+  {
+   "name": "food.berryBasket.foodGloss",
+   "anchor": "food.berryBasket",
+   "group": "food.berryBasket",
+   "shading": "foodGloss",
+   "vertexCount": 1164,
+   "triangleCount": 2232,
+   "positions": {
+    "offset": 50950688,
+    "length": 13968
+   },
+   "normals": {
+    "offset": 50964656,
+    "length": 13968
+   },
+   "paint": {
+    "offset": 50978624,
+    "length": 18624
+   },
+   "triangles": {
+    "offset": 50997248,
+    "length": 26784
+   },
+   "outfit": "forestFairy"
+  },
+  {
+   "name": "food.flowerCrackers.food",
+   "anchor": "food.flowerCrackers",
+   "group": "food.flowerCrackers",
+   "shading": "food",
+   "vertexCount": 578,
+   "triangleCount": 1152,
+   "positions": {
+    "offset": 51024032,
+    "length": 6936
+   },
+   "normals": {
+    "offset": 51030976,
+    "length": 6936
+   },
+   "paint": {
+    "offset": 51037920,
+    "length": 9248
+   },
+   "triangles": {
+    "offset": 51047168,
+    "length": 13824
+   },
+   "outfit": "forestFairy"
+  },
+  {
+   "name": "food.mushroomPotPie.food",
+   "anchor": "food.mushroomPotPie",
+   "group": "food.mushroomPotPie",
+   "shading": "food",
+   "vertexCount": 1994,
+   "triangleCount": 3888,
+   "positions": {
+    "offset": 51060992,
+    "length": 23928
+   },
+   "normals": {
+    "offset": 51084928,
+    "length": 23928
+   },
+   "paint": {
+    "offset": 51108864,
+    "length": 31904
+   },
+   "triangles": {
+    "offset": 51140768,
+    "length": 46656
+   },
+   "outfit": "forestFairy"
+  },
+  {
+   "name": "food.mushroomPotPie.foodGloss",
+   "anchor": "food.mushroomPotPie",
+   "group": "food.mushroomPotPie",
+   "shading": "foodGloss",
+   "vertexCount": 722,
+   "triangleCount": 1440,
+   "positions": {
+    "offset": 51187424,
+    "length": 8664
+   },
+   "normals": {
+    "offset": 51196096,
+    "length": 8664
+   },
+   "paint": {
+    "offset": 51204768,
+    "length": 11552
+   },
+   "triangles": {
+    "offset": 51216320,
+    "length": 17280
+   },
+   "outfit": "forestFairy"
+  },
+  {
+   "name": "food.pumpkinRisotto.food",
+   "anchor": "food.pumpkinRisotto",
+   "group": "food.pumpkinRisotto",
+   "shading": "food",
+   "vertexCount": 4729,
+   "triangleCount": 9364,
+   "positions": {
+    "offset": 51233600,
+    "length": 56748
+   },
+   "normals": {
+    "offset": 51290352,
+    "length": 56748
+   },
+   "paint": {
+    "offset": 51347104,
+    "length": 75664
+   },
+   "triangles": {
+    "offset": 51422768,
+    "length": 112368
+   },
+   "outfit": "forestFairy"
+  },
+  {
+   "name": "food.rootVegStew.food",
+   "anchor": "food.rootVegStew",
+   "group": "food.rootVegStew",
+   "shading": "food",
+   "vertexCount": 5147,
+   "triangleCount": 10196,
+   "positions": {
+    "offset": 51535136,
+    "length": 61764
+   },
+   "normals": {
+    "offset": 51596912,
+    "length": 61764
+   },
+   "paint": {
+    "offset": 51658688,
+    "length": 82352
+   },
+   "triangles": {
+    "offset": 51741040,
+    "length": 122352
+   },
+   "outfit": "forestFairy"
+  },
+  {
+   "name": "fork.bellplume.foodGloss",
+   "anchor": "utensil",
+   "group": "fork.bellplume",
+   "shading": "foodGloss",
+   "vertexCount": 240,
+   "triangleCount": 456,
+   "positions": {
+    "offset": 51863392,
+    "length": 2880
+   },
+   "normals": {
+    "offset": 51866272,
+    "length": 2880
+   },
+   "paint": {
+    "offset": 51869152,
+    "length": 3840
+   },
+   "triangles": {
+    "offset": 51872992,
+    "length": 5472
+   },
+   "outfit": "bellplume"
+  },
+  {
+   "name": "spoon.bellplume.foodGloss",
+   "anchor": "utensil",
+   "group": "spoon.bellplume",
+   "shading": "foodGloss",
+   "vertexCount": 136,
+   "triangleCount": 264,
+   "positions": {
+    "offset": 51878464,
+    "length": 1632
+   },
+   "normals": {
+    "offset": 51880096,
+    "length": 1632
+   },
+   "paint": {
+    "offset": 51881728,
+    "length": 2176
+   },
+   "triangles": {
+    "offset": 51883904,
+    "length": 3168
+   },
+   "outfit": "bellplume"
+  },
+  {
+   "name": "fork.classic.foodGloss",
+   "anchor": "utensil",
+   "group": "fork.classic",
+   "shading": "foodGloss",
+   "vertexCount": 240,
+   "triangleCount": 456,
+   "positions": {
+    "offset": 51887072,
+    "length": 2880
+   },
+   "normals": {
+    "offset": 51889952,
+    "length": 2880
+   },
+   "paint": {
+    "offset": 51892832,
+    "length": 3840
+   },
+   "triangles": {
+    "offset": 51896672,
+    "length": 5472
+   },
+   "outfit": "classic"
+  },
+  {
+   "name": "spoon.classic.foodGloss",
+   "anchor": "utensil",
+   "group": "spoon.classic",
+   "shading": "foodGloss",
+   "vertexCount": 136,
+   "triangleCount": 264,
+   "positions": {
+    "offset": 51902144,
+    "length": 1632
+   },
+   "normals": {
+    "offset": 51903776,
+    "length": 1632
+   },
+   "paint": {
+    "offset": 51905408,
+    "length": 2176
+   },
+   "triangles": {
+    "offset": 51907584,
+    "length": 3168
+   },
+   "outfit": "classic"
+  },
+  {
+   "name": "fork.forestFairy.food",
+   "anchor": "utensil",
+   "group": "fork.forestFairy",
+   "shading": "food",
+   "vertexCount": 240,
+   "triangleCount": 456,
+   "positions": {
+    "offset": 51910752,
+    "length": 2880
+   },
+   "normals": {
+    "offset": 51913632,
+    "length": 2880
+   },
+   "paint": {
+    "offset": 51916512,
+    "length": 3840
+   },
+   "triangles": {
+    "offset": 51920352,
+    "length": 5472
+   },
+   "outfit": "forestFairy"
+  },
+  {
+   "name": "spoon.forestFairy.food",
+   "anchor": "utensil",
+   "group": "spoon.forestFairy",
+   "shading": "food",
+   "vertexCount": 136,
+   "triangleCount": 264,
+   "positions": {
+    "offset": 51925824,
+    "length": 1632
+   },
+   "normals": {
+    "offset": 51927456,
+    "length": 1632
+   },
+   "paint": {
+    "offset": 51929088,
+    "length": 2176
+   },
+   "triangles": {
+    "offset": 51931264,
+    "length": 3168
+   },
+   "outfit": "forestFairy"
+  },
+  {
+   "name": "bite.berryPancakes.food",
+   "anchor": "bite",
+   "group": "bite.berryPancakes",
+   "shading": "food",
+   "vertexCount": 162,
+   "triangleCount": 320,
+   "positions": {
+    "offset": 51934432,
+    "length": 1944
+   },
+   "normals": {
+    "offset": 51936384,
+    "length": 1944
+   },
+   "paint": {
+    "offset": 51938336,
+    "length": 2592
+   },
+   "triangles": {
+    "offset": 51940928,
+    "length": 3840
+   },
+   "outfit": "bellplume"
+  },
+  {
+   "name": "bite.yogurtCup.food",
+   "anchor": "bite",
+   "group": "bite.yogurtCup",
+   "shading": "food",
+   "vertexCount": 74,
+   "triangleCount": 144,
+   "positions": {
+    "offset": 51944768,
+    "length": 888
+   },
+   "normals": {
+    "offset": 51945664,
+    "length": 888
+   },
+   "paint": {
+    "offset": 51946560,
+    "length": 1184
+   },
+   "triangles": {
+    "offset": 51947744,
+    "length": 1728
+   },
+   "outfit": "bellplume"
+  },
+  {
+   "name": "bite.miniBento.food",
+   "anchor": "bite",
+   "group": "bite.miniBento",
+   "shading": "food",
+   "vertexCount": 74,
+   "triangleCount": 144,
+   "positions": {
+    "offset": 51949472,
+    "length": 888
+   },
+   "normals": {
+    "offset": 51950368,
+    "length": 888
+   },
+   "paint": {
+    "offset": 51951264,
+    "length": 1184
+   },
+   "triangles": {
+    "offset": 51952448,
+    "length": 1728
+   },
+   "outfit": "bellplume"
+  },
+  {
+   "name": "bite.mushroomPasta.food",
+   "anchor": "bite",
+   "group": "bite.mushroomPasta",
+   "shading": "food",
+   "vertexCount": 216,
+   "triangleCount": 432,
+   "positions": {
+    "offset": 51954176,
+    "length": 2592
+   },
+   "normals": {
+    "offset": 51956768,
+    "length": 2592
+   },
+   "paint": {
+    "offset": 51959360,
+    "length": 3456
+   },
+   "triangles": {
+    "offset": 51962816,
+    "length": 5184
+   },
+   "outfit": "bellplume"
+  },
+  {
+   "name": "bite.salmonRice.food",
+   "anchor": "bite",
+   "group": "bite.salmonRice",
+   "shading": "food",
+   "vertexCount": 74,
+   "triangleCount": 144,
+   "positions": {
+    "offset": 51968000,
+    "length": 888
+   },
+   "normals": {
+    "offset": 51968896,
+    "length": 888
+   },
+   "paint": {
+    "offset": 51969792,
+    "length": 1184
+   },
+   "triangles": {
+    "offset": 51970976,
+    "length": 1728
+   },
+   "outfit": "bellplume"
+  },
+  {
+   "name": "bite.pumpkinStew.food",
+   "anchor": "bite",
+   "group": "bite.pumpkinStew",
+   "shading": "food",
+   "vertexCount": 74,
+   "triangleCount": 144,
+   "positions": {
+    "offset": 51972704,
+    "length": 888
+   },
+   "normals": {
+    "offset": 51973600,
+    "length": 888
+   },
+   "paint": {
+    "offset": 51974496,
+    "length": 1184
+   },
+   "triangles": {
+    "offset": 51975680,
+    "length": 1728
+   },
+   "outfit": "bellplume"
+  },
+  {
+   "name": "bite.checkmarkWaffle.food",
+   "anchor": "bite",
+   "group": "bite.checkmarkWaffle",
+   "shading": "food",
+   "vertexCount": 162,
+   "triangleCount": 320,
+   "positions": {
+    "offset": 51977408,
+    "length": 1944
+   },
+   "normals": {
+    "offset": 51979360,
+    "length": 1944
+   },
+   "paint": {
+    "offset": 51981312,
+    "length": 2592
+   },
+   "triangles": {
+    "offset": 51983904,
+    "length": 3840
+   },
+   "outfit": "classic"
+  },
+  {
+   "name": "bite.blueberryOats.food",
+   "anchor": "bite",
+   "group": "bite.blueberryOats",
+   "shading": "food",
+   "vertexCount": 74,
+   "triangleCount": 144,
+   "positions": {
+    "offset": 51987744,
+    "length": 888
+   },
+   "normals": {
+    "offset": 51988640,
+    "length": 888
+   },
+   "paint": {
+    "offset": 51989536,
+    "length": 1184
+   },
+   "triangles": {
+    "offset": 51990720,
+    "length": 1728
+   },
+   "outfit": "classic"
+  },
+  {
+   "name": "bite.rainbowSalad.food",
+   "anchor": "bite",
+   "group": "bite.rainbowSalad",
+   "shading": "food",
+   "vertexCount": 74,
+   "triangleCount": 144,
+   "positions": {
+    "offset": 51992448,
+    "length": 888
+   },
+   "normals": {
+    "offset": 51993344,
+    "length": 888
+   },
+   "paint": {
+    "offset": 51994240,
+    "length": 1184
+   },
+   "triangles": {
+    "offset": 51995424,
+    "length": 1728
+   },
+   "outfit": "classic"
+  },
+  {
+   "name": "bite.yogurtBites.food",
+   "anchor": "bite",
+   "group": "bite.yogurtBites",
+   "shading": "food",
+   "vertexCount": 74,
+   "triangleCount": 144,
+   "positions": {
+    "offset": 51997152,
+    "length": 888
+   },
+   "normals": {
+    "offset": 51998048,
+    "length": 888
+   },
+   "paint": {
+    "offset": 51998944,
+    "length": 1184
+   },
+   "triangles": {
+    "offset": 52000128,
+    "length": 1728
+   },
+   "outfit": "classic"
+  },
+  {
+   "name": "bite.bowtiePasta.food",
+   "anchor": "bite",
+   "group": "bite.bowtiePasta",
+   "shading": "food",
+   "vertexCount": 216,
+   "triangleCount": 432,
+   "positions": {
+    "offset": 52001856,
+    "length": 2592
+   },
+   "normals": {
+    "offset": 52004448,
+    "length": 2592
+   },
+   "paint": {
+    "offset": 52007040,
+    "length": 3456
+   },
+   "triangles": {
+    "offset": 52010496,
+    "length": 5184
+   },
+   "outfit": "classic"
+  },
+  {
+   "name": "bite.veggieRiceBowl.food",
+   "anchor": "bite",
+   "group": "bite.veggieRiceBowl",
+   "shading": "food",
+   "vertexCount": 74,
+   "triangleCount": 144,
+   "positions": {
+    "offset": 52015680,
+    "length": 888
+   },
+   "normals": {
+    "offset": 52016576,
+    "length": 888
+   },
+   "paint": {
+    "offset": 52017472,
+    "length": 1184
+   },
+   "triangles": {
+    "offset": 52018656,
+    "length": 1728
+   },
+   "outfit": "classic"
+  },
+  {
+   "name": "bite.potatoGratin.food",
+   "anchor": "bite",
+   "group": "bite.potatoGratin",
+   "shading": "food",
+   "vertexCount": 74,
+   "triangleCount": 144,
+   "positions": {
+    "offset": 52020384,
+    "length": 888
+   },
+   "normals": {
+    "offset": 52021280,
+    "length": 888
+   },
+   "paint": {
+    "offset": 52022176,
+    "length": 1184
+   },
+   "triangles": {
+    "offset": 52023360,
+    "length": 1728
+   },
+   "outfit": "classic"
+  },
+  {
+   "name": "bite.daisyPancakes.food",
+   "anchor": "bite",
+   "group": "bite.daisyPancakes",
+   "shading": "food",
+   "vertexCount": 162,
+   "triangleCount": 320,
+   "positions": {
+    "offset": 52025088,
+    "length": 1944
+   },
+   "normals": {
+    "offset": 52027040,
+    "length": 1944
+   },
+   "paint": {
+    "offset": 52028992,
+    "length": 2592
+   },
+   "triangles": {
+    "offset": 52031584,
+    "length": 3840
+   },
+   "outfit": "forestFairy"
+  },
+  {
+   "name": "bite.bramblePorridge.food",
+   "anchor": "bite",
+   "group": "bite.bramblePorridge",
+   "shading": "food",
+   "vertexCount": 74,
+   "triangleCount": 144,
+   "positions": {
+    "offset": 52035424,
+    "length": 888
+   },
+   "normals": {
+    "offset": 52036320,
+    "length": 888
+   },
+   "paint": {
+    "offset": 52037216,
+    "length": 1184
+   },
+   "triangles": {
+    "offset": 52038400,
+    "length": 1728
+   },
+   "outfit": "forestFairy"
+  },
+  {
+   "name": "bite.leafRavioli.food",
+   "anchor": "bite",
+   "group": "bite.leafRavioli",
+   "shading": "food",
+   "vertexCount": 162,
+   "triangleCount": 320,
+   "positions": {
+    "offset": 52040128,
+    "length": 1944
+   },
+   "normals": {
+    "offset": 52042080,
+    "length": 1944
+   },
+   "paint": {
+    "offset": 52044032,
+    "length": 2592
+   },
+   "triangles": {
+    "offset": 52046624,
+    "length": 3840
+   },
+   "outfit": "forestFairy"
+  },
+  {
+   "name": "bite.mushroomPotPie.food",
+   "anchor": "bite",
+   "group": "bite.mushroomPotPie",
+   "shading": "food",
+   "vertexCount": 74,
+   "triangleCount": 144,
+   "positions": {
+    "offset": 52050464,
+    "length": 888
+   },
+   "normals": {
+    "offset": 52051360,
+    "length": 888
+   },
+   "paint": {
+    "offset": 52052256,
+    "length": 1184
+   },
+   "triangles": {
+    "offset": 52053440,
+    "length": 1728
+   },
+   "outfit": "forestFairy"
+  },
+  {
+   "name": "bite.pumpkinRisotto.food",
+   "anchor": "bite",
+   "group": "bite.pumpkinRisotto",
+   "shading": "food",
+   "vertexCount": 74,
+   "triangleCount": 144,
+   "positions": {
+    "offset": 52055168,
+    "length": 888
+   },
+   "normals": {
+    "offset": 52056064,
+    "length": 888
+   },
+   "paint": {
+    "offset": 52056960,
+    "length": 1184
+   },
+   "triangles": {
+    "offset": 52058144,
+    "length": 1728
+   },
+   "outfit": "forestFairy"
+  },
+  {
+   "name": "bite.rootVegStew.food",
+   "anchor": "bite",
+   "group": "bite.rootVegStew",
+   "shading": "food",
+   "vertexCount": 74,
+   "triangleCount": 144,
+   "positions": {
+    "offset": 52059872,
+    "length": 888
+   },
+   "normals": {
+    "offset": 52060768,
+    "length": 888
+   },
+   "paint": {
+    "offset": 52061664,
+    "length": 1184
+   },
+   "triangles": {
+    "offset": 52062848,
+    "length": 1728
+   },
+   "outfit": "forestFairy"
+  },
+  {
    "name": "laptopBase",
    "anchor": "laptop",
    "group": "laptop",
@@ -2669,19 +5705,19 @@
    "vertexCount": 216,
    "triangleCount": 428,
    "positions": {
-    "offset": 47185664,
+    "offset": 52064576,
     "length": 2592
    },
    "normals": {
-    "offset": 47188256,
+    "offset": 52067168,
     "length": 2592
    },
    "paint": {
-    "offset": 47190848,
+    "offset": 52069760,
     "length": 3456
    },
    "triangles": {
-    "offset": 47194304,
+    "offset": 52073216,
     "length": 5136
    },
    "outfit": null
@@ -2694,19 +5730,19 @@
    "vertexCount": 216,
    "triangleCount": 428,
    "positions": {
-    "offset": 47199440,
+    "offset": 52078352,
     "length": 2592
    },
    "normals": {
-    "offset": 47202032,
+    "offset": 52080944,
     "length": 2592
    },
    "paint": {
-    "offset": 47204624,
+    "offset": 52083536,
     "length": 3456
    },
    "triangles": {
-    "offset": 47208080,
+    "offset": 52086992,
     "length": 5136
    },
    "outfit": null
@@ -2719,19 +5755,19 @@
    "vertexCount": 4,
    "triangleCount": 2,
    "positions": {
-    "offset": 47213216,
+    "offset": 52092128,
     "length": 48
    },
    "normals": {
-    "offset": 47213264,
+    "offset": 52092176,
     "length": 48
    },
    "paint": {
-    "offset": 47213312,
+    "offset": 52092224,
     "length": 64
    },
    "triangles": {
-    "offset": 47213376,
+    "offset": 52092288,
     "length": 24
    },
    "outfit": null
@@ -2744,19 +5780,19 @@
    "vertexCount": 48,
    "triangleCount": 46,
    "positions": {
-    "offset": 47213408,
+    "offset": 52092320,
     "length": 576
    },
    "normals": {
-    "offset": 47213984,
+    "offset": 52092896,
     "length": 576
    },
    "paint": {
-    "offset": 47214560,
+    "offset": 52093472,
     "length": 768
    },
    "triangles": {
-    "offset": 47215328,
+    "offset": 52094240,
     "length": 552
    },
    "outfit": null
@@ -2769,19 +5805,19 @@
    "vertexCount": 3228,
    "triangleCount": 5376,
    "positions": {
-    "offset": 47215888,
+    "offset": 52094800,
     "length": 38736
    },
    "normals": {
-    "offset": 47254624,
+    "offset": 52133536,
     "length": 38736
    },
    "paint": {
-    "offset": 47293360,
+    "offset": 52172272,
     "length": 51648
    },
    "triangles": {
-    "offset": 47345008,
+    "offset": 52223920,
     "length": 64512
    },
    "outfit": null
@@ -2794,19 +5830,19 @@
    "vertexCount": 2520,
    "triangleCount": 4196,
    "positions": {
-    "offset": 47409520,
+    "offset": 52288432,
     "length": 30240
    },
    "normals": {
-    "offset": 47439760,
+    "offset": 52318672,
     "length": 30240
    },
    "paint": {
-    "offset": 47470000,
+    "offset": 52348912,
     "length": 40320
    },
    "triangles": {
-    "offset": 47510320,
+    "offset": 52389232,
     "length": 50352
    },
    "outfit": null
@@ -2819,19 +5855,19 @@
    "vertexCount": 5328,
    "triangleCount": 8872,
    "positions": {
-    "offset": 47560672,
+    "offset": 52439584,
     "length": 63936
    },
    "normals": {
-    "offset": 47624608,
+    "offset": 52503520,
     "length": 63936
    },
    "paint": {
-    "offset": 47688544,
+    "offset": 52567456,
     "length": 85248
    },
    "triangles": {
-    "offset": 47773792,
+    "offset": 52652704,
     "length": 106464
    },
    "outfit": null
@@ -2844,19 +5880,19 @@
    "vertexCount": 8,
    "triangleCount": 6,
    "positions": {
-    "offset": 47880256,
+    "offset": 52759168,
     "length": 96
    },
    "normals": {
-    "offset": 47880352,
+    "offset": 52759264,
     "length": 96
    },
    "paint": {
-    "offset": 47880448,
+    "offset": 52759360,
     "length": 128
    },
    "triangles": {
-    "offset": 47880576,
+    "offset": 52759488,
     "length": 72
    },
    "outfit": null
@@ -2869,19 +5905,19 @@
    "vertexCount": 266,
    "triangleCount": 528,
    "positions": {
-    "offset": 47880656,
+    "offset": 52759568,
     "length": 3192
    },
    "normals": {
-    "offset": 47883856,
+    "offset": 52762768,
     "length": 3192
    },
    "paint": {
-    "offset": 47887056,
+    "offset": 52765968,
     "length": 4256
    },
    "triangles": {
-    "offset": 47891312,
+    "offset": 52770224,
     "length": 6336
    },
    "outfit": null
@@ -2894,19 +5930,19 @@
    "vertexCount": 4,
    "triangleCount": 2,
    "positions": {
-    "offset": 47897648,
+    "offset": 52776560,
     "length": 48
    },
    "normals": {
-    "offset": 47897696,
+    "offset": 52776608,
     "length": 48
    },
    "paint": {
-    "offset": 47897744,
+    "offset": 52776656,
     "length": 64
    },
    "triangles": {
-    "offset": 47897808,
+    "offset": 52776720,
     "length": 24
    },
    "outfit": null
@@ -2919,19 +5955,19 @@
    "vertexCount": 6002,
    "triangleCount": 12000,
    "positions": {
-    "offset": 47897840,
+    "offset": 52776752,
     "length": 72024
    },
    "normals": {
-    "offset": 47969872,
+    "offset": 52848784,
     "length": 72024
    },
    "paint": {
-    "offset": 48041904,
+    "offset": 52920816,
     "length": 96032
    },
    "triangles": {
-    "offset": 48137936,
+    "offset": 53016848,
     "length": 144000
    },
    "outfit": null
@@ -2944,19 +5980,19 @@
    "vertexCount": 274,
    "triangleCount": 544,
    "positions": {
-    "offset": 48281936,
+    "offset": 53160848,
     "length": 3288
    },
    "normals": {
-    "offset": 48285232,
+    "offset": 53164144,
     "length": 3288
    },
    "paint": {
-    "offset": 48288528,
+    "offset": 53167440,
     "length": 4384
    },
    "triangles": {
-    "offset": 48292912,
+    "offset": 53171824,
     "length": 6528
    },
    "outfit": null
@@ -2969,19 +6005,19 @@
    "vertexCount": 182,
    "triangleCount": 360,
    "positions": {
-    "offset": 48299440,
+    "offset": 53178352,
     "length": 2184
    },
    "normals": {
-    "offset": 48301632,
+    "offset": 53180544,
     "length": 2184
    },
    "paint": {
-    "offset": 48303824,
+    "offset": 53182736,
     "length": 2912
    },
    "triangles": {
-    "offset": 48306736,
+    "offset": 53185648,
     "length": 4320
    },
    "outfit": null
@@ -2994,19 +6030,19 @@
    "vertexCount": 412,
    "triangleCount": 744,
    "positions": {
-    "offset": 48311056,
+    "offset": 53189968,
     "length": 4944
    },
    "normals": {
-    "offset": 48316000,
+    "offset": 53194912,
     "length": 4944
    },
    "paint": {
-    "offset": 48320944,
+    "offset": 53199856,
     "length": 6592
    },
    "triangles": {
-    "offset": 48327536,
+    "offset": 53206448,
     "length": 8928
    },
    "outfit": null
@@ -3019,19 +6055,19 @@
    "vertexCount": 146,
    "triangleCount": 288,
    "positions": {
-    "offset": 48336464,
+    "offset": 53215376,
     "length": 1752
    },
    "normals": {
-    "offset": 48338224,
+    "offset": 53217136,
     "length": 1752
    },
    "paint": {
-    "offset": 48339984,
+    "offset": 53218896,
     "length": 2336
    },
    "triangles": {
-    "offset": 48342320,
+    "offset": 53221232,
     "length": 3456
    },
    "outfit": null
@@ -3044,19 +6080,19 @@
    "vertexCount": 416,
    "triangleCount": 820,
    "positions": {
-    "offset": 48345776,
+    "offset": 53224688,
     "length": 4992
    },
    "normals": {
-    "offset": 48350768,
+    "offset": 53229680,
     "length": 4992
    },
    "paint": {
-    "offset": 48355760,
+    "offset": 53234672,
     "length": 6656
    },
    "triangles": {
-    "offset": 48362416,
+    "offset": 53241328,
     "length": 9840
    },
    "outfit": null
@@ -3069,19 +6105,19 @@
    "vertexCount": 656,
    "triangleCount": 1292,
    "positions": {
-    "offset": 48372256,
+    "offset": 53251168,
     "length": 7872
    },
    "normals": {
-    "offset": 48380128,
+    "offset": 53259040,
     "length": 7872
    },
    "paint": {
-    "offset": 48388000,
+    "offset": 53266912,
     "length": 10496
    },
    "triangles": {
-    "offset": 48398496,
+    "offset": 53277408,
     "length": 15504
    },
    "outfit": null

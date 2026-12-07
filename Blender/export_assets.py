@@ -22,6 +22,7 @@ from buddy import anatomy, materials, space  # noqa: E402
 from buddy.character import Character  # noqa: E402
 from buddy.fairy import FairyOutfit, WING_LOBES, wing_matrix  # noqa: E402
 from buddy.bellplume import BellplumeOutfit  # noqa: E402
+from buddy.foods import Meals  # noqa: E402
 from buddy.props import Props  # noqa: E402
 from buddy.studio import Studio  # noqa: E402
 
@@ -30,6 +31,7 @@ parser.add_argument("--out", required=True)
 parser.add_argument("--matcap-size", type=int, default=512)
 parser.add_argument("--matcap-samples", type=int, default=192)
 parser.add_argument("--skip-matcaps", action="store_true")
+parser.add_argument("--matcaps", help="render only these matcaps (comma separated), keeping the others as they are")
 parser.add_argument("--reference", action="store_true", help="also render the rest pose with Cycles from the app camera")
 arguments = parser.parse_args(sys.argv[sys.argv.index("--") + 1:])
 OUT = os.path.abspath(arguments.out)
@@ -59,6 +61,7 @@ studio = Studio(scene, collection)
 props = Props(character, studio, collection)
 fairy = FairyOutfit(character, cell=0.02)
 bellplume = BellplumeOutfit(character, cell=0.02)
+meals = Meals(collection)
 studio.frame_ortho(FRAME_WIDTH, GROUND_FRACTION)
 props.bubble.scale = (1, 1, 1)
 for obj in bpy.data.objects:
@@ -414,6 +417,31 @@ for index, hand in enumerate(character.hands):
     add_part("bellMicHead" + side, [mic["head"]], "hand" + side, "gold", group="bellMic" + side)
     add_part("bellMicPearl" + side, [mic["pearl"]], "hand" + side, "bellPearl", group="bellMic" + side)
 
+# Meals: each dish hangs on its own anchor in the hand that holds it (so it pops and shrinks about its middle),
+# coloured by its vertex paint over a white matcap. The fork and spoon hang in the right hand, a bite on their tip.
+
+
+def translation(point):
+    matrix = np.eye(4)
+    matrix[:3, 3] = point
+    return matrix
+
+
+for food_id, dish in meals.dishes.items():
+    anchor = "food." + food_id
+    add_anchor(anchor, translation(dish["centre"]), "hand" + ("Left" if dish["hand"] > 0 else "Right"), "anchor")
+    for shading, (obj, paint) in dish["objects"].items():
+        add_part(f"{anchor}.{shading}", [obj], anchor, shading, group=anchor, paint=paint, outfit=dish["skin"])
+add_anchor("utensil", translation(meals.utensil_root), "handRight", "anchor")
+for (kind, skin), objects in meals.utensils.items():
+    for shading, (obj, paint) in objects.items():
+        add_part(f"{kind}.{skin}.{shading}", [obj], "utensil", shading, group=f"{kind}.{skin}", paint=paint, outfit=skin)
+add_anchor("bite", translation(meals.bite_centre), "utensil", "anchor")
+for food_id, objects in meals.bites.items():
+    for shading, (obj, paint) in objects.items():
+        add_part(f"bite.{food_id}.{shading}", [obj], "bite", shading, group="bite." + food_id, paint=paint,
+                 outfit=meals.dishes[food_id]["skin"])
+
 add_anchor("laptop", model_matrix(props.laptop), None, "free")
 add_anchor("laptopLid", model_matrix(props.lid), "laptop", "anchor")
 add_part("laptopBase", [bpy.data.objects["LaptopBase"]], "laptop", "laptopShell", group="laptop")
@@ -512,6 +540,9 @@ MATCAPS = {
     "bellPearl": lambda: materials.glossy("mBellPearl", materials.BELL_PEARL, coat=1.0),
     "plumeGold": lambda: materials.solid("mPlumeGold", materials.BELL_PLUME, materials.FILM, emission=True),
     "plumeLight": lambda: materials.solid("mPlumeLight", materials.BELL_PLUME_LIGHT, materials.FILM, emission=True),
+    # White balls for the meals: the dishes carry their own colours in the vertex paint.
+    "food": lambda: materials.soft("mFood", (0.86, 0.86, 0.86, 1), roughness=0.55, sheen=0.2, subsurface=0.15),
+    "foodGloss": lambda: materials.glossy("mFoodGloss", (0.86, 0.86, 0.86, 1), coat=0.8),
 }
 
 if not arguments.skip_matcaps:
@@ -533,7 +564,10 @@ if not arguments.skip_matcaps:
     camera.data.ortho_scale = 2 * radius * manifest["matcapCrop"]
     camera.data.shift_x = 0
     camera.data.shift_y = 0
+    wanted = set(arguments.matcaps.split(",")) if arguments.matcaps else None
     for key, build in MATCAPS.items():
+        if wanted is not None and key not in wanted:
+            continue
         ball.data.materials.clear()
         ball.data.materials.append(build())
         scene.render.filepath = os.path.join(OUT, "matcaps", key + ".png")

@@ -51,10 +51,13 @@ protocol BuddyGesture: AnyObject {
     func expression(at t: Float) -> String?
     /// Effects that start between `from` (exclusive) and `to` (inclusive).
     func cues(from: Float, to: Float) -> [BuddyEffectCue]
+    /// Done exactly as made, never mirrored, bigger or quicker: what it holds must meet its mouth.
+    var isExact: Bool { get }
 }
 
 extension BuddyGesture {
     func cues(from: Float, to: Float) -> [BuddyEffectCue] { [] }
+    var isExact: Bool { false }
 
     func crossed(_ moment: Float, _ from: Float, _ to: Float) -> Bool {
         from < moment && moment <= to

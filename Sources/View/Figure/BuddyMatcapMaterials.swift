@@ -27,6 +27,7 @@ final class BuddyMatcapMaterials {
     float crop;
     float eyeGlow;
     float blushBoost;
+    float albedoPaint;
     float4 tint;
     #pragma varyings
     float4 paint;
@@ -42,7 +43,8 @@ final class BuddyMatcapMaterials {
     float4 b = matcapB.sample(linearSampler, uv);
     float4 c = matcapC.sample(linearSampler, uv);
     float4 p = in.paint;
-    float4 base = mix(mix(a, b, p.r), c, clamp(p.g * blushBoost, 0.0, 1.0));
+    // Meals carry their colours in the paint, over a white matcap.
+    float4 base = albedoPaint > 0.0 ? float4(a.rgb * p.rgb * albedoPaint, a.a) : mix(mix(a, b, p.r), c, clamp(p.g * blushBoost, 0.0, 1.0));
     float occlusion = mix(1.0, p.a, occlusionStrength);
     float3 colour = base.rgb * occlusion * tint.rgb;
     if (eyeGlow > 0.0) {
@@ -76,6 +78,7 @@ final class BuddyMatcapMaterials {
         material.setValue(NSNumber(value: _assets.manifest.matcapCrop), forKey: "crop")
         material.setValue(NSNumber(value: shading == "eye" ? 1.6 : 0), forKey: "eyeGlow")
         material.setValue(NSNumber(value: 1), forKey: "blushBoost")
+        material.setValue(NSNumber(value: shading == "food" || shading == "foodGloss" ? 1.16 : 0), forKey: "albedoPaint")
         let colour = (tint ?? flatColour(for: shading) ?? .white).usingColorSpace(.sRGB) ?? .white
         material.setValue(NSValue(scnVector4: SCNVector4(colour.redComponent.linear, colour.greenComponent.linear,
                                                          colour.blueComponent.linear, colour.alphaComponent)),

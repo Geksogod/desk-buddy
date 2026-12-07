@@ -6,7 +6,8 @@
 
 - `./build.sh` compiles with `swiftc` (no Xcode project), installs to `~/Applications/Desk Buddy.app` and starts it.
   `--no-install` builds only (`build/Desk Buddy.app`, universal); `--dev` builds for this Mac's processor only.
-- Re-export the character after changing it in Blender (about 2 minutes; `--skip-matcaps` skips the material balls):
+- Re-export the character after changing it in Blender (about 2 minutes; `--skip-matcaps` skips the material balls, `--matcaps food,foodGloss` renders
+  only those):
 
   ```bash
   /Applications/Blender.app/Contents/MacOS/Blender -b --factory-startup --python Blender/export_assets.py -- --out Resources/Buddy
@@ -16,7 +17,7 @@
 
 `tests/run.sh` compiles the model with the scenario tests and runs them. They cover throwing and bouncing, riding and
 falling off windows, roaming, petting and clicks, moving between screens, sleep and focus modes, holding files, the time
-of day, falls and getting up, and a half-hour simulation of a misbehaving desktop (windows moved, resized and hidden,
+of day, falls and getting up, meal times and menus, and a half-hour simulation of a misbehaving desktop (windows moved, resized and hidden,
 the Dock showing and hiding) that fails on any frame in which the buddy would jump from place to place.
 
 ## Off-screen probe
@@ -40,6 +41,7 @@ DB_SCENE_OUT=/tmp/scene DB_SCENE=tour "build/Desk Buddy.app/Contents/MacOS/DeskB
 | `fall` | falls and getting up |
 | `fairy` | the forest fairy: its gestures, flying on its wings, a jump, dangling, celebrating and sleeping |
 | `bellplume` | Bellplume: its gestures, walking, flying on its twin tails, a jump, dangling, sitting, working, celebrating and sleeping |
+| `meals` | every dish of every outfit, held and being eaten |
 | `show-…` | the README animations: `show-hello`, `show-walk`, `show-jump`, `show-fall`, `show-hold`, `show-focus`, `show-sleep`, `show-pet`, `show-party` (25 frames a second) |
 
 `DB_SCENE_SIZE=720` sets the picture size in pixels (480 by default). `DB_SKIN=forestFairy` (or `bellplume`) shows any scene in another outfit.

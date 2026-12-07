@@ -557,6 +557,82 @@ do {
     results.append(("bellplume: own gestures \(own.count)", s.failures))
 }
 
+// Meal times: due at each meal's hour on the user's clock, once a day, for a while after; each outfit eats only from
+// its own menu, picking among the three dishes; never while asleep, carried or holding files.
+do {
+    var s = Scenario()
+    var calendar = Calendar(identifier: .gregorian)
+    calendar.timeZone = TimeZone(identifier: "Europe/Berlin")!
+    func at(_ hour: Int, _ minute: Int, day: Int = 7) -> Date {
+        calendar.date(from: DateComponents(year: 2026, month: 12, day: day, hour: hour, minute: minute))!
+    }
+    let clock = BuddyMealClock(calendar: calendar)
+    s.expect(clock.due(at: at(7, 59)) == nil, "nothing before breakfast")
+    s.expect(clock.due(at: at(8, 0))?.name == "breakfast", "breakfast at 8")
+    s.expect(clock.due(at: at(9, 30))?.name == "breakfast", "breakfast can still be eaten at 9:30")
+    clock.markEaten(BuddyMealTime.breakfast, at: at(8, 5))
+    s.expect(clock.due(at: at(8, 30)) == nil, "breakfast only once")
+    s.expect(clock.due(at: at(10, 30)) == nil, "too late for breakfast, too early for lunch")
+    s.expect(clock.due(at: at(12, 10))?.name == "lunch", "lunch at 12")
+    s.expect(clock.due(at: at(15, 0))?.name == "snack", "snack at 3 PM")
+    s.expect(clock.due(at: at(19, 45))?.name == "dinner", "dinner at 7 PM")
+    s.expect(clock.due(at: at(8, 5, day: 8))?.name == "breakfast", "breakfast again the next day")
+
+    for skin in BuddySkin.all {
+        let foods = BuddyMealTime.all.flatMap { BuddyMenu.foods(skin: skin, meal: $0) }
+        s.expect(foods.count == 12 && Set(foods.map(\.id)).count == 12, "\(skin) has 12 dishes")
+    }
+    s.expect(Set(BuddyMenu.allFoods.map(\.id)).count == 36, "every dish has its own id")
+
+    var eaten: [String: Set<String>] = [:]
+    for skin in BuddySkin.all {
+        for seed in 0..<12 {
+            let brain = BuddyBrain(random: SeededRandom(UInt64(seed + 1)))
+            brain.skin = skin
+            brain.setBodyHeight(150)
+            brain.updateWorld(world())
+            brain.place(x: 1300, y: 74)
+            run(brain, seconds: 0.5)
+            _ = brain.drainEvents()
+            var accepted = false
+            for _ in 0..<600 where !accepted {
+                accepted = brain.eat(BuddyMealTime.lunch)
+                run(brain, seconds: 0.1)
+            }
+            s.expect(accepted, "\(skin) sits down to lunch")
+            let events = brain.drainEvents()
+            guard let meal = events.first(where: { $0.kind == BuddyBodyEventKind.meal }), let food = BuddyMenu.food(id: meal.name) else {
+                s.expect(false, "\(skin) says what it eats")
+                continue
+            }
+            s.expect(BuddyMenu.foods(skin: skin, meal: BuddyMealTime.lunch).contains { $0.id == food.id }, "\(skin) eats from its own lunch menu")
+            s.expect(events.contains { $0.kind == BuddyBodyEventKind.gesture && $0.name == BuddyGestureKind.eating(food.style) },
+                     "\(food.id) is eaten the \(food.style) way")
+            eaten[skin, default: []].insert(food.id)
+            run(brain, seconds: 2)
+            s.expect(brain.body.activity == BuddyActivity.sit, "\(skin) sits while it eats")
+        }
+        s.expect((eaten[skin] ?? []).count >= 2, "\(skin) picks different dishes, ate \((eaten[skin] ?? []).sorted())")
+    }
+
+    let sleepy = BuddyBrain(random: SeededRandom(3))
+    sleepy.setBodyHeight(150)
+    sleepy.updateWorld(world())
+    sleepy.place(x: 1300, y: 74)
+    sleepy.setMode(BuddyMode.asleep)
+    run(sleepy, seconds: 3)
+    s.expect(!sleepy.eat(BuddyMealTime.dinner), "no dinner while asleep")
+    sleepy.setMode(BuddyMode.idle)
+    run(sleepy, seconds: 3)
+    sleepy.take([URL(fileURLWithPath: "/etc/hosts")])
+    run(sleepy, seconds: 3)
+    s.expect(!sleepy.eat(BuddyMealTime.dinner), "no dinner with its arms full")
+    sleepy.letGo()
+    sleepy.grab(pointerX: 1300, pointerY: 150)
+    s.expect(!sleepy.eat(BuddyMealTime.dinner), "no dinner while carried")
+    results.append(("meals: on the clock, from each menu", s.failures))
+}
+
 var failed = 0
 for (name, failures) in results {
     if failures.isEmpty {

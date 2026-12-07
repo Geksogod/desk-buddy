@@ -343,6 +343,8 @@ final class BuddyPoser {
                 _squash.kick(3)
             case BuddyBodyEventKind.catchItem:
                 caught(isNew: event.amount > 0)
+            case BuddyBodyEventKind.meal:
+                _meal = BuddyMenu.food(id: event.name)
             default:
                 break
             }
@@ -652,6 +654,7 @@ final class BuddyPoser {
             }
         }
         _rig.setBellMics(left: pose.bells, right: max(pose.bells, pose.mic))
+        updateMeal(pose: pose, body: body)
         if _skin == BuddySkin.bellplume, weight(BuddyActivity.work) > 0.7, _clock >= _nextHum {
             _effects.spawn(BuddyEffectCue(kind: BuddyEffectKind.note, position: _kinematics.headPoint(pose, SIMD3(-0.75, 1.6, 0.1)),
                                           size: 0.15))
@@ -665,6 +668,26 @@ final class BuddyPoser {
         }
         _effects.update(dt: dt)
     }
+
+    /// The dish of the meal being eaten, and the fork or spoon in the other hand. Picked up, knocked over or sent to
+    /// work mid-meal, it stops eating and the dish goes.
+    private func updateMeal(pose: BuddyPose, body: BuddyBody) {
+        let eating = [BuddyGestureKind.eatNibble, BuddyGestureKind.eatSip, BuddyGestureKind.eatSpoon, BuddyGestureKind.eatFork]
+        if let playing = _player.playing, eating.contains(playing),
+           ![BuddyActivity.sit, BuddyActivity.stand].contains(body.activity) {
+            _player.stop(at: _clock)
+            _meal = nil
+        }
+        guard let meal = _meal else {
+            _rig.setMeal(food: nil, utensil: nil, shown: 0, eaten: 0, utensilShown: 0, bite: 0)
+            return
+        }
+        let utensil = meal.style == BuddyEatStyle.fork ? "fork.\(_skin)" : meal.style == BuddyEatStyle.spoon ? "spoon.\(_skin)" : nil
+        _rig.setMeal(food: meal.id, utensil: utensil, shown: pose.meal, eaten: pose.mealEaten, utensilShown: pose.utensil, bite: pose.bite)
+        if pose.meal <= 0.001, pose.utensil <= 0.001, !eating.contains(_player.playing ?? "") { _meal = nil }
+    }
+
+    private var _meal: BuddyFood?
 
     /// The forest fairy's wings: a fast beat while flying, a flutter at the top of a jump, frantic flapping when it
     /// falls or is thrown, a buzz while dangling from the pointer, folded back while it sleeps, and now and then a

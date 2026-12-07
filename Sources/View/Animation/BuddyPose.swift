@@ -44,12 +44,18 @@ struct BuddyPose {
     /// Bellplume: a bell mic in each hand (`bells`) or only in the right (`mic`), 0 hidden, 1 shown.
     var bells: Float = 0
     var mic: Float = 0
+    /// Meal time: the dish being eaten shown (0 hidden, 1 shown), how much of a nibbled food is gone (0 whole,
+    /// 1 finished), the fork or spoon shown, and a bite on it.
+    var meal: Float = 0
+    var mealEaten: Float = 0
+    var utensil: Float = 0
+    var bite: Float = 0
 
     private static let channels: [WritableKeyPath<BuddyPose, Float>] = [
         \.shiftX, \.shiftY, \.facing, \.spin, \.tumble, \.flip, \.lift, \.squash, \.pitch, \.twist, \.roll,
         \.headPitch, \.headYaw, \.headRoll, \.headSquash, \.armLeftSwing, \.armLeftRaise, \.armRightSwing, \.armRightRaise,
         \.legLeftSwing, \.legLeftSpread, \.legRightSwing, \.legRightSpread, \.eyeOpen, \.lookX, \.lookY, \.shadow,
-        \.wingBeat, \.wingSpread, \.tailSpread, \.tailFlap, \.bells, \.mic,
+        \.wingBeat, \.wingSpread, \.tailSpread, \.tailFlap, \.bells, \.mic, \.meal, \.mealEaten, \.utensil, \.bite,
     ]
 
     func mixed(with other: BuddyPose, amount: Float) -> BuddyPose {

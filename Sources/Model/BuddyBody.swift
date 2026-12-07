@@ -89,6 +89,24 @@ struct BuddyGestureKind {
     static let sing = "sing"
     /// Bellplume: twirls round on the spot so its twin tails fly out.
     static let tailTwirl = "tailTwirl"
+    /// Meal time: eats something held up to its mouth in both hands, bite by bite (`BuddyEatStyle.nibble`).
+    static let eatNibble = "eatNibble"
+    /// Meal time: blows on a cup of soup and sips it (`BuddyEatStyle.sip`).
+    static let eatSip = "eatSip"
+    /// Meal time: spoons from a bowl held in its other hand (`BuddyEatStyle.spoon`).
+    static let eatSpoon = "eatSpoon"
+    /// Meal time: eats from a plate or bowl with a fork, twirling pasta round it (`BuddyEatStyle.fork`).
+    static let eatFork = "eatFork"
+
+    /// The gesture that eats a food of `style`.
+    static func eating(_ style: String) -> String {
+        switch style {
+        case BuddyEatStyle.sip: return eatSip
+        case BuddyEatStyle.spoon: return eatSpoon
+        case BuddyEatStyle.fork: return eatFork
+        default: return eatNibble
+        }
+    }
 
     private init() {}
 }
@@ -103,13 +121,15 @@ struct BuddyBodyEventKind {
     static let boop = "boop"
     /// Caught files dropped on it (`amount` is how many), or got them back after a drag that went nowhere.
     static let catchItem = "catchItem"
+    /// Meal time: `name` is the id of the food (`BuddyFood`) it is about to eat; the eating gesture follows.
+    static let meal = "meal"
 
     private init() {}
 }
 
 struct BuddyBodyEvent {
     let kind: String
-    /// The gesture name for `gesture`.
+    /// The gesture name for `gesture`, the food id for `meal`.
     let name: String
     /// Strength: impact speed in body heights per second, and so on.
     let amount: Double

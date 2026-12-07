@@ -336,6 +336,36 @@ final class BuddyBrain {
         _surface = nil
     }
 
+    // MARK: - Meals
+
+    /// Meal time: when it is free (awake, idle, standing about with empty hands), it sits down and eats one of the
+    /// three dishes on its outfit's menu, picked at random. False when it is busy: try again a little later.
+    @discardableResult
+    func eat(_ meal: BuddyMealTime) -> Bool {
+        let menu = BuddyMenu.foods(skin: skin, meal: meal)
+        guard !menu.isEmpty else { return false }
+        return eat(menu[Int(_random.next() * Double(menu.count)) % menu.count])
+    }
+
+    @discardableResult
+    func eat(_ food: BuddyFood) -> Bool {
+        guard _state == BuddyMotionState.grounded, _mode == BuddyMode.idle, heldItems.isEmpty, !_isOffered, !_isHandingOver,
+              _walkTarget == nil, _jumpTarget == nil, _pendingWalk == nil, _pendingJump == nil, _clock >= _gestureBusyUntil
+        else { return false }
+        let gestureName = BuddyGestureKind.eating(food.style)
+        let length = _gestureLengths[gestureName] ?? 8
+        _idleActivity = BuddyActivity.sit
+        _idleUntil = _clock + length + 1.5
+        _decideAt = max(_decideAt, _clock + length + 2)
+        _events.append(BuddyBodyEvent(kind: BuddyBodyEventKind.meal, name: food.id, amount: 0))
+        gesture(gestureName)
+        lastFood = food
+        return true
+    }
+
+    /// What it ate last, for the caption.
+    private(set) var lastFood: BuddyFood?
+
     // MARK: - Things to hold
 
     /// Files are being dragged over the buddy (true) or went away (false). It stops where it is and reaches out.
@@ -1061,6 +1091,7 @@ final class BuddyBrain {
         BuddyGestureKind.fairyDust: 3.1, BuddyGestureKind.wingStretch: 2.9,
         BuddyGestureKind.idolDance: 6.1, BuddyGestureKind.listenMusic: 6.1, BuddyGestureKind.ringBells: 5.7,
         BuddyGestureKind.sing: 5.3, BuddyGestureKind.tailTwirl: 3.5,
+        BuddyGestureKind.eatNibble: 8.1, BuddyGestureKind.eatSip: 8.1, BuddyGestureKind.eatSpoon: 8.1, BuddyGestureKind.eatFork: 8.1,
     ]
 
     private func event(_ kind: String, amount: Double) {
