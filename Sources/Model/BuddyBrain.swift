@@ -215,6 +215,7 @@ final class BuddyBrain {
     func setMode(_ mode: String) {
         guard mode != _mode else { return }
         let wasAsleep = isAsleep(_mode)
+        if mode != BuddyMode.idle { stopEating() }
         _mode = mode
         _walkTarget = nil
         _jumpTarget = nil
@@ -249,6 +250,7 @@ final class BuddyBrain {
 
     func workOut(seconds: Double) {
         guard _mode == BuddyMode.idle else { return }
+        stopEating()
         _walkTarget = nil
         _idleActivity = BuddyActivity.workout
         _idleUntil = _clock + seconds
@@ -280,7 +282,7 @@ final class BuddyBrain {
     func click() {
         _clicks = _clicks.filter { _clock - $0 < 0.9 } + [_clock]
         event(BuddyBodyEventKind.boop, amount: 1)
-        guard _state == BuddyMotionState.grounded, !isAsleep(_mode) else { return }
+        guard _state == BuddyMotionState.grounded, !isAsleep(_mode), !isEating else { return }
         if _clicks.count >= 3 {
             _clicks.removeAll()
             gesture(BuddyGestureKind.celebrate)
@@ -336,6 +338,54 @@ final class BuddyBrain {
         _surface = nil
     }
 
+    // MARK: - Meals
+
+    /// Meal time: when it is free (awake, idle, standing about with empty hands), it sits down and eats one of the
+    /// three dishes on its outfit's menu, picked at random, taking five to ten minutes over it. False when it is
+    /// busy: try again a little later.
+    @discardableResult
+    func eat(_ meal: BuddyMealTime) -> Bool {
+        let menu = BuddyMenu.foods(skin: skin, meal: meal)
+        guard !menu.isEmpty else { return false }
+        return eat(menu[Int(_random.next() * Double(menu.count)) % menu.count])
+    }
+
+    /// Eats `food` for `seconds` (five to ten minutes, picked at random, when nil).
+    @discardableResult
+    func eat(_ food: BuddyFood, seconds: Double? = nil) -> Bool {
+        guard _state == BuddyMotionState.grounded, _mode == BuddyMode.idle, heldItems.isEmpty, !_isOffered, !_isHandingOver,
+              _walkTarget == nil, _jumpTarget == nil, _pendingWalk == nil, _pendingJump == nil, _clock >= _gestureBusyUntil
+        else { return false }
+        let length = max(8, seconds ?? 60 * (5 + 5 * _random.next()))
+        _idleActivity = BuddyActivity.sit
+        _idleUntil = _clock + length + 1.5
+        _decideAt = max(_decideAt, _clock + length + 2)
+        _mealUntil = _clock + length
+        _gestureBusyUntil = _clock + length + 0.1
+        _events.append(BuddyBodyEvent(kind: BuddyBodyEventKind.meal, name: food.id, amount: 0))
+        _events.append(BuddyBodyEvent(kind: BuddyBodyEventKind.gesture, name: BuddyGestureKind.eating(food.style), amount: length))
+        lastFood = food
+        return true
+    }
+
+    /// Eating a meal now. It carries on through clicks, pats and the like (happy, but busy eating); picked up,
+    /// knocked off, sent to work or to sleep, or handed files, it stops.
+    var isEating: Bool { _clock < _mealUntil }
+    private var _mealUntil: Double = 0
+
+    /// Stops a meal before the end: the rest of the dish goes, and it is free to get on with other things.
+    private func stopEating() {
+        guard isEating else { return }
+        _mealUntil = 0
+        _gestureBusyUntil = min(_gestureBusyUntil, _clock)
+        _idleUntil = min(_idleUntil, _clock)
+        _decideAt = min(_decideAt, _clock + 3)
+        _events.append(BuddyBodyEvent(kind: BuddyBodyEventKind.meal, name: "", amount: 0))
+    }
+
+    /// What it ate last, for the caption.
+    private(set) var lastFood: BuddyFood?
+
     // MARK: - Things to hold
 
     /// Files are being dragged over the buddy (true) or went away (false). It stops where it is and reaches out.
@@ -354,6 +404,7 @@ final class BuddyBrain {
         _isOffered = false
         let fresh = items.filter { !heldItems.contains($0) }
         guard !fresh.isEmpty else { return }
+        stopEating()
         heldItems += fresh
         event(BuddyBodyEventKind.catchItem, amount: Double(fresh.count))
         _decideAt = max(_decideAt, _clock + 3)
@@ -437,6 +488,9 @@ final class BuddyBrain {
         body.holding = _isHandingOver ? 0 : heldItems.count
         body.isOffered = _isOffered
         body.mood = _mood
+        if isEating, _state != BuddyMotionState.grounded || _mode != BuddyMode.idle || _walkTarget != nil || !heldItems.isEmpty {
+            stopEating()
+        }
         thunder()
     }
 
@@ -1051,6 +1105,8 @@ final class BuddyBrain {
     }
 
     private func gesture(_ name: String) {
+        // Mid-meal it carries on eating: a click or a pat still makes it happy, but no gesture cuts the meal short.
+        guard !isEating else { return }
         _events.append(BuddyBodyEvent(kind: BuddyBodyEventKind.gesture, name: name, amount: 0))
         _gestureBusyUntil = _clock + (_gestureLengths[name] ?? 2.5)
     }

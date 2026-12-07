@@ -9,6 +9,7 @@ final class DefaultsSettingsStore: BuddySettingsStoring {
     private let _skinKey = "skin"
     private let _placeXKey = "placeX"
     private let _placeYKey = "placeY"
+    private let _mealKey = "lastMeal"
 
     init(defaults: UserDefaults) {
         _defaults = defaults
@@ -42,6 +43,11 @@ final class DefaultsSettingsStore: BuddySettingsStoring {
             return BuddySkin.all.contains(skin) ? skin : BuddySkin.classic
         }
         set { _defaults.set(newValue, forKey: _skinKey) }
+    }
+
+    var lastMeal: String? {
+        get { _defaults.string(forKey: _mealKey) }
+        set { _defaults.set(newValue, forKey: _mealKey) }
     }
 
     var lastPlace: (x: Double, y: Double)? {

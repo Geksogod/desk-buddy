@@ -31,11 +31,23 @@ final class BuddyGesturePlayer {
 
     var isPlaying: Bool { _current != nil }
 
-    func start(_ kind: String, at clock: Float) {
-        guard let gesture = _library[kind] else { return }
+    /// The kind of gesture playing now, if any.
+    var playing: String? { _current?.gesture.kind }
+
+    /// Cuts the current gesture short: it fades out.
+    func stop(at clock: Float) {
+        guard let current = _current else { return }
+        _fading = (current, clock)
+        _current = nil
+    }
+
+    /// Starts a gesture; `length` (seconds) plays one that can last any length (a meal) for that long.
+    func start(_ kind: String, at clock: Float, length: Float = 0) {
+        guard var gesture = _library[kind] else { return }
+        if length > 0, let lasting = gesture as? BuddyLastingGesture { gesture = lasting.lasting(length) }
         if let current = _current { _fading = (current, clock) }
-        let style = BuddyGestureStyle(isMirrored: Bool.random(), intensity: Float.random(in: 0.85...1.12),
-                                      tempo: Float.random(in: 0.9...1.1))
+        let style = gesture.isExact ? BuddyGestureStyle(isMirrored: false, intensity: 1, tempo: 1)
+            : BuddyGestureStyle(isMirrored: Bool.random(), intensity: Float.random(in: 0.85...1.12), tempo: Float.random(in: 0.9...1.1))
         _current = Playing(gesture: gesture, style: style, start: clock)
     }
 

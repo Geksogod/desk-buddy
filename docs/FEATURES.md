@@ -88,6 +88,34 @@ Right-click it (or use the menu-bar icon) and pick **Skin**: the choice is remem
     last note and taking a bow; a **twin-tail twirl** on its toes.
   - It hums along at the laptop now and then, and celebrates in cream, peach, coral, mulberry and gold.
 
+## Meal times
+
+It eats four meals a day on your Mac's clock: **breakfast** at 8 AM, **lunch** at 12 PM, a **snack** at 3 PM and
+**dinner** at 7 PM. Each outfit has its own menu of three dishes per meal, and one is picked at random every time. The
+dish appears in its hands, a caption says what it is ("Lunch: Tomato Soup"), and it sits down and takes its time
+over it, five to ten minutes (picked at random): a few bites, then a rest where it looks around and sways happily,
+then a few more. It eats each food the way that food is eaten:
+
+- **Nibbled**: toast, cookies, crackers, wraps and fruit are held up in both hands and eaten in four bites, getting
+  smaller each time.
+- **Sipped**: soups come in a cup, blown on first, then sipped with the head tipped back and an "ahh".
+- **With a spoon**: oats, porridge, yogurt, rice, stews and risotto sit in a bowl in one hand, spooned up with the
+  other.
+- **With a fork**: pancakes, waffles, pasta, salad, ravioli and the bento are speared (pasta is twirled).
+
+Clicks and pats make it happy but don't stop the meal; picking it up, a fall, sleep or focus, or handing it files
+does, and the rest of the dish goes. If it is asleep, busy or being carried at the hour, it eats as soon as it is
+free, within two hours. Each meal is eaten
+once a day, even if the app is restarted.
+
+<img src="media/meals.png" alt="Classic, Forest Fairy and Bellplume each eating breakfast, lunch, a snack and dinner" width="100%">
+
+| | Breakfast | Lunch | Snack | Dinner |
+| --- | --- | --- | --- | --- |
+| **Classic** | Checkmark Waffle, Egg Muffin, Blueberry Oats | Keyboard Sandwich, Tomato Soup, Rainbow Salad | Cursor Cookie, Apple Chips, Yogurt Bites | Bowtie Pasta, Veggie Rice Bowl, Potato Gratin |
+| **Forest Fairy** | Daisy Pancakes, Bramble Porridge, Honey Toast | Garden Pea Soup, Leaf Ravioli, Picnic Tart | Acorn Biscuit, Berry Basket, Flower Crackers | Mushroom Pot Pie, Pumpkin Risotto, Root Veg Stew |
+| **Bellplume** | Berry Pancakes, Sunny Toast, Yogurt Cup | Mini Bento, Tomato Soup, Veggie Wrap | Apple Bunnies, Star Crackers, Bell Cookie | Mushroom Pasta, Salmon Rice, Pumpkin Stew |
+
 ## Time of day and weather
 
 - **Time of day**: mornings it is groggy and sleepy: heavy eyelids, yawns, stretches, nodding off and jerking awake. In

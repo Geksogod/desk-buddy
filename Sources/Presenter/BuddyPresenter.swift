@@ -29,6 +29,7 @@ final class BuddyPresenter {
     private var _caption: (text: String, until: Date)?
     private var _weather: BuddyWeather?
     private var _ticks = 0
+    private lazy var _meals = BuddyMealClock(lastEaten: _settings.lastMeal)
 
     init(model: BuddyModel, brain: BuddyBrain, view: BuddyViewing, menuHosts: [BuddyMenuHosting],
          input: BuddyInputSensing, world: BuddyWorldSensing, clicks: BuddyClickWatching, ticker: Ticking,
@@ -138,6 +139,15 @@ final class BuddyPresenter {
         if _ticks % 15 == 0, _brain.state == BuddyMotionState.grounded {
             _settings.lastPlace = (_brain.body.x, _brain.body.y)
         }
+        serveMeal(at: now)
+    }
+
+    /// At meal times on the user's clock the buddy eats, as soon as it is free to.
+    private func serveMeal(at now: Date) {
+        guard _settings.isVisible, let meal = _meals.due(at: now), _brain.eat(meal) else { return }
+        _meals.markEaten(meal, at: now)
+        _settings.lastMeal = _meals.lastEaten
+        if let food = _brain.lastFood { showCaption("\(meal.name.capitalized): \(food.name)", seconds: 5) }
     }
 
     // MARK: - Weather

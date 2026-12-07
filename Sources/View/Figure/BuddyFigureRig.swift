@@ -215,6 +215,25 @@ final class BuddyFigureRig {
     }
 
     /// Sits on the lap, screen towards the buddy; `lid` 0 is shut, 1 open.
+    /// Meal time: shows the dish `food` (an id from `BuddyMenu`) popping in by `shown` and shrinking as it is eaten,
+    /// the fork or spoon group `utensil` ("fork.bellplume"), and the food's bite on it. Every other dish is hidden.
+    func setMeal(food: String?, utensil: String?, shown: Float, eaten: Float, utensilShown: Float, bite: Float) {
+        if _mealGroups.isEmpty {
+            _mealGroups = _figure.groups.keys.filter { $0.hasPrefix("food.") || $0.hasPrefix("fork.") || $0.hasPrefix("spoon.") || $0.hasPrefix("bite.") }
+        }
+        for name in _mealGroups {
+            guard let group = _figure.groups[name] else { continue }
+            var scale: Float = 0
+            if let food, name == "food." + food, eaten < 0.999 { scale = shown <= 0.002 ? 0 : shown.overshoot * (1 - 0.8 * eaten.clamped01) }
+            if let food, name == "bite." + food { scale = bite <= 0.002 ? 0 : bite.overshoot }
+            if let utensil, name == utensil { scale = utensilShown <= 0.002 ? 0 : utensilShown.overshoot }
+            group.isHidden = scale <= 0.002
+            group.simdScale = SIMD3(repeating: max(0.001, scale))
+        }
+    }
+
+    private var _mealGroups: [String] = []
+
     func setLaptop(scale: Float, lid: Float, facing: Float) {
         laptop.isHidden = scale <= 0.002
         guard !laptop.isHidden else { return }

@@ -16,6 +16,8 @@ protocol BuddySettingsStoring: AnyObject {
     var skin: String { get set }
     /// Where the buddy stood last time, in screen points; nil on the first start.
     var lastPlace: (x: Double, y: Double)? { get set }
+    /// The last meal eaten, as "yyyy-mm-dd meal" (`BuddyMealClock`); nil before the first.
+    var lastMeal: String? { get set }
 }
 
 @MainActor
