@@ -12,6 +12,7 @@ import math
 import bmesh
 import bpy
 import numpy as np
+from mathutils import Vector, geometry
 
 from . import space
 
@@ -150,11 +151,13 @@ def offset_outline(outline, distance):
     return pts - n * distance
 
 
-def pillow(outline, thickness, bevel, steps=3, centre=(0.0, 0.0), inner=0):
+def pillow(outline, thickness, bevel, steps=3, centre=(0.0, 0.0), inner=0, concave=False, depth=None):
     """A flat shape with soft edges: the outline (counter-clockwise, x-y, seen from the front) extruded along z
-    from -thickness/2 to +thickness/2, its rim rounded by `bevel`. The faces are fans from `centre`, so the outline
-    must be visible all round from it. Also returns how far each vertex is round the rim (0 on the back face,
-    1 on the front), for colouring crusts and edges."""
+    from -thickness/2 to +thickness/2, its rim rounded by `bevel`. The flat faces are fans from `centre`, so the
+    outline must be visible all round from it; with `inner` they get rings scaled in towards it first, for painting.
+    A `concave` outline (a bell, a pointer) instead gets `inner` rings stepping in from its edge by up to `depth`,
+    and the rest of the face filled properly. Also returns how far each vertex is round the rim (0 on the back
+    face, 1 on the front), and beyond for the inner rings: 1 + how far in (front), -how far in (back)."""
     half = thickness / 2
     layers = []
     for i in range(steps + 1):
@@ -172,17 +175,27 @@ def pillow(outline, thickness, bevel, steps=3, centre=(0.0, 0.0), inner=0):
     for a, b in zip(rings, rings[1:]):
         faces += [(a[j], b[j], b[(j + 1) % n], a[(j + 1) % n]) for j in range(n)]
     # The flat faces, in rings towards the middle (so they can be painted with patterns), then a fan.
+    depth = thickness * 0.8 if depth is None else depth
     for ring, z, flip in ((rings[0], layers[0][1], True), (rings[-1], layers[-1][1], False)):
         outer = np.asarray(offset_outline(outline, bevel))
         for i in range(1, inner + 1):
             k = 1 - i / (inner + 1)
             nxt = list(range(len(vertices), len(vertices) + n))
-            for x, y in outer:
-                vertices.append((centre[0] + (x - centre[0]) * k, centre[1] + (y - centre[1]) * k, z))
-                rim.append(0.0 if flip else 1.0)
+            step = offset_outline(outline, bevel + depth * i / inner) if concave else None
+            for j, (x, y) in enumerate(outer):
+                if concave:
+                    vertices.append((step[j][0], step[j][1], z))
+                else:
+                    vertices.append((centre[0] + (x - centre[0]) * k, centre[1] + (y - centre[1]) * k, z))
+                inward = i / inner if concave else i / (inner + 1)
+                rim.append(-inward if flip else 1.0 + inward)
             faces += [(ring[j], nxt[j], nxt[(j + 1) % n], ring[(j + 1) % n]) if flip else
                       (ring[j], ring[(j + 1) % n], nxt[(j + 1) % n], nxt[j]) for j in range(n)]
             ring = nxt
+        if concave:
+            triangles = geometry.tessellate_polygon([[Vector((vertices[k][0], vertices[k][1], 0.0)) for k in ring]])
+            faces += [(ring[a], ring[c], ring[b]) if flip else (ring[a], ring[b], ring[c]) for a, b, c in triangles]
+            continue
         middle = len(vertices)
         vertices.append((centre[0], centre[1], z))
         rim.append(0.0 if flip else 1.0)
@@ -798,13 +811,11 @@ def parfait_glass(dish, radius, top, bottom=-0.03, foot=-0.15, glass=GLASS, rim=
 def bread(dish, outline, thickness, face="#f2bd62", toast="#d38a35", crust="#a9622a", at=(0, 0, 0), turn=None, centre=(0, 0)):
     """A slice of toast seen from the front: golden face browning to the edges, a darker crust all round."""
     v, f, rim = pillow(outline, thickness, thickness * 0.3, centre=centre, inner=8)
-    pts = np.asarray(outline)
-    span = max(np.ptp(pts[:, 0]), np.ptp(pts[:, 1])) / 2
 
     def paint(v_, rim_):
         edge = np.clip(1 - np.abs(rim_ - 0.5) * 2, 0, 1)
-        d = np.hypot(v_[:, 0] - centre[0], v_[:, 1] - centre[1]) / span
-        out = mix(lin(face), lin(toast), np.clip((d - 0.55) * 2.2, 0, 1))
+        inward = np.where(rim_ > 1, rim_ - 1, np.where(rim_ < 0, -rim_, 0))
+        out = mix(lin(toast), lin(face), np.clip(inward * 3.5, 0, 1))
         out = mix(out, lin(crust), np.clip(edge * 2.5, 0, 1))
         return out * (0.92 + 0.16 * dish.rng.random(len(v_)))[:, None]
     dish.add((v, f, rim), paint, at=at, turn=turn)
@@ -888,6 +899,23 @@ LETTER_X = [[(-0.55, 0.6), (0.55, -0.6)], [(-0.55, -0.6), (0.55, 0.6)]]
 LETTER_V = [[(-0.6, 0.6), (0.0, -0.6), (0.6, 0.6)]]
 EQUALS = [[(-0.6, 0.35), (0.6, 0.35)], [(-0.6, -0.35), (0.6, -0.35)]]
 SIGMA = [[(0.55, 0.65), (-0.5, 0.65), (0.15, 0.0), (-0.5, -0.65), (0.55, -0.65)]]
+
+
+def rounded_polygon(points, radius, steps=5):
+    """A closed outline through the corners of a polygon, each corner rounded off (crisp edges, soft corners)."""
+    pts = [np.asarray(p, dtype=np.float64) for p in points]
+    out = []
+    n = len(pts)
+    for i, p in enumerate(pts):
+        a, b = pts[i - 1], pts[(i + 1) % n]
+        da, db = a - p, b - p
+        r = min(radius, np.linalg.norm(da) * 0.45, np.linalg.norm(db) * 0.45)
+        pa = p + da / np.linalg.norm(da) * r
+        pb = p + db / np.linalg.norm(db) * r
+        for k in range(steps + 1):
+            t = k / steps
+            out.append(tuple((1 - t) ** 2 * pa + 2 * (1 - t) * t * p + t * t * pb))
+    return out
 
 
 # ---- the menus ---------------------------------------------------------------------------------------------------
@@ -1063,26 +1091,28 @@ def star_crackers(d):
 
 
 def bell_cookie(d):
-    outline = smooth_outline([(-0.15, -0.12), (0.15, -0.12), (0.12, -0.07), (0.095, 0.06), (0.05, 0.13), (-0.05, 0.13),
-                              (-0.095, 0.06), (-0.12, -0.07)], 72)
-    v, f, rim = pillow(outline, 0.05, 0.018, inner=4)
-    d.add((v, f, rim), cracker_paint(d, "#e9ad5c", "#bf7a30", dots=False))
-    icing = offset_outline(outline, 0.026)
-    iv, i_f, ir = pillow([tuple(p) for p in icing], 0.014, 0.006, inner=10)
-
-    def wave(v_, _):
-        out = np.tile(lin("#fdeee4"), (len(v_), 1))
-        hem = -0.06 + 0.012 * np.sin(v_[:, 0] * 70)
-        out[v_[:, 1] < hem] = lin("#e9ad5c")
-        out[np.abs(v_[:, 1] - hem - 0.016) < 0.006] = lin("#f2b8a6")
-        return out
-    d.add((iv, i_f, ir), wave, at=(0, 0, 0.028), gloss=True)
-    d.add(ellipsoid((0.026,) * 3, rings=8, segments=12), GOLD, at=(0, -0.13, 0.02), gloss=True)
-    for side in (1, -1):
-        d.add(torus(0.03, 0.013, 16, 8), MULBERRY, at=(side * 0.04, 0.15, 0.02), turn=rx(math.pi / 2) @ np.diag([1.3, 0.7, 1.0]), gloss=True)
-        d.add(tube([(side * 0.01, 0.14, 0.03), (side * 0.04, 0.11, 0.03), (side * 0.06, 0.09, 0.025)], 0.011, sides=6), MULBERRY, gloss=True)
-    d.add(ellipsoid((0.02,) * 3, rings=6, segments=10), MULBERRY, at=(0, 0.15, 0.035), gloss=True)
-    d.add(ellipsoid((0.016,) * 3, rings=6, segments=10), GOLD, at=(0, 0.185, 0.02), gloss=True)
+    side = [(0.045, 0.132), (0.08, 0.108), (0.097, 0.065), (0.103, 0.01), (0.113, -0.045), (0.13, -0.083), (0.145, -0.103),
+            (0.146, -0.121), (0.13, -0.131), (0.08, -0.134)]
+    pts = [(0.0, -0.13)] + list(reversed(side)) + [(0.0, 0.137)] + [(-x, y) for x, y in side]
+    outline = smooth_outline(pts, 96)
+    v, f, rim = pillow(outline, 0.05, 0.018, inner=3, concave=True, depth=0.02)
+    d.add((v, f, rim), cracker_paint(d, "#eab062", "#c27c32", dots=False))
+    # The icing: the bell's top half, inset from the edge, its hem scalloped.
+    inset = [p for p in offset_outline(outline, 0.022) if p[1] > -0.055]
+    start = int(np.argmin([math.hypot(x - 0.2, y + 0.06) for x, y in inset]))
+    inset = inset[start:] + inset[:start]
+    left, right = inset[-1][0], inset[0][0]
+    hem = [(x, -0.06 - 0.016 * abs(math.sin(5 * math.pi * (x - left) / (right - left)))) for x in np.linspace(left, right, 60)][1:-1]
+    icing = [tuple(p) for p in inset] + hem
+    iv, i_f, _ = pillow(icing, 0.014, 0.006, inner=2, concave=True, depth=0.01)
+    d.add((iv, i_f), "#fdf0e6", at=(0, 0, 0.028), gloss=True)
+    d.add(tube([(x, y + 0.01, 0.037) for x, y in hem[::3]], 0.005, sides=5), "#f4b9a2", gloss=True)
+    d.add(ellipsoid((0.026,) * 3, rings=8, segments=12), GOLD, at=(0, -0.135, 0.02), gloss=True)
+    for s_ in (1, -1):
+        d.add(torus(0.03, 0.013, 16, 8), MULBERRY, at=(s_ * 0.04, 0.155, 0.02), turn=rx(math.pi / 2) @ np.diag([1.3, 0.7, 1.0]), gloss=True)
+        d.add(tube([(s_ * 0.01, 0.145, 0.03), (s_ * 0.04, 0.12, 0.032), (s_ * 0.055, 0.1, 0.03)], 0.011, sides=6), MULBERRY, gloss=True)
+    d.add(ellipsoid((0.02,) * 3, rings=6, segments=10), MULBERRY, at=(0, 0.155, 0.035), gloss=True)
+    d.add(ellipsoid((0.016,) * 3, rings=6, segments=10), GOLD, at=(0, 0.19, 0.02), gloss=True)
 
 
 def mushroom_slice(d, at, size, turn):
@@ -1238,15 +1268,18 @@ def rainbow_salad(d):
 
 
 def cursor_cookie(d):
-    outline = [(-0.08, 0.16), (-0.085, -0.07), (-0.035, -0.025), (0.015, -0.15), (0.065, -0.125), (0.02, -0.005), (0.095, -0.005)]
-    outline = smooth_outline(outline, 80)
-    v, f, rim = pillow(outline, 0.05, 0.017, centre=(-0.03, 0.03), inner=4)
-    d.add((v, f, rim), cracker_paint(d, "#eab468", "#c07c33", dots=False), turn=rz(0.35))
-    icing = offset_outline(outline, 0.02)
-    iv, i_f, _ = pillow([tuple(p) for p in icing], 0.012, 0.005, centre=(-0.03, 0.03))
-    d.add((iv, i_f), "#fbf8ff", at=(0, 0, 0.028), turn=rz(0.35), gloss=True)
-    line = offset_outline(outline, 0.024)
-    pts = [rz(0.35) @ np.array([x, y, 0.035]) for x, y in line[::2]]
+    # A mouse pointer: tip at the top left, a straight left edge, the tail down to the right.
+    arrow = [(0.0, 0.0), (0.0, -1.0), (0.24, -0.79), (0.37, -1.12), (0.63, -1.02), (0.5, -0.7), (0.78, -0.68)]
+    turn = rz(0.2)
+    shape = [((x - 0.32) * 0.3, (y + 0.58) * 0.3) for x, y in arrow]
+    outline = rounded_polygon(shape, 0.04, steps=8)
+    v, f, rim = pillow(outline, 0.05, 0.014, inner=2, concave=True, depth=0.01)
+    d.add((v, f, rim), cracker_paint(d, "#ecb66a", "#c07c33", dots=False), turn=turn)
+    icing = rounded_polygon(offset_outline(shape, 0.02), 0.03, steps=8)
+    iv, i_f, _ = pillow([tuple(p) for p in icing], 0.012, 0.004, inner=1, concave=True, depth=0.004)
+    d.add((iv, i_f), "#fbf8ff", at=turn @ np.array([0, 0, 0.028]), turn=turn, gloss=True)
+    line = rounded_polygon(offset_outline(shape, 0.024), 0.026, steps=8)
+    pts = [turn @ np.array([x, y, 0.035]) for x, y in line]
     pts.append(pts[0])
     d.add(tube(pts, 0.0055, sides=5), "#a28ef0")
 
@@ -1367,15 +1400,23 @@ def bramble_porridge(d):
 
 
 def honey_toast(d):
-    # A thick slice of brick toast held up: golden face, crust round the edges, butter and honey running down from the top.
+    # A slice of toast held up: golden face, crust round the edges, a pat of butter melting into a pool of honey
+    # that runs down the face and drips off the bottom.
     outline = rounded_rect(0.13, 0.14, 0.035, steps=6)
-    bread(d, outline, 0.12, face="#f4c87c", toast="#dc9a48", crust="#b0642a")
-    d.add(box((0.042, 0.03, 0.036), 0.012), "#ffe7a0", at=(-0.02, 0.165, 0.02), turn=ry(0.3) @ rz(0.1), gloss=True)
-    d.add(box((0.12, 0.012, 0.055), 0.01), "#f0a21c", at=(0.0, 0.142, 0.01), gloss=True)
-    for x, length in [(-0.08, 0.07), (-0.02, 0.12), (0.04, 0.17), (0.095, 0.09)]:
-        d.add(tube([(x, 0.145, 0.055), (x, 0.13, 0.064), (x + 0.004, 0.13 - length * 0.5, 0.064), (x, 0.13 - length, 0.063)],
-                   lambda t: 0.009 + 0.007 * t ** 4, sides=8, samples=12), "#f0a21c", gloss=True)
-    daisy(d, (0.075, 0.16, 0.02), 0.045)
+    bread(d, outline, 0.06, face="#f8d99a", toast="#e0a050", crust="#ad6026")
+    front = 0.03
+    pool = smooth_outline([(-0.085, 0.02), (-0.02, -0.01), (0.06, 0.005), (0.095, 0.06), (0.06, 0.11), (-0.03, 0.115),
+                           (-0.095, 0.08)], 60)
+    pv, pf, _ = pillow(pool, 0.012, 0.005, centre=(0.0, 0.06))
+    d.add((pv, pf), "#f29a12", at=(0, 0, front + 0.003), gloss=True)
+    for x, top, length in [(-0.07, 0.03, 0.07), (-0.02, 0.0, 0.17), (0.04, 0.01, 0.1), (0.08, 0.04, 0.15)]:
+        pts = [(x, top, front + 0.006), (x + 0.004, top - length * 0.5, front + 0.006), (x, top - length, front + 0.006)]
+        if top - length < -0.13:
+            pts += [(x, -0.145, front - 0.01), (x, -0.155, front - 0.03)]
+        d.add(tube(pts, lambda t: 0.011 + 0.012 * t ** 5, sides=8, samples=14), "#f29a12", gloss=True)
+    d.add(box((0.04, 0.034, 0.022), 0.01), "#fff0b0", at=(-0.005, 0.06, front + 0.025), turn=rz(0.25) @ rx(-0.2), gloss=True)
+    d.add(box((0.03, 0.026, 0.006), 0.005), "#ffe48a", at=(0.0, 0.05, front + 0.007), turn=rz(0.25), gloss=True)
+    daisy(d, (0.085, 0.11, front + 0.012), 0.045, turn=rx(math.pi / 2))
 
 
 def garden_pea_soup(d):
