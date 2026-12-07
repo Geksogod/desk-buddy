@@ -326,7 +326,7 @@ final class BuddyPoser {
         for event in events {
             switch event.kind {
             case BuddyBodyEventKind.gesture:
-                _player.start(event.name, at: _clock)
+                _player.start(event.name, at: _clock, length: Float(event.amount))
             case BuddyBodyEventKind.land:
                 let impact = Float(event.amount)
                 _landStrength = max(0.45, min(1.6, 0.45 + impact / 10))
@@ -344,7 +344,12 @@ final class BuddyPoser {
             case BuddyBodyEventKind.catchItem:
                 caught(isNew: event.amount > 0)
             case BuddyBodyEventKind.meal:
-                _meal = BuddyMenu.food(id: event.name)
+                if event.name.isEmpty {
+                    // Stopped mid-meal: the rest of the dish goes.
+                    if let playing = _player.playing, playing.hasPrefix("eat") { _player.stop(at: _clock) }
+                } else {
+                    _meal = BuddyMenu.food(id: event.name)
+                }
             default:
                 break
             }

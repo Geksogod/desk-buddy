@@ -121,7 +121,8 @@ struct BuddyBodyEventKind {
     static let boop = "boop"
     /// Caught files dropped on it (`amount` is how many), or got them back after a drag that went nowhere.
     static let catchItem = "catchItem"
-    /// Meal time: `name` is the id of the food (`BuddyFood`) it is about to eat; the eating gesture follows.
+    /// Meal time: `name` is the id of the food (`BuddyFood`) it is about to eat; the eating gesture follows, its
+    /// `amount` the meal's length in seconds. An empty `name`: it stopped eating before the end.
     static let meal = "meal"
 
     private init() {}
@@ -131,7 +132,7 @@ struct BuddyBodyEvent {
     let kind: String
     /// The gesture name for `gesture`, the food id for `meal`.
     let name: String
-    /// Strength: impact speed in body heights per second, and so on.
+    /// Strength: impact speed in body heights per second, a meal's length in seconds, and so on.
     let amount: Double
 }
 

@@ -3,7 +3,7 @@ import Metal
 import SceneKit
 
 /// Plays a scripted scene through the real poser off screen and saves frames, to check motion without a window.
-///   DB_SCENE_OUT=/folder DB_SCENE=tour|gestures|look|fly|hold|mood|fall|variety|fairy|bellplume|meals "…/DeskBuddy"
+///   DB_SCENE_OUT=/folder DB_SCENE=tour|gestures|look|fly|hold|mood|fall|variety|fairy|bellplume|meals|meal-long "…/DeskBuddy"
 /// DB_SKIN=forestFairy or bellplume dresses it in another outfit (the fairy and bellplume scenes wear theirs anyway).
 /// The hold scene shows the icons of the files in DB_HOLD (paths separated by ":"). DB_SCENE_SIZE sets the
 /// picture size in pixels (480). The show-… scenes (show-hello, show-walk, show-jump, show-fall, show-hold,
@@ -394,6 +394,19 @@ final class BuddyScenarioProbe {
                         steps.append(Step(label: "\(food.id)-rest", duration: 8.6 - moments[1], shots: 0, setup: sit))
                     }
                 }
+            }
+            return steps
+        case "meal-long":
+            // One dish of each kind eaten for 45 seconds, a long meal cut short: rounds of bites with a rest between.
+            let sit: (inout BuddyBody, Double) -> Void = { b, _ in
+                b.activity = BuddyActivity.sit; b.velocityX = 0; b.velocityY = 0; b.facing = 0; b.x = 0; b.y = 0
+            }
+            var steps: [Step] = [Step(label: "sit", duration: 1.0, shots: 0, setup: sit)]
+            for id in ["eggMuffin", "classicTomatoSoup", "blueberryOats", "bowtiePasta"] {
+                guard let food = BuddyMenu.food(id: id) else { continue }
+                let events = [BuddyBodyEvent(kind: BuddyBodyEventKind.meal, name: food.id, amount: 0),
+                              BuddyBodyEvent(kind: BuddyBodyEventKind.gesture, name: BuddyGestureKind.eating(food.style), amount: 45)]
+                steps.append(Step(label: id, duration: 45.6, shots: 15, setup: sit, events: events))
             }
             return steps
         case "look":

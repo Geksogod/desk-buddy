@@ -42,6 +42,7 @@ DB_SCENE_OUT=/tmp/scene DB_SCENE=tour "build/Desk Buddy.app/Contents/MacOS/DeskB
 | `fairy` | the forest fairy: its gestures, flying on its wings, a jump, dangling, celebrating and sleeping |
 | `bellplume` | Bellplume: its gestures, walking, flying on its twin tails, a jump, dangling, sitting, working, celebrating and sleeping |
 | `meals` | every dish of every outfit, held and being eaten |
+| `meal-long` | a long meal of each kind (45 s): rounds of bites with rests between |
 | `show-…` | the README animations: `show-hello`, `show-walk`, `show-jump`, `show-fall`, `show-hold`, `show-focus`, `show-sleep`, `show-pet`, `show-party` (25 frames a second) |
 
 `DB_SCENE_SIZE=720` sets the picture size in pixels (480 by default). `DB_SKIN=forestFairy` (or `bellplume`) shows any scene in another outfit.

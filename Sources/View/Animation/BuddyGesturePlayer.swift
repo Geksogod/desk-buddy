@@ -41,8 +41,10 @@ final class BuddyGesturePlayer {
         _current = nil
     }
 
-    func start(_ kind: String, at clock: Float) {
-        guard let gesture = _library[kind] else { return }
+    /// Starts a gesture; `length` (seconds) plays one that can last any length (a meal) for that long.
+    func start(_ kind: String, at clock: Float, length: Float = 0) {
+        guard var gesture = _library[kind] else { return }
+        if length > 0, let lasting = gesture as? BuddyLastingGesture { gesture = lasting.lasting(length) }
         if let current = _current { _fading = (current, clock) }
         let style = gesture.isExact ? BuddyGestureStyle(isMirrored: false, intensity: 1, tempo: 1)
             : BuddyGestureStyle(isMirrored: Bool.random(), intensity: Float.random(in: 0.85...1.12), tempo: Float.random(in: 0.9...1.1))

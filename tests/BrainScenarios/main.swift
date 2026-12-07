@@ -630,6 +630,43 @@ do {
     sleepy.letGo()
     sleepy.grab(pointerX: 1300, pointerY: 150)
     s.expect(!sleepy.eat(BuddyMealTime.dinner), "no dinner while carried")
+
+    // A meal takes five to ten minutes. Clicks don't stop it (no hop either); being picked up does.
+    func sitDown(_ seed: UInt64) -> (BuddyBrain, Double) {
+        let diner = BuddyBrain(random: SeededRandom(seed))
+        diner.setBodyHeight(150)
+        diner.updateWorld(world())
+        diner.place(x: 1300, y: 74)
+        run(diner, seconds: 0.5)
+        var accepted = false
+        for _ in 0..<600 where !accepted {
+            accepted = diner.eat(BuddyMealTime.snack)
+            run(diner, seconds: 0.1)
+        }
+        let length = diner.drainEvents().first { $0.kind == BuddyBodyEventKind.gesture && $0.name.hasPrefix("eat") }?.amount ?? 0
+        return (diner, length)
+    }
+    var lengths: [Double] = []
+    for seed in UInt64(1)...6 {
+        let (diner, length) = sitDown(seed)
+        lengths.append(length)
+        s.expect(length >= 300 && length <= 600, "a meal takes five to ten minutes, took \(Int(length)) s")
+        run(diner, seconds: 120)
+        diner.click()
+        run(diner, seconds: 0.2)
+        diner.click()
+        run(diner, seconds: 2)
+        s.expect(diner.isEating && diner.body.activity == BuddyActivity.sit, "still eating after clicks, two minutes in")
+        run(diner, seconds: length - 120)
+        s.expect(!diner.isEating, "the meal ends on time")
+    }
+    s.expect(Set(lengths.map { Int($0) }).count > 3, "meals take different lengths: \(lengths.map { Int($0) })")
+    let (carried, _) = sitDown(9)
+    run(carried, seconds: 30)
+    carried.grab(pointerX: 1300, pointerY: 150)
+    run(carried, seconds: 0.1)
+    s.expect(!carried.isEating, "picked up, it stops eating")
+    s.expect(carried.drainEvents().contains { $0.kind == BuddyBodyEventKind.meal && $0.name.isEmpty }, "and the dish goes")
     results.append(("meals: on the clock, from each menu", s.failures))
 }
 

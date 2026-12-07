@@ -92,8 +92,9 @@ Right-click it (or use the menu-bar icon) and pick **Skin**: the choice is remem
 
 It eats four meals a day on your Mac's clock: **breakfast** at 8 AM, **lunch** at 12 PM, a **snack** at 3 PM and
 **dinner** at 7 PM. Each outfit has its own menu of three dishes per meal, and one is picked at random every time. The
-dish appears in its hands, a caption says what it is ("Lunch: Tomato Soup"), and it sits down to eat it the way that
-food is eaten:
+dish appears in its hands, a caption says what it is ("Lunch: Tomato Soup"), and it sits down and takes its time
+over it, five to ten minutes (picked at random): a few bites, then a rest where it looks around and sways happily,
+then a few more. It eats each food the way that food is eaten:
 
 - **Nibbled**: toast, cookies, crackers, wraps and fruit are held up in both hands and eaten in four bites, getting
   smaller each time.
@@ -102,7 +103,9 @@ food is eaten:
   other.
 - **With a fork**: pancakes, waffles, pasta, salad, ravioli and the bento are speared (pasta is twirled).
 
-If it is asleep, busy or being carried at the hour, it eats as soon as it is free, within two hours. Each meal is eaten
+Clicks and pats make it happy but don't stop the meal; picking it up, a fall, sleep or focus, or handing it files
+does, and the rest of the dish goes. If it is asleep, busy or being carried at the hour, it eats as soon as it is
+free, within two hours. Each meal is eaten
 once a day, even if the app is restarted.
 
 <img src="media/meals.png" alt="Classic, Forest Fairy and Bellplume each eating breakfast, lunch, a snack and dinner" width="100%">

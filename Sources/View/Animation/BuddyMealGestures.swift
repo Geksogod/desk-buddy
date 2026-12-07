@@ -65,34 +65,117 @@ private func eatingFace(at t: Float, bites: [Float], chewFor: Float = 0.9) -> St
 /// Where the mouth is in front of, for crumbs and sparkles (model space, the head bent down to eat).
 private let _mouth = SIMD3<Float>(0, 0.95, 0.66)
 
+/// A gesture that can be played for any length: a meal takes five to ten minutes.
+protocol BuddyLastingGesture: BuddyGesture {
+    func lasting(_ duration: Float) -> BuddyGesture
+}
+
+/// When the bites (sips, spoonfuls) of a long meal happen: a few in a row, then a rest, then a few more, until
+/// `lastBy`. The same length always gives the same meal.
+private func mealMoments(duration: Float, first: Float, spacing: Float, perRound: ClosedRange<Int>, lastBy: Float) -> [Float] {
+    var state = UInt64(max(1, duration * 1000)) &* 0x9E37_79B9_7F4A_7C15 | 1
+    func next() -> Float {
+        state ^= state << 13
+        state ^= state >> 7
+        state ^= state << 17
+        return Float(state % 10_000) / 10_000
+    }
+    var moments: [(t: Float, round: Int)] = []
+    var t = first
+    var round = 0
+    while t <= lastBy {
+        let count = perRound.lowerBound + Int(next() * Float(perRound.count)) % perRound.count
+        for _ in 0..<count where t <= lastBy {
+            moments.append((t, round))
+            t += spacing
+        }
+        t += 12 + 22 * next()
+        round += 1
+    }
+    guard let last = moments.last else { return [first] }
+    // The time left after the last round is shared out among the rests, so the last bite comes near the end.
+    let spare = lastBy - last.t
+    return moments.map { last.round > 0 ? $0.t + spare * Float($0.round) / Float(last.round) : $0.t }
+}
+
+/// The rests of a long meal: from `busy` after a bite to the next bite, where that gap is long (not between the
+/// bites of one round).
+private func rests(_ moments: [Float], busy: Float) -> [(start: Float, end: Float)] {
+    zip(moments, moments.dropFirst()).compactMap { a, b in b - a - busy > 4 ? (a + busy, b) : nil }
+}
+
+/// How much it is resting at `t`: 0 while eating, 1 in the middle of a rest.
+private func resting(at t: Float, in rests: [(start: Float, end: Float)]) -> Float {
+    for rest in rests where t > rest.start && t < rest.end {
+        return t.window(rest.start, rest.start + 1.2, rest.end - 1.4, rest.end - 0.4)
+    }
+    return 0
+}
+
+/// Between rounds it takes its time: looks up from the food and around, sways a little.
+private func restLife(_ p: inout BuddyPose, at t: Float, amount: Float) {
+    guard amount > 0 else { return }
+    p.headYaw += (0.26 * sin(t * 0.31) + 0.1 * sin(t * 0.83 + 1)) * amount
+    p.headPitch -= 0.07 * amount
+    p.headRoll += 0.06 * sin(t * 0.55) * amount
+    p.roll += 0.025 * sin(t * 1.1) * amount
+}
+
+/// Happy while it rests: smiling, now and then eyes closed in contentment.
+private func restFace(at t: Float) -> String {
+    Int(t / 4.5) % 3 == 2 ? BuddyExpression.content : BuddyExpression.smile
+}
+
+/// A heart now and then in a long meal: in the middle of every third rest.
+private func restHearts(_ rests: [(start: Float, end: Float)], from: Float, to: Float, side: Float) -> [BuddyEffectCue] {
+    rests.enumerated().compactMap { index, rest in
+        let middle = (rest.start + rest.end) / 2
+        guard index % 3 == 1, from < middle && middle <= to else { return nil }
+        return BuddyEffectCue(kind: BuddyEffectKind.heart, position: SIMD3(0.6 * side, 2.0, 0.3), size: 0.2)
+    }
+}
+
 /// Eats something held up in both hands, bite by bite: it raises it to its mouth, opens wide, chomps (a bit is gone,
-/// a crumb sparkles), lowers it and chews, four times; the last bite finishes it, and it pats its tummy.
-final class EatNibbleGesture: BuddyGesture {
+/// a crumb sparkles), lowers it and chews. Short, four bites; a long meal goes in rounds of a few bites with rests
+/// between. The last bite finishes it, and it pats its tummy.
+final class EatNibbleGesture: BuddyLastingGesture {
     let kind = BuddyGestureKind.eatNibble
-    let duration: Float = 8.0
+    let duration: Float
     let isExact = true
-    private let _bites: [Float] = [1.5, 2.75, 4.0, 5.25]
+    private let _bites: [Float]
+    private let _rests: [(start: Float, end: Float)]
+
+    init(duration: Float = 8) {
+        self.duration = max(8, duration)
+        _bites = self.duration <= 8 ? [1.5, 2.75, 4.0, 5.25]
+            : mealMoments(duration: self.duration, first: 1.5, spacing: 1.25, perRound: 2...4, lastBy: self.duration - 2.75)
+        _rests = rests(_bites, busy: 1.3)
+    }
+
+    func lasting(_ duration: Float) -> BuddyGesture { EatNibbleGesture(duration: duration) }
 
     func apply(_ p: inout BuddyPose, at t: Float) {
         let finished = _bites.last ?? 5
         p.meal += t.ramp(0.05, 0.35) * (1 - t.ramp(finished, finished + 0.08))
         var eaten: Float = 0
-        for bite in _bites { eaten += 0.25 * t.ramp(bite - 0.02, bite + 0.06) }
-        p.mealEaten += min(1, eaten)
+        for bite in _bites where t > bite - 0.02 { eaten += t.ramp(bite - 0.02, bite + 0.06) }
+        p.mealEaten += min(1, eaten / Float(_bites.count))
 
         let hold = t.window(0.05, 0.45, finished + 0.15, finished + 0.5)
         var raised: Float = 0
-        for bite in _bites { raised = max(raised, t.window(bite - 0.5, bite - 0.12, bite + 0.12, bite + 0.55)) }
+        for bite in _bites where abs(t - bite) < 0.6 { raised = max(raised, t.window(bite - 0.5, bite - 0.12, bite + 0.12, bite + 0.55)) }
         pose(&p, left: mixArm(BuddyMealPose.nibbleLow, BuddyMealPose.nibble, raised),
              right: mixArm(BuddyMealPose.nibbleLow, BuddyMealPose.nibble, raised), amount: hold)
         p.headPitch += (0.08 + 0.18 * raised) * hold
         p.pitch += 0.03 * raised * hold
-        for bite in _bites { chew(&p, at: t, after: bite) }
+        for bite in _bites where t > bite && t < bite + 1 { chew(&p, at: t, after: bite) }
+        restLife(&p, at: t, amount: resting(at: t, in: _rests))
         patTummy(&p, at: t, from: finished + 0.4, to: duration - 0.2)
     }
 
     func expression(at t: Float) -> String? {
-        if let face = eatingFace(at: t, bites: _bites) { return face }
+        if resting(at: t, in: _rests) > 0.5 { return restFace(at: t) }
+        if let face = eatingFace(at: t, bites: _bites.filter { abs(t - $0) < 1 }) { return face }
         if t > 0.1 && t < (_bites.first ?? 1.5) - 0.35 { return BuddyExpression.joy }
         if t > (_bites.last ?? 5.25) + 0.9 && t < duration - 0.2 { return BuddyExpression.content }
         return t < duration - 0.2 ? BuddyExpression.smile : nil
@@ -107,42 +190,61 @@ final class EatNibbleGesture: BuddyGesture {
         if crossed((_bites.last ?? 5.25) + 0.7, from, to) {
             cues.append(BuddyEffectCue(kind: BuddyEffectKind.heart, position: SIMD3(0.6, 2.0, 0.3), size: 0.22))
         }
-        return cues
+        return cues + restHearts(_rests, from: from, to: to, side: -1)
     }
 }
 
-/// A cup of soup in both hands: it blows on it, sips with its head tipped back and eyes closed, says "ahh", sips
-/// again, and the empty cup goes; a pat on the tummy.
-final class EatSipGesture: BuddyGesture {
+/// A cup of soup in both hands: it blows on it, sips with its head tipped back and eyes closed, says "ahh" between
+/// sips (a long meal sips in rounds, with rests between), and the empty cup goes; a pat on the tummy.
+final class EatSipGesture: BuddyLastingGesture {
     let kind = BuddyGestureKind.eatSip
-    let duration: Float = 8.0
+    let duration: Float
     let isExact = true
-    private let _sips: [(Float, Float)] = [(2.1, 3.5), (4.6, 6.0)]
+    private let _sips: [(Float, Float)]
+    private let _rests: [(start: Float, end: Float)]
+
+    init(duration: Float = 8) {
+        self.duration = max(8, duration)
+        let starts = self.duration <= 8 ? [2.1, 4.6]
+            : mealMoments(duration: self.duration, first: 2.1, spacing: 2.5, perRound: 1...3, lastBy: self.duration - 3.4)
+        _sips = starts.map { ($0, $0 + 1.4) }
+        _rests = rests(starts, busy: 2.4)
+    }
+
+    func lasting(_ duration: Float) -> BuddyGesture { EatSipGesture(duration: duration) }
+
+    /// The little "ahh" after each sip but the last.
+    private var ahhs: [Float] { _sips.dropLast().map { $0.1 + 0.1 } }
 
     func apply(_ p: inout BuddyPose, at t: Float) {
-        p.meal += t.ramp(0.05, 0.35) * (1 - t.ramp(6.5, 6.7))
-        let hold = t.window(0.05, 0.45, 6.45, 6.8)
+        let gone = duration - 1.5
+        p.meal += t.ramp(0.05, 0.35) * (1 - t.ramp(gone, gone + 0.2))
+        let hold = t.window(0.05, 0.45, gone - 0.05, gone + 0.3)
         // Blowing on it, held up close.
         let blow = t.window(0.7, 1.0, 1.7, 1.95)
         var drink: Float = 0
-        for (start, end) in _sips { drink = max(drink, t.window(start, start + 0.45, end - 0.35, end)) }
+        for (start, end) in _sips where t > start && t < end { drink = max(drink, t.window(start, start + 0.45, end - 0.35, end)) }
         let arms = mixArm(mixArm(BuddyMealPose.nibbleLow, BuddyMealPose.nibble, blow), BuddyMealPose.sip, drink)
         pose(&p, left: arms, right: arms, amount: hold)
         p.headPitch += (0.06 + 0.14 * blow - 0.2 * drink) * hold
         p.pitch -= 0.04 * drink
         p.squash += 0.015 * sin(t * 18) * blow
         // Ahh: a little bounce between sips.
-        let ahh = t.window(3.6, 3.8, 4.2, 4.45)
-        p.lift += 0.04 * ahh
-        p.headRoll += 0.08 * ahh
-        patTummy(&p, at: t, from: 6.7, to: duration - 0.2)
+        for start in ahhs where t > start && t < start + 0.85 {
+            let ahh = t.window(start, start + 0.2, start + 0.6, start + 0.85)
+            p.lift += 0.04 * ahh
+            p.headRoll += 0.08 * ahh
+        }
+        restLife(&p, at: t, amount: resting(at: t, in: _rests))
+        patTummy(&p, at: t, from: gone + 0.2, to: duration - 0.2)
     }
 
     func expression(at t: Float) -> String? {
+        if resting(at: t, in: _rests) > 0.5 { return restFace(at: t) }
         if t > 0.7 && t < 1.95 { return BuddyExpression.wow }
         for (start, end) in _sips where t > start + 0.2 && t < end - 0.1 { return BuddyExpression.content }
-        if t > 3.6 && t < 4.45 { return BuddyExpression.joy }
-        if t > 6.8 && t < duration - 0.2 { return BuddyExpression.content }
+        for start in ahhs where t > start && t < start + 0.85 { return BuddyExpression.joy }
+        if t > duration - 1.2 && t < duration - 0.2 { return BuddyExpression.content }
         return t < duration - 0.2 ? BuddyExpression.smile : nil
     }
 
@@ -152,35 +254,46 @@ final class EatSipGesture: BuddyGesture {
         for (index, moment) in [Float(0.8), 1.15, 1.5].enumerated() where crossed(moment, from, to) {
             cues.append(BuddyEffectCue(kind: BuddyEffectKind.sparkle, position: SIMD3(0.06 * Float(index - 1), 1.02, 0.78), size: 0.08))
         }
-        if crossed(3.75, from, to) { cues.append(BuddyEffectCue(kind: BuddyEffectKind.heart, position: SIMD3(-0.6, 1.95, 0.3), size: 0.2)) }
-        if crossed(6.55, from, to) { cues.append(BuddyEffectCue(kind: BuddyEffectKind.sparkle, position: SIMD3(0, 0.8, 0.7), size: 0.16)) }
-        return cues
+        for (index, start) in ahhs.enumerated() where index % 3 == 0 && crossed(start + 0.15, from, to) {
+            cues.append(BuddyEffectCue(kind: BuddyEffectKind.heart, position: SIMD3(-0.6, 1.95, 0.3), size: 0.2))
+        }
+        if crossed(duration - 1.45, from, to) { cues.append(BuddyEffectCue(kind: BuddyEffectKind.sparkle, position: SIMD3(0, 0.8, 0.7), size: 0.16)) }
+        return cues + restHearts(_rests, from: from, to: to, side: 1)
     }
 }
 
 /// A bowl or plate in the left hand and a spoon or fork in the right: dips in (a fork twirls), lifts a spoonful to
-/// its mouth, chomps and chews, four times, then puts it all away and pats its tummy.
-class EatBowlGesture: BuddyGesture {
+/// its mouth, chomps and chews; short, four times, a long meal in rounds with rests between. Then it puts it all
+/// away and pats its tummy.
+class EatBowlGesture: BuddyLastingGesture {
     let kind: String
-    let duration: Float = 8.0
+    let duration: Float
     let isExact = true
-    private let _scoops: [Float] = [1.0, 2.35, 3.7, 5.05]
+    private let _scoops: [Float]
+    private let _rests: [(start: Float, end: Float)]
     private let _length: Float = 1.3
     private let _twirls: Bool
 
-    init(kind: String, twirls: Bool) {
+    init(kind: String, twirls: Bool, duration: Float = 8) {
         self.kind = kind
+        self.duration = max(8, duration)
         _twirls = twirls
+        _scoops = self.duration <= 8 ? [1.0, 2.35, 3.7, 5.05]
+            : mealMoments(duration: self.duration, first: 1.0, spacing: 1.35, perRound: 2...4, lastBy: self.duration - 2.95)
+        _rests = rests(_scoops, busy: 1.6)
     }
+
+    func lasting(_ duration: Float) -> BuddyGesture { EatBowlGesture(kind: kind, twirls: _twirls, duration: duration) }
 
     /// The moment each bite goes in.
     private var bites: [Float] { _scoops.map { $0 + 0.62 * _length } }
 
     func apply(_ p: inout BuddyPose, at t: Float) {
-        let shown = t.ramp(0.05, 0.4) * (1 - t.ramp(6.6, 6.8))
+        let gone = duration - 1.4
+        let shown = t.ramp(0.05, 0.4) * (1 - t.ramp(gone, gone + 0.2))
         p.meal += shown
-        p.utensil += t.ramp(0.2, 0.5) * (1 - t.ramp(6.6, 6.8))
-        let hold = t.window(0.05, 0.45, 6.55, 6.9)
+        p.utensil += t.ramp(0.2, 0.5) * (1 - t.ramp(gone, gone + 0.2))
+        let hold = t.window(0.05, 0.45, gone - 0.05, gone + 0.3)
         var lift: Float = 0
         var dipping: Float = 0
         var bite: Float = 0
@@ -204,13 +317,15 @@ class EatBowlGesture: BuddyGesture {
         pose(&p, left: BuddyMealPose.bowl, right: right, amount: hold)
         p.headPitch += (0.14 + 0.12 * lift) * hold
         p.pitch += 0.03 * lift * hold
-        for moment in bites { chew(&p, at: t, after: moment, length: 0.75) }
-        patTummy(&p, at: t, from: 6.8, to: duration - 0.2)
+        for moment in bites where t > moment && t < moment + 0.8 { chew(&p, at: t, after: moment, length: 0.75) }
+        restLife(&p, at: t, amount: resting(at: t, in: _rests))
+        patTummy(&p, at: t, from: gone + 0.2, to: duration - 0.2)
     }
 
     func expression(at t: Float) -> String? {
-        if let face = eatingFace(at: t, bites: bites, chewFor: 0.75) { return face }
-        if t > 6.9 && t < duration - 0.2 { return BuddyExpression.content }
+        if resting(at: t, in: _rests) > 0.5 { return restFace(at: t) }
+        if let face = eatingFace(at: t, bites: bites.filter { abs(t - $0) < 1 }, chewFor: 0.75) { return face }
+        if t > duration - 1.1 && t < duration - 0.2 { return BuddyExpression.content }
         return t < duration - 0.2 ? BuddyExpression.smile : nil
     }
 
@@ -220,9 +335,9 @@ class EatBowlGesture: BuddyGesture {
             let side: Float = index % 2 == 0 ? 1 : -1
             cues.append(BuddyEffectCue(kind: BuddyEffectKind.sparkle, position: _mouth + SIMD3(0.24 * side, -0.02, 0.05), size: 0.1))
         }
-        if crossed(6.6, from, to) { cues.append(BuddyEffectCue(kind: BuddyEffectKind.sparkle, position: SIMD3(0.05, 0.55, 0.8), size: 0.16)) }
-        if crossed(7.1, from, to) { cues.append(BuddyEffectCue(kind: BuddyEffectKind.heart, position: SIMD3(0.6, 2.0, 0.3), size: 0.22)) }
-        return cues
+        if crossed(duration - 1.4, from, to) { cues.append(BuddyEffectCue(kind: BuddyEffectKind.sparkle, position: SIMD3(0.05, 0.55, 0.8), size: 0.16)) }
+        if crossed(duration - 0.9, from, to) { cues.append(BuddyEffectCue(kind: BuddyEffectKind.heart, position: SIMD3(0.6, 2.0, 0.3), size: 0.22)) }
+        return cues + restHearts(_rests, from: from, to: to, side: -1)
     }
 }
 
