@@ -95,8 +95,9 @@ Right-click it (or use the menu-bar icon) and pick **Skin**: the choice is remem
 
   <img src="media/dragon.png" alt="The Dragon Prince skin: standing, planning with its scroll, tracking its chart, a coffee break, a wing flare, an ember snort, flying and working" width="100%">
 
-  - It flies on its wings like the fairy (slower, deeper beats, a trail of embers), and its tail swishes on a spring:
-    lazily while it stands about, swinging out when it turns or walks, curling up in the air.
+  - It flies on its ruby bat wings, black-boned and edged in gold (slower, deeper beats than the fairy, a trail of
+    embers), and its tail swishes on a spring: lazily while it stands about, swinging out when it turns or walks,
+    curling up in the air.
   - Things only the dragon does: **plan**, unrolling its checklist scroll and ticking off three goals; **track**,
     holding up its progress chart with a proud shake; a **coffee break** with its dragon mug, steam curling up;
     a **wing flare**, wings thrown open wide, fists on hips and chin up; an **ember snort**, a deep breath and a puff of sparks.

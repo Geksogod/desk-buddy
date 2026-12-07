@@ -437,9 +437,9 @@ add_part("dragonCape", [dragon.cape], "torsoRest", "crimson", outfit=DRAGON,
 add_part("dragonPouch", [dragon.strap, dragon.pouch], "torsoRest", "dragonLeather", outfit=DRAGON)
 for side_sign, side in ((1, "Left"), (-1, "Right")):
     wing = dragon.wings[side_sign]
-    # The membrane is darkest where it grows from the arm, glowing a brighter crimson out towards its edge.
-    add_part("dragonWingFilm" + side, [wing["film"]], "wing" + side, "crimson", outfit=DRAGON,
-             paint=lambda local, model: gradient(0.75 - 0.6 * np.clip(np.linalg.norm(local[:, :2], axis=1) / 1.0, 0, 1)))
+    # The membrane is a ruby red, shading to maroon along the bones and where it grows from the arm.
+    add_part("dragonWingFilm" + side, [wing["film"]], "wing" + side, "wingMembrane", outfit=DRAGON,
+             paint=lambda local, model: gradient(dragon.wing_paint(local)))
     add_part("dragonWingBones" + side, [wing["bones"]], "wing" + side, "obsidian", outfit=DRAGON)
     add_part("dragonWingClaws" + side, [wing["claws"]], "wing" + side, "antiqueGold", outfit=DRAGON)
 tail_root = np.eye(4)
@@ -601,6 +601,8 @@ MATCAPS = {
     "hairShade": lambda: materials.solid("mHairShade", materials.DRAGON_SILVER_SHADE, materials.HAIR),
     "crimson": lambda: materials.soft("mCrimson", materials.DRAGON_CRIMSON, roughness=0.45, sheen=0.6),
     "crimsonDark": lambda: materials.soft("mCrimsonDark", materials.DRAGON_CRIMSON_DARK, roughness=0.5, sheen=0.5),
+    "wingRuby": lambda: materials.soft("mWingRuby", materials.DRAGON_WING_RUBY, roughness=0.36),
+    "wingShadow": lambda: materials.soft("mWingShadow", materials.DRAGON_WING_SHADOW, roughness=0.4),
     "obsidian": lambda: materials.glossy("mObsidian", materials.DRAGON_OBSIDIAN, coat=0.8),
     "antiqueGold": lambda: materials.gold("mAntiqueGold", materials.DRAGON_GOLD),
     "ruby": lambda: materials.glossy("mRuby", materials.DRAGON_RUBY, coat=1.0),

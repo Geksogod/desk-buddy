@@ -4028,7 +4028,7 @@
    "name": "dragonWingFilmLeft",
    "anchor": "wingLeft",
    "group": null,
-   "shading": "crimson",
+   "shading": "wingMembrane",
    "vertexCount": 1026,
    "triangleCount": 2040,
    "positions": {
@@ -4054,23 +4054,23 @@
    "anchor": "wingLeft",
    "group": null,
    "shading": "obsidian",
-   "vertexCount": 854,
-   "triangleCount": 1650,
+   "vertexCount": 1035,
+   "triangleCount": 1998,
    "positions": {
     "offset": 64873072,
-    "length": 10248
+    "length": 12420
    },
    "normals": {
-    "offset": 64883328,
-    "length": 10248
+    "offset": 64885504,
+    "length": 12420
    },
    "paint": {
-    "offset": 64893584,
-    "length": 13664
+    "offset": 64897936,
+    "length": 16560
    },
    "triangles": {
-    "offset": 64907248,
-    "length": 19800
+    "offset": 64914496,
+    "length": 23976
    },
    "outfit": "dragonPrince"
   },
@@ -4079,23 +4079,23 @@
    "anchor": "wingLeft",
    "group": null,
    "shading": "antiqueGold",
-   "vertexCount": 362,
-   "triangleCount": 696,
+   "vertexCount": 2110,
+   "triangleCount": 4196,
    "positions": {
-    "offset": 64927056,
-    "length": 4344
+    "offset": 64938480,
+    "length": 25320
    },
    "normals": {
-    "offset": 64931408,
-    "length": 4344
+    "offset": 64963808,
+    "length": 25320
    },
    "paint": {
-    "offset": 64935760,
-    "length": 5792
+    "offset": 64989136,
+    "length": 33760
    },
    "triangles": {
-    "offset": 64941552,
-    "length": 8352
+    "offset": 65022896,
+    "length": 50352
    },
    "outfit": "dragonPrince"
   },
@@ -4103,23 +4103,23 @@
    "name": "dragonWingFilmRight",
    "anchor": "wingRight",
    "group": null,
-   "shading": "crimson",
+   "shading": "wingMembrane",
    "vertexCount": 1026,
    "triangleCount": 2040,
    "positions": {
-    "offset": 64949904,
+    "offset": 65073248,
     "length": 12312
    },
    "normals": {
-    "offset": 64962224,
+    "offset": 65085568,
     "length": 12312
    },
    "paint": {
-    "offset": 64974544,
+    "offset": 65097888,
     "length": 16416
    },
    "triangles": {
-    "offset": 64990960,
+    "offset": 65114304,
     "length": 24480
    },
    "outfit": "dragonPrince"
@@ -4129,23 +4129,23 @@
    "anchor": "wingRight",
    "group": null,
    "shading": "obsidian",
-   "vertexCount": 854,
-   "triangleCount": 1650,
+   "vertexCount": 1035,
+   "triangleCount": 1998,
    "positions": {
-    "offset": 65015440,
-    "length": 10248
+    "offset": 65138784,
+    "length": 12420
    },
    "normals": {
-    "offset": 65025696,
-    "length": 10248
+    "offset": 65151216,
+    "length": 12420
    },
    "paint": {
-    "offset": 65035952,
-    "length": 13664
+    "offset": 65163648,
+    "length": 16560
    },
    "triangles": {
-    "offset": 65049616,
-    "length": 19800
+    "offset": 65180208,
+    "length": 23976
    },
    "outfit": "dragonPrince"
   },
@@ -4154,23 +4154,23 @@
    "anchor": "wingRight",
    "group": null,
    "shading": "antiqueGold",
-   "vertexCount": 362,
-   "triangleCount": 696,
+   "vertexCount": 2110,
+   "triangleCount": 4196,
    "positions": {
-    "offset": 65069424,
-    "length": 4344
+    "offset": 65204192,
+    "length": 25320
    },
    "normals": {
-    "offset": 65073776,
-    "length": 4344
+    "offset": 65229520,
+    "length": 25320
    },
    "paint": {
-    "offset": 65078128,
-    "length": 5792
+    "offset": 65254848,
+    "length": 33760
    },
    "triangles": {
-    "offset": 65083920,
-    "length": 8352
+    "offset": 65288608,
+    "length": 50352
    },
    "outfit": "dragonPrince"
   },
@@ -4182,19 +4182,19 @@
    "vertexCount": 4345,
    "triangleCount": 8664,
    "positions": {
-    "offset": 65092272,
+    "offset": 65338960,
     "length": 52140
    },
    "normals": {
-    "offset": 65144416,
+    "offset": 65391104,
     "length": 52140
    },
    "paint": {
-    "offset": 65196560,
+    "offset": 65443248,
     "length": 69520
    },
    "triangles": {
-    "offset": 65266080,
+    "offset": 65512768,
     "length": 103968
    },
    "outfit": "dragonPrince"
@@ -4207,19 +4207,19 @@
    "vertexCount": 200,
    "triangleCount": 396,
    "positions": {
-    "offset": 65370048,
+    "offset": 65616736,
     "length": 2400
    },
    "normals": {
-    "offset": 65372448,
+    "offset": 65619136,
     "length": 2400
    },
    "paint": {
-    "offset": 65374848,
+    "offset": 65621536,
     "length": 3200
    },
    "triangles": {
-    "offset": 65378048,
+    "offset": 65624736,
     "length": 4752
    },
    "outfit": "dragonPrince"
@@ -4232,19 +4232,19 @@
    "vertexCount": 48,
    "triangleCount": 92,
    "positions": {
-    "offset": 65382800,
+    "offset": 65629488,
     "length": 576
    },
    "normals": {
-    "offset": 65383376,
+    "offset": 65630064,
     "length": 576
    },
    "paint": {
-    "offset": 65383952,
+    "offset": 65630640,
     "length": 768
    },
    "triangles": {
-    "offset": 65384720,
+    "offset": 65631408,
     "length": 1104
    },
    "outfit": null
@@ -4257,19 +4257,19 @@
    "vertexCount": 964,
    "triangleCount": 1920,
    "positions": {
-    "offset": 65385824,
+    "offset": 65632512,
     "length": 11568
    },
    "normals": {
-    "offset": 65397392,
+    "offset": 65644080,
     "length": 11568
    },
    "paint": {
-    "offset": 65408960,
+    "offset": 65655648,
     "length": 15424
    },
    "triangles": {
-    "offset": 65424384,
+    "offset": 65671072,
     "length": 23040
    },
    "outfit": null
@@ -4282,19 +4282,19 @@
    "vertexCount": 200,
    "triangleCount": 396,
    "positions": {
-    "offset": 65447424,
+    "offset": 65694112,
     "length": 2400
    },
    "normals": {
-    "offset": 65449824,
+    "offset": 65696512,
     "length": 2400
    },
    "paint": {
-    "offset": 65452224,
+    "offset": 65698912,
     "length": 3200
    },
    "triangles": {
-    "offset": 65455424,
+    "offset": 65702112,
     "length": 4752
    },
    "outfit": null
@@ -4307,19 +4307,19 @@
    "vertexCount": 482,
    "triangleCount": 956,
    "positions": {
-    "offset": 65460176,
+    "offset": 65706864,
     "length": 5784
    },
    "normals": {
-    "offset": 65465968,
+    "offset": 65712656,
     "length": 5784
    },
    "paint": {
-    "offset": 65471760,
+    "offset": 65718448,
     "length": 7712
    },
    "triangles": {
-    "offset": 65479472,
+    "offset": 65726160,
     "length": 11472
    },
    "outfit": null
@@ -4332,19 +4332,19 @@
    "vertexCount": 100,
    "triangleCount": 196,
    "positions": {
-    "offset": 65490944,
+    "offset": 65737632,
     "length": 1200
    },
    "normals": {
-    "offset": 65492144,
+    "offset": 65738832,
     "length": 1200
    },
    "paint": {
-    "offset": 65493344,
+    "offset": 65740032,
     "length": 1600
    },
    "triangles": {
-    "offset": 65494944,
+    "offset": 65741632,
     "length": 2352
    },
    "outfit": null
@@ -4357,19 +4357,19 @@
    "vertexCount": 48,
    "triangleCount": 92,
    "positions": {
-    "offset": 65497296,
+    "offset": 65743984,
     "length": 576
    },
    "normals": {
-    "offset": 65497872,
+    "offset": 65744560,
     "length": 576
    },
    "paint": {
-    "offset": 65498448,
+    "offset": 65745136,
     "length": 768
    },
    "triangles": {
-    "offset": 65499216,
+    "offset": 65745904,
     "length": 1104
    },
    "outfit": null
@@ -4382,19 +4382,19 @@
    "vertexCount": 964,
    "triangleCount": 1920,
    "positions": {
-    "offset": 65500320,
+    "offset": 65747008,
     "length": 11568
    },
    "normals": {
-    "offset": 65511888,
+    "offset": 65758576,
     "length": 11568
    },
    "paint": {
-    "offset": 65523456,
+    "offset": 65770144,
     "length": 15424
    },
    "triangles": {
-    "offset": 65538880,
+    "offset": 65785568,
     "length": 23040
    },
    "outfit": null
@@ -4407,19 +4407,19 @@
    "vertexCount": 200,
    "triangleCount": 396,
    "positions": {
-    "offset": 65561920,
+    "offset": 65808608,
     "length": 2400
    },
    "normals": {
-    "offset": 65564320,
+    "offset": 65811008,
     "length": 2400
    },
    "paint": {
-    "offset": 65566720,
+    "offset": 65813408,
     "length": 3200
    },
    "triangles": {
-    "offset": 65569920,
+    "offset": 65816608,
     "length": 4752
    },
    "outfit": null
@@ -4432,19 +4432,19 @@
    "vertexCount": 482,
    "triangleCount": 956,
    "positions": {
-    "offset": 65574672,
+    "offset": 65821360,
     "length": 5784
    },
    "normals": {
-    "offset": 65580464,
+    "offset": 65827152,
     "length": 5784
    },
    "paint": {
-    "offset": 65586256,
+    "offset": 65832944,
     "length": 7712
    },
    "triangles": {
-    "offset": 65593968,
+    "offset": 65840656,
     "length": 11472
    },
    "outfit": null
@@ -4457,19 +4457,19 @@
    "vertexCount": 100,
    "triangleCount": 196,
    "positions": {
-    "offset": 65605440,
+    "offset": 65852128,
     "length": 1200
    },
    "normals": {
-    "offset": 65606640,
+    "offset": 65853328,
     "length": 1200
    },
    "paint": {
-    "offset": 65607840,
+    "offset": 65854528,
     "length": 1600
    },
    "triangles": {
-    "offset": 65609440,
+    "offset": 65856128,
     "length": 2352
    },
    "outfit": null
@@ -4482,19 +4482,19 @@
    "vertexCount": 580,
    "triangleCount": 1148,
    "positions": {
-    "offset": 65611792,
+    "offset": 65858480,
     "length": 6960
    },
    "normals": {
-    "offset": 65618752,
+    "offset": 65865440,
     "length": 6960
    },
    "paint": {
-    "offset": 65625712,
+    "offset": 65872400,
     "length": 9280
    },
    "triangles": {
-    "offset": 65634992,
+    "offset": 65881680,
     "length": 13776
    },
    "outfit": null
@@ -4507,19 +4507,19 @@
    "vertexCount": 869,
    "triangleCount": 1696,
    "positions": {
-    "offset": 65648768,
+    "offset": 65895456,
     "length": 10428
    },
    "normals": {
-    "offset": 65659200,
+    "offset": 65905888,
     "length": 10428
    },
    "paint": {
-    "offset": 65669632,
+    "offset": 65916320,
     "length": 13904
    },
    "triangles": {
-    "offset": 65683536,
+    "offset": 65930224,
     "length": 20352
    },
    "outfit": null
@@ -4532,19 +4532,19 @@
    "vertexCount": 123,
    "triangleCount": 216,
    "positions": {
-    "offset": 65703888,
+    "offset": 65950576,
     "length": 1476
    },
    "normals": {
-    "offset": 65705376,
+    "offset": 65952064,
     "length": 1476
    },
    "paint": {
-    "offset": 65706864,
+    "offset": 65953552,
     "length": 1968
    },
    "triangles": {
-    "offset": 65708832,
+    "offset": 65955520,
     "length": 2592
    },
    "outfit": null
@@ -4557,19 +4557,19 @@
    "vertexCount": 288,
    "triangleCount": 572,
    "positions": {
-    "offset": 65711424,
+    "offset": 65958112,
     "length": 3456
    },
    "normals": {
-    "offset": 65714880,
+    "offset": 65961568,
     "length": 3456
    },
    "paint": {
-    "offset": 65718336,
+    "offset": 65965024,
     "length": 4608
    },
    "triangles": {
-    "offset": 65722944,
+    "offset": 65969632,
     "length": 6864
    },
    "outfit": null
@@ -4582,19 +4582,19 @@
    "vertexCount": 96,
    "triangleCount": 188,
    "positions": {
-    "offset": 65729808,
+    "offset": 65976496,
     "length": 1152
    },
    "normals": {
-    "offset": 65730960,
+    "offset": 65977648,
     "length": 1152
    },
    "paint": {
-    "offset": 65732112,
+    "offset": 65978800,
     "length": 1536
    },
    "triangles": {
-    "offset": 65733648,
+    "offset": 65980336,
     "length": 2256
    },
    "outfit": null
@@ -4607,19 +4607,19 @@
    "vertexCount": 288,
    "triangleCount": 564,
    "positions": {
-    "offset": 65735904,
+    "offset": 65982592,
     "length": 3456
    },
    "normals": {
-    "offset": 65739360,
+    "offset": 65986048,
     "length": 3456
    },
    "paint": {
-    "offset": 65742816,
+    "offset": 65989504,
     "length": 4608
    },
    "triangles": {
-    "offset": 65747424,
+    "offset": 65994112,
     "length": 6768
    },
    "outfit": null
@@ -4632,19 +4632,19 @@
    "vertexCount": 89,
    "triangleCount": 168,
    "positions": {
-    "offset": 65754192,
+    "offset": 66000880,
     "length": 1068
    },
    "normals": {
-    "offset": 65755264,
+    "offset": 66001952,
     "length": 1068
    },
    "paint": {
-    "offset": 65756336,
+    "offset": 66003024,
     "length": 1424
    },
    "triangles": {
-    "offset": 65757760,
+    "offset": 66004448,
     "length": 2016
    },
    "outfit": null
@@ -4657,19 +4657,19 @@
    "vertexCount": 546,
    "triangleCount": 1088,
    "positions": {
-    "offset": 65759776,
+    "offset": 66006464,
     "length": 6552
    },
    "normals": {
-    "offset": 65766336,
+    "offset": 66013024,
     "length": 6552
    },
    "paint": {
-    "offset": 65772896,
+    "offset": 66019584,
     "length": 8736
    },
    "triangles": {
-    "offset": 65781632,
+    "offset": 66028320,
     "length": 13056
    },
    "outfit": null
@@ -4682,19 +4682,19 @@
    "vertexCount": 122,
    "triangleCount": 240,
    "positions": {
-    "offset": 65794688,
+    "offset": 66041376,
     "length": 1464
    },
    "normals": {
-    "offset": 65796160,
+    "offset": 66042848,
     "length": 1464
    },
    "paint": {
-    "offset": 65797632,
+    "offset": 66044320,
     "length": 1952
    },
    "triangles": {
-    "offset": 65799584,
+    "offset": 66046272,
     "length": 2880
    },
    "outfit": null
@@ -4707,19 +4707,19 @@
    "vertexCount": 1021,
    "triangleCount": 2024,
    "positions": {
-    "offset": 65802464,
+    "offset": 66049152,
     "length": 12252
    },
    "normals": {
-    "offset": 65814720,
+    "offset": 66061408,
     "length": 12252
    },
    "paint": {
-    "offset": 65826976,
+    "offset": 66073664,
     "length": 16336
    },
    "triangles": {
-    "offset": 65843312,
+    "offset": 66090000,
     "length": 24288
    },
    "outfit": null
@@ -4732,19 +4732,19 @@
    "vertexCount": 1684,
    "triangleCount": 3324,
    "positions": {
-    "offset": 65867600,
+    "offset": 66114288,
     "length": 20208
    },
    "normals": {
-    "offset": 65887808,
+    "offset": 66134496,
     "length": 20208
    },
    "paint": {
-    "offset": 65908016,
+    "offset": 66154704,
     "length": 26944
    },
    "triangles": {
-    "offset": 65934960,
+    "offset": 66181648,
     "length": 39888
    },
    "outfit": "bellplume"
@@ -4757,19 +4757,19 @@
    "vertexCount": 1890,
    "triangleCount": 3684,
    "positions": {
-    "offset": 65974848,
+    "offset": 66221536,
     "length": 22680
    },
    "normals": {
-    "offset": 65997536,
+    "offset": 66244224,
     "length": 22680
    },
    "paint": {
-    "offset": 66020224,
+    "offset": 66266912,
     "length": 30240
    },
    "triangles": {
-    "offset": 66050464,
+    "offset": 66297152,
     "length": 44208
    },
    "outfit": "bellplume"
@@ -4782,19 +4782,19 @@
    "vertexCount": 2996,
    "triangleCount": 5940,
    "positions": {
-    "offset": 66094672,
+    "offset": 66341360,
     "length": 35952
    },
    "normals": {
-    "offset": 66130624,
+    "offset": 66377312,
     "length": 35952
    },
    "paint": {
-    "offset": 66166576,
+    "offset": 66413264,
     "length": 47936
    },
    "triangles": {
-    "offset": 66214512,
+    "offset": 66461200,
     "length": 71280
    },
    "outfit": "bellplume"
@@ -4807,19 +4807,19 @@
    "vertexCount": 640,
    "triangleCount": 1268,
    "positions": {
-    "offset": 66285792,
+    "offset": 66532480,
     "length": 7680
    },
    "normals": {
-    "offset": 66293472,
+    "offset": 66540160,
     "length": 7680
    },
    "paint": {
-    "offset": 66301152,
+    "offset": 66547840,
     "length": 10240
    },
    "triangles": {
-    "offset": 66311392,
+    "offset": 66558080,
     "length": 15216
    },
    "outfit": "bellplume"
@@ -4832,19 +4832,19 @@
    "vertexCount": 1619,
    "triangleCount": 3124,
    "positions": {
-    "offset": 66326608,
+    "offset": 66573296,
     "length": 19428
    },
    "normals": {
-    "offset": 66346048,
+    "offset": 66592736,
     "length": 19428
    },
    "paint": {
-    "offset": 66365488,
+    "offset": 66612176,
     "length": 25904
    },
    "triangles": {
-    "offset": 66391392,
+    "offset": 66638080,
     "length": 37488
    },
    "outfit": "bellplume"
@@ -4857,19 +4857,19 @@
    "vertexCount": 1577,
    "triangleCount": 3120,
    "positions": {
-    "offset": 66428880,
+    "offset": 66675568,
     "length": 18924
    },
    "normals": {
-    "offset": 66447808,
+    "offset": 66694496,
     "length": 18924
    },
    "paint": {
-    "offset": 66466736,
+    "offset": 66713424,
     "length": 25232
    },
    "triangles": {
-    "offset": 66491968,
+    "offset": 66738656,
     "length": 37440
    },
    "outfit": "bellplume"
@@ -4882,19 +4882,19 @@
    "vertexCount": 3258,
    "triangleCount": 6408,
    "positions": {
-    "offset": 66529408,
+    "offset": 66776096,
     "length": 39096
    },
    "normals": {
-    "offset": 66568512,
+    "offset": 66815200,
     "length": 39096
    },
    "paint": {
-    "offset": 66607616,
+    "offset": 66854304,
     "length": 52128
    },
    "triangles": {
-    "offset": 66659744,
+    "offset": 66906432,
     "length": 76896
    },
    "outfit": "bellplume"
@@ -4907,19 +4907,19 @@
    "vertexCount": 932,
    "triangleCount": 1848,
    "positions": {
-    "offset": 66736640,
+    "offset": 66983328,
     "length": 11184
    },
    "normals": {
-    "offset": 66747824,
+    "offset": 66994512,
     "length": 11184
    },
    "paint": {
-    "offset": 66759008,
+    "offset": 67005696,
     "length": 14912
    },
    "triangles": {
-    "offset": 66773920,
+    "offset": 67020608,
     "length": 22176
    },
    "outfit": "bellplume"
@@ -4932,19 +4932,19 @@
    "vertexCount": 1713,
    "triangleCount": 3332,
    "positions": {
-    "offset": 66796096,
+    "offset": 67042784,
     "length": 20556
    },
    "normals": {
-    "offset": 66816656,
+    "offset": 67063344,
     "length": 20556
    },
    "paint": {
-    "offset": 66837216,
+    "offset": 67083904,
     "length": 27408
    },
    "triangles": {
-    "offset": 66864624,
+    "offset": 67111312,
     "length": 39984
    },
    "outfit": "bellplume"
@@ -4957,19 +4957,19 @@
    "vertexCount": 660,
    "triangleCount": 1304,
    "positions": {
-    "offset": 66904608,
+    "offset": 67151296,
     "length": 7920
    },
    "normals": {
-    "offset": 66912528,
+    "offset": 67159216,
     "length": 7920
    },
    "paint": {
-    "offset": 66920448,
+    "offset": 67167136,
     "length": 10560
    },
    "triangles": {
-    "offset": 66931008,
+    "offset": 67177696,
     "length": 15648
    },
    "outfit": "bellplume"
@@ -4982,19 +4982,19 @@
    "vertexCount": 7848,
    "triangleCount": 15520,
    "positions": {
-    "offset": 66946656,
+    "offset": 67193344,
     "length": 94176
    },
    "normals": {
-    "offset": 67040832,
+    "offset": 67287520,
     "length": 94176
    },
    "paint": {
-    "offset": 67135008,
+    "offset": 67381696,
     "length": 125568
    },
    "triangles": {
-    "offset": 67260576,
+    "offset": 67507264,
     "length": 186240
    },
    "outfit": "bellplume"
@@ -5007,19 +5007,19 @@
    "vertexCount": 272,
    "triangleCount": 512,
    "positions": {
-    "offset": 67446816,
+    "offset": 67693504,
     "length": 3264
    },
    "normals": {
-    "offset": 67450080,
+    "offset": 67696768,
     "length": 3264
    },
    "paint": {
-    "offset": 67453344,
+    "offset": 67700032,
     "length": 4352
    },
    "triangles": {
-    "offset": 67457696,
+    "offset": 67704384,
     "length": 6144
    },
    "outfit": "bellplume"
@@ -5032,19 +5032,19 @@
    "vertexCount": 5968,
    "triangleCount": 11904,
    "positions": {
-    "offset": 67463840,
+    "offset": 67710528,
     "length": 71616
    },
    "normals": {
-    "offset": 67535456,
+    "offset": 67782144,
     "length": 71616
    },
    "paint": {
-    "offset": 67607072,
+    "offset": 67853760,
     "length": 95488
    },
    "triangles": {
-    "offset": 67702560,
+    "offset": 67949248,
     "length": 142848
    },
    "outfit": "bellplume"
@@ -5057,19 +5057,19 @@
    "vertexCount": 7206,
    "triangleCount": 14400,
    "positions": {
-    "offset": 67845408,
+    "offset": 68092096,
     "length": 86472
    },
    "normals": {
-    "offset": 67931888,
+    "offset": 68178576,
     "length": 86472
    },
    "paint": {
-    "offset": 68018368,
+    "offset": 68265056,
     "length": 115296
    },
    "triangles": {
-    "offset": 68133664,
+    "offset": 68380352,
     "length": 172800
    },
    "outfit": "bellplume"
@@ -5082,19 +5082,19 @@
    "vertexCount": 1344,
    "triangleCount": 2684,
    "positions": {
-    "offset": 68306464,
+    "offset": 68553152,
     "length": 16128
    },
    "normals": {
-    "offset": 68322592,
+    "offset": 68569280,
     "length": 16128
    },
    "paint": {
-    "offset": 68338720,
+    "offset": 68585408,
     "length": 21504
    },
    "triangles": {
-    "offset": 68360224,
+    "offset": 68606912,
     "length": 32208
    },
    "outfit": "bellplume"
@@ -5107,19 +5107,19 @@
    "vertexCount": 1824,
    "triangleCount": 3620,
    "positions": {
-    "offset": 68392432,
+    "offset": 68639120,
     "length": 21888
    },
    "normals": {
-    "offset": 68414320,
+    "offset": 68661008,
     "length": 21888
    },
    "paint": {
-    "offset": 68436208,
+    "offset": 68682896,
     "length": 29184
    },
    "triangles": {
-    "offset": 68465392,
+    "offset": 68712080,
     "length": 43440
    },
    "outfit": "bellplume"
@@ -5132,19 +5132,19 @@
    "vertexCount": 8173,
    "triangleCount": 16088,
    "positions": {
-    "offset": 68508832,
+    "offset": 68755520,
     "length": 98076
    },
    "normals": {
-    "offset": 68606912,
+    "offset": 68853600,
     "length": 98076
    },
    "paint": {
-    "offset": 68704992,
+    "offset": 68951680,
     "length": 130768
    },
    "triangles": {
-    "offset": 68835760,
+    "offset": 69082448,
     "length": 193056
    },
    "outfit": "bellplume"
@@ -5157,19 +5157,19 @@
    "vertexCount": 926,
    "triangleCount": 1840,
    "positions": {
-    "offset": 69028816,
+    "offset": 69275504,
     "length": 11112
    },
    "normals": {
-    "offset": 69039936,
+    "offset": 69286624,
     "length": 11112
    },
    "paint": {
-    "offset": 69051056,
+    "offset": 69297744,
     "length": 14816
    },
    "triangles": {
-    "offset": 69065872,
+    "offset": 69312560,
     "length": 22080
    },
    "outfit": "bellplume"
@@ -5182,19 +5182,19 @@
    "vertexCount": 3254,
    "triangleCount": 5872,
    "positions": {
-    "offset": 69087952,
+    "offset": 69334640,
     "length": 39048
    },
    "normals": {
-    "offset": 69127008,
+    "offset": 69373696,
     "length": 39048
    },
    "paint": {
-    "offset": 69166064,
+    "offset": 69412752,
     "length": 52064
    },
    "triangles": {
-    "offset": 69218128,
+    "offset": 69464816,
     "length": 70464
    },
    "outfit": "bellplume"
@@ -5207,19 +5207,19 @@
    "vertexCount": 1088,
    "triangleCount": 2160,
    "positions": {
-    "offset": 69288592,
+    "offset": 69535280,
     "length": 13056
    },
    "normals": {
-    "offset": 69301648,
+    "offset": 69548336,
     "length": 13056
    },
    "paint": {
-    "offset": 69314704,
+    "offset": 69561392,
     "length": 17408
    },
    "triangles": {
-    "offset": 69332112,
+    "offset": 69578800,
     "length": 25920
    },
    "outfit": "bellplume"
@@ -5232,19 +5232,19 @@
    "vertexCount": 6286,
    "triangleCount": 12438,
    "positions": {
-    "offset": 69358032,
+    "offset": 69604720,
     "length": 75432
    },
    "normals": {
-    "offset": 69433472,
+    "offset": 69680160,
     "length": 75432
    },
    "paint": {
-    "offset": 69508912,
+    "offset": 69755600,
     "length": 100576
    },
    "triangles": {
-    "offset": 69609488,
+    "offset": 69856176,
     "length": 149256
    },
    "outfit": "bellplume"
@@ -5257,19 +5257,19 @@
    "vertexCount": 1102,
    "triangleCount": 2192,
    "positions": {
-    "offset": 69758752,
+    "offset": 70005440,
     "length": 13224
    },
    "normals": {
-    "offset": 69771984,
+    "offset": 70018672,
     "length": 13224
    },
    "paint": {
-    "offset": 69785216,
+    "offset": 70031904,
     "length": 17632
    },
    "triangles": {
-    "offset": 69802848,
+    "offset": 70049536,
     "length": 26304
    },
    "outfit": "bellplume"
@@ -5282,19 +5282,19 @@
    "vertexCount": 1882,
    "triangleCount": 3700,
    "positions": {
-    "offset": 69829152,
+    "offset": 70075840,
     "length": 22584
    },
    "normals": {
-    "offset": 69851744,
+    "offset": 70098432,
     "length": 22584
    },
    "paint": {
-    "offset": 69874336,
+    "offset": 70121024,
     "length": 30112
    },
    "triangles": {
-    "offset": 69904448,
+    "offset": 70151136,
     "length": 44400
    },
    "outfit": "classic"
@@ -5307,19 +5307,19 @@
    "vertexCount": 540,
    "triangleCount": 1064,
    "positions": {
-    "offset": 69948848,
+    "offset": 70195536,
     "length": 6480
    },
    "normals": {
-    "offset": 69955328,
+    "offset": 70202016,
     "length": 6480
    },
    "paint": {
-    "offset": 69961808,
+    "offset": 70208496,
     "length": 8640
    },
    "triangles": {
-    "offset": 69970448,
+    "offset": 70217136,
     "length": 12768
    },
    "outfit": "classic"
@@ -5332,19 +5332,19 @@
    "vertexCount": 1154,
    "triangleCount": 2192,
    "positions": {
-    "offset": 69983216,
+    "offset": 70229904,
     "length": 13848
    },
    "normals": {
-    "offset": 69997072,
+    "offset": 70243760,
     "length": 13848
    },
    "paint": {
-    "offset": 70010928,
+    "offset": 70257616,
     "length": 18464
    },
    "triangles": {
-    "offset": 70029392,
+    "offset": 70276080,
     "length": 26304
    },
    "outfit": "classic"
@@ -5357,19 +5357,19 @@
    "vertexCount": 385,
    "triangleCount": 744,
    "positions": {
-    "offset": 70055696,
+    "offset": 70302384,
     "length": 4620
    },
    "normals": {
-    "offset": 70060320,
+    "offset": 70307008,
     "length": 4620
    },
    "paint": {
-    "offset": 70064944,
+    "offset": 70311632,
     "length": 6160
    },
    "triangles": {
-    "offset": 70071104,
+    "offset": 70317792,
     "length": 8928
    },
    "outfit": "classic"
@@ -5382,19 +5382,19 @@
    "vertexCount": 1709,
    "triangleCount": 3280,
    "positions": {
-    "offset": 70080032,
+    "offset": 70326720,
     "length": 20508
    },
    "normals": {
-    "offset": 70100544,
+    "offset": 70347232,
     "length": 20508
    },
    "paint": {
-    "offset": 70121056,
+    "offset": 70367744,
     "length": 27344
    },
    "triangles": {
-    "offset": 70148400,
+    "offset": 70395088,
     "length": 39360
    },
    "outfit": "classic"
@@ -5407,19 +5407,19 @@
    "vertexCount": 1478,
    "triangleCount": 2928,
    "positions": {
-    "offset": 70187760,
+    "offset": 70434448,
     "length": 17736
    },
    "normals": {
-    "offset": 70205504,
+    "offset": 70452192,
     "length": 17736
    },
    "paint": {
-    "offset": 70223248,
+    "offset": 70469936,
     "length": 23648
    },
    "triangles": {
-    "offset": 70246896,
+    "offset": 70493584,
     "length": 35136
    },
    "outfit": "classic"
@@ -5432,19 +5432,19 @@
    "vertexCount": 5028,
    "triangleCount": 9900,
    "positions": {
-    "offset": 70282032,
+    "offset": 70528720,
     "length": 60336
    },
    "normals": {
-    "offset": 70342368,
+    "offset": 70589056,
     "length": 60336
    },
    "paint": {
-    "offset": 70402704,
+    "offset": 70649392,
     "length": 80448
    },
    "triangles": {
-    "offset": 70483152,
+    "offset": 70729840,
     "length": 118800
    },
    "outfit": "classic"
@@ -5457,19 +5457,19 @@
    "vertexCount": 1613,
    "triangleCount": 3168,
    "positions": {
-    "offset": 70601952,
+    "offset": 70848640,
     "length": 19356
    },
    "normals": {
-    "offset": 70621312,
+    "offset": 70868000,
     "length": 19356
    },
    "paint": {
-    "offset": 70640672,
+    "offset": 70887360,
     "length": 25808
    },
    "triangles": {
-    "offset": 70666480,
+    "offset": 70913168,
     "length": 38016
    },
    "outfit": "classic"
@@ -5482,19 +5482,19 @@
    "vertexCount": 398,
    "triangleCount": 792,
    "positions": {
-    "offset": 70704496,
+    "offset": 70951184,
     "length": 4776
    },
    "normals": {
-    "offset": 70709280,
+    "offset": 70955968,
     "length": 4776
    },
    "paint": {
-    "offset": 70714064,
+    "offset": 70960752,
     "length": 6368
    },
    "triangles": {
-    "offset": 70720432,
+    "offset": 70967120,
     "length": 9504
    },
    "outfit": "classic"
@@ -5507,19 +5507,19 @@
    "vertexCount": 8409,
    "triangleCount": 16384,
    "positions": {
-    "offset": 70729936,
+    "offset": 70976624,
     "length": 100908
    },
    "normals": {
-    "offset": 70830848,
+    "offset": 71077536,
     "length": 100908
    },
    "paint": {
-    "offset": 70931760,
+    "offset": 71178448,
     "length": 134544
    },
    "triangles": {
-    "offset": 71066304,
+    "offset": 71312992,
     "length": 196608
    },
    "outfit": "classic"
@@ -5532,19 +5532,19 @@
    "vertexCount": 1022,
    "triangleCount": 2032,
    "positions": {
-    "offset": 71262912,
+    "offset": 71509600,
     "length": 12264
    },
    "normals": {
-    "offset": 71275184,
+    "offset": 71521872,
     "length": 12264
    },
    "paint": {
-    "offset": 71287456,
+    "offset": 71534144,
     "length": 16352
    },
    "triangles": {
-    "offset": 71303808,
+    "offset": 71550496,
     "length": 24384
    },
    "outfit": "classic"
@@ -5557,19 +5557,19 @@
    "vertexCount": 1078,
    "triangleCount": 2148,
    "positions": {
-    "offset": 71328192,
+    "offset": 71574880,
     "length": 12936
    },
    "normals": {
-    "offset": 71341136,
+    "offset": 71587824,
     "length": 12936
    },
    "paint": {
-    "offset": 71354080,
+    "offset": 71600768,
     "length": 17248
    },
    "triangles": {
-    "offset": 71371328,
+    "offset": 71618016,
     "length": 25776
    },
    "outfit": "classic"
@@ -5582,19 +5582,19 @@
    "vertexCount": 630,
    "triangleCount": 1256,
    "positions": {
-    "offset": 71397104,
+    "offset": 71643792,
     "length": 7560
    },
    "normals": {
-    "offset": 71404672,
+    "offset": 71651360,
     "length": 7560
    },
    "paint": {
-    "offset": 71412240,
+    "offset": 71658928,
     "length": 10080
    },
    "triangles": {
-    "offset": 71422320,
+    "offset": 71669008,
     "length": 15072
    },
    "outfit": "classic"
@@ -5607,19 +5607,19 @@
    "vertexCount": 8846,
    "triangleCount": 17664,
    "positions": {
-    "offset": 71437392,
+    "offset": 71684080,
     "length": 106152
    },
    "normals": {
-    "offset": 71543552,
+    "offset": 71790240,
     "length": 106152
    },
    "paint": {
-    "offset": 71649712,
+    "offset": 71896400,
     "length": 141536
    },
    "triangles": {
-    "offset": 71791248,
+    "offset": 72037936,
     "length": 211968
    },
    "outfit": "classic"
@@ -5632,19 +5632,19 @@
    "vertexCount": 1736,
    "triangleCount": 3372,
    "positions": {
-    "offset": 72003216,
+    "offset": 72249904,
     "length": 20832
    },
    "normals": {
-    "offset": 72024048,
+    "offset": 72270736,
     "length": 20832
    },
    "paint": {
-    "offset": 72044880,
+    "offset": 72291568,
     "length": 27776
    },
    "triangles": {
-    "offset": 72072656,
+    "offset": 72319344,
     "length": 40464
    },
    "outfit": "classic"
@@ -5657,19 +5657,19 @@
    "vertexCount": 1134,
    "triangleCount": 2256,
    "positions": {
-    "offset": 72113120,
+    "offset": 72359808,
     "length": 13608
    },
    "normals": {
-    "offset": 72126736,
+    "offset": 72373424,
     "length": 13608
    },
    "paint": {
-    "offset": 72140352,
+    "offset": 72387040,
     "length": 18144
    },
    "triangles": {
-    "offset": 72158496,
+    "offset": 72405184,
     "length": 27072
    },
    "outfit": "classic"
@@ -5682,19 +5682,19 @@
    "vertexCount": 17423,
    "triangleCount": 34648,
    "positions": {
-    "offset": 72185568,
+    "offset": 72432256,
     "length": 209076
    },
    "normals": {
-    "offset": 72394656,
+    "offset": 72641344,
     "length": 209076
    },
    "paint": {
-    "offset": 72603744,
+    "offset": 72850432,
     "length": 278768
    },
    "triangles": {
-    "offset": 72882512,
+    "offset": 73129200,
     "length": 415776
    },
    "outfit": "classic"
@@ -5707,19 +5707,19 @@
    "vertexCount": 1242,
    "triangleCount": 2464,
    "positions": {
-    "offset": 73298288,
+    "offset": 73544976,
     "length": 14904
    },
    "normals": {
-    "offset": 73313200,
+    "offset": 73559888,
     "length": 14904
    },
    "paint": {
-    "offset": 73328112,
+    "offset": 73574800,
     "length": 19872
    },
    "triangles": {
-    "offset": 73347984,
+    "offset": 73594672,
     "length": 29568
    },
    "outfit": "classic"
@@ -5732,19 +5732,19 @@
    "vertexCount": 5064,
    "triangleCount": 9484,
    "positions": {
-    "offset": 73377552,
+    "offset": 73624240,
     "length": 60768
    },
    "normals": {
-    "offset": 73438320,
+    "offset": 73685008,
     "length": 60768
    },
    "paint": {
-    "offset": 73499088,
+    "offset": 73745776,
     "length": 81024
    },
    "triangles": {
-    "offset": 73580112,
+    "offset": 73826800,
     "length": 113808
    },
    "outfit": "classic"
@@ -5757,19 +5757,19 @@
    "vertexCount": 802,
    "triangleCount": 1600,
    "positions": {
-    "offset": 73693920,
+    "offset": 73940608,
     "length": 9624
    },
    "normals": {
-    "offset": 73703552,
+    "offset": 73950240,
     "length": 9624
    },
    "paint": {
-    "offset": 73713184,
+    "offset": 73959872,
     "length": 12832
    },
    "triangles": {
-    "offset": 73726016,
+    "offset": 73972704,
     "length": 19200
    },
    "outfit": "classic"
@@ -5782,19 +5782,19 @@
    "vertexCount": 441,
    "triangleCount": 784,
    "positions": {
-    "offset": 73745216,
+    "offset": 73991904,
     "length": 5292
    },
    "normals": {
-    "offset": 73750512,
+    "offset": 73997200,
     "length": 5292
    },
    "paint": {
-    "offset": 73755808,
+    "offset": 74002496,
     "length": 7056
    },
    "triangles": {
-    "offset": 73762864,
+    "offset": 74009552,
     "length": 9408
    },
    "outfit": "classic"
@@ -5807,19 +5807,19 @@
    "vertexCount": 422,
    "triangleCount": 840,
    "positions": {
-    "offset": 73772272,
+    "offset": 74018960,
     "length": 5064
    },
    "normals": {
-    "offset": 73777344,
+    "offset": 74024032,
     "length": 5064
    },
    "paint": {
-    "offset": 73782416,
+    "offset": 74029104,
     "length": 6752
    },
    "triangles": {
-    "offset": 73789168,
+    "offset": 74035856,
     "length": 10080
    },
    "outfit": "classic"
@@ -5832,19 +5832,19 @@
    "vertexCount": 2666,
    "triangleCount": 5228,
    "positions": {
-    "offset": 73799248,
+    "offset": 74045936,
     "length": 31992
    },
    "normals": {
-    "offset": 73831248,
+    "offset": 74077936,
     "length": 31992
    },
    "paint": {
-    "offset": 73863248,
+    "offset": 74109936,
     "length": 42656
    },
    "triangles": {
-    "offset": 73905904,
+    "offset": 74152592,
     "length": 62736
    },
    "outfit": "forestFairy"
@@ -5857,19 +5857,19 @@
    "vertexCount": 937,
    "triangleCount": 1808,
    "positions": {
-    "offset": 73968640,
+    "offset": 74215328,
     "length": 11244
    },
    "normals": {
-    "offset": 73979888,
+    "offset": 74226576,
     "length": 11244
    },
    "paint": {
-    "offset": 73991136,
+    "offset": 74237824,
     "length": 14992
    },
    "triangles": {
-    "offset": 74006128,
+    "offset": 74252816,
     "length": 21696
    },
    "outfit": "forestFairy"
@@ -5882,19 +5882,19 @@
    "vertexCount": 4301,
    "triangleCount": 8468,
    "positions": {
-    "offset": 74027824,
+    "offset": 74274512,
     "length": 51612
    },
    "normals": {
-    "offset": 74079440,
+    "offset": 74326128,
     "length": 51612
    },
    "paint": {
-    "offset": 74131056,
+    "offset": 74377744,
     "length": 68816
    },
    "triangles": {
-    "offset": 74199872,
+    "offset": 74446560,
     "length": 101616
    },
    "outfit": "forestFairy"
@@ -5907,19 +5907,19 @@
    "vertexCount": 1768,
    "triangleCount": 3328,
    "positions": {
-    "offset": 74301488,
+    "offset": 74548176,
     "length": 21216
    },
    "normals": {
-    "offset": 74322704,
+    "offset": 74569392,
     "length": 21216
    },
    "paint": {
-    "offset": 74343920,
+    "offset": 74590608,
     "length": 28288
    },
    "triangles": {
-    "offset": 74372208,
+    "offset": 74618896,
     "length": 39936
    },
    "outfit": "forestFairy"
@@ -5932,19 +5932,19 @@
    "vertexCount": 1032,
    "triangleCount": 2020,
    "positions": {
-    "offset": 74412144,
+    "offset": 74658832,
     "length": 12384
    },
    "normals": {
-    "offset": 74424528,
+    "offset": 74671216,
     "length": 12384
    },
    "paint": {
-    "offset": 74436912,
+    "offset": 74683600,
     "length": 16512
    },
    "triangles": {
-    "offset": 74453424,
+    "offset": 74700112,
     "length": 24240
    },
    "outfit": "forestFairy"
@@ -5957,19 +5957,19 @@
    "vertexCount": 1294,
    "triangleCount": 2560,
    "positions": {
-    "offset": 74477664,
+    "offset": 74724352,
     "length": 15528
    },
    "normals": {
-    "offset": 74493200,
+    "offset": 74739888,
     "length": 15528
    },
    "paint": {
-    "offset": 74508736,
+    "offset": 74755424,
     "length": 20704
    },
    "triangles": {
-    "offset": 74529440,
+    "offset": 74776128,
     "length": 30720
    },
    "outfit": "forestFairy"
@@ -5982,19 +5982,19 @@
    "vertexCount": 793,
    "triangleCount": 1504,
    "positions": {
-    "offset": 74560160,
+    "offset": 74806848,
     "length": 9516
    },
    "normals": {
-    "offset": 74569680,
+    "offset": 74816368,
     "length": 9516
    },
    "paint": {
-    "offset": 74579200,
+    "offset": 74825888,
     "length": 12688
    },
    "triangles": {
-    "offset": 74591888,
+    "offset": 74838576,
     "length": 18048
    },
    "outfit": "forestFairy"
@@ -6007,19 +6007,19 @@
    "vertexCount": 2622,
    "triangleCount": 5192,
    "positions": {
-    "offset": 74609936,
+    "offset": 74856624,
     "length": 31464
    },
    "normals": {
-    "offset": 74641408,
+    "offset": 74888096,
     "length": 31464
    },
    "paint": {
-    "offset": 74672880,
+    "offset": 74919568,
     "length": 41952
    },
    "triangles": {
-    "offset": 74714832,
+    "offset": 74961520,
     "length": 62304
    },
    "outfit": "forestFairy"
@@ -6032,19 +6032,19 @@
    "vertexCount": 8242,
    "triangleCount": 16276,
    "positions": {
-    "offset": 74777136,
+    "offset": 75023824,
     "length": 98904
    },
    "normals": {
-    "offset": 74876048,
+    "offset": 75122736,
     "length": 98904
    },
    "paint": {
-    "offset": 74974960,
+    "offset": 75221648,
     "length": 131872
    },
    "triangles": {
-    "offset": 75106832,
+    "offset": 75353520,
     "length": 195312
    },
    "outfit": "forestFairy"
@@ -6057,19 +6057,19 @@
    "vertexCount": 2062,
    "triangleCount": 4020,
    "positions": {
-    "offset": 75302144,
+    "offset": 75548832,
     "length": 24744
    },
    "normals": {
-    "offset": 75326896,
+    "offset": 75573584,
     "length": 24744
    },
    "paint": {
-    "offset": 75351648,
+    "offset": 75598336,
     "length": 32992
    },
    "triangles": {
-    "offset": 75384640,
+    "offset": 75631328,
     "length": 48240
    },
    "outfit": "forestFairy"
@@ -6082,19 +6082,19 @@
    "vertexCount": 2406,
    "triangleCount": 4576,
    "positions": {
-    "offset": 75432880,
+    "offset": 75679568,
     "length": 28872
    },
    "normals": {
-    "offset": 75461760,
+    "offset": 75708448,
     "length": 28872
    },
    "paint": {
-    "offset": 75490640,
+    "offset": 75737328,
     "length": 38496
    },
    "triangles": {
-    "offset": 75529136,
+    "offset": 75775824,
     "length": 54912
    },
    "outfit": "forestFairy"
@@ -6107,19 +6107,19 @@
    "vertexCount": 3262,
    "triangleCount": 6444,
    "positions": {
-    "offset": 75584048,
+    "offset": 75830736,
     "length": 39144
    },
    "normals": {
-    "offset": 75623200,
+    "offset": 75869888,
     "length": 39144
    },
    "paint": {
-    "offset": 75662352,
+    "offset": 75909040,
     "length": 52192
    },
    "triangles": {
-    "offset": 75714544,
+    "offset": 75961232,
     "length": 77328
    },
    "outfit": "forestFairy"
@@ -6132,19 +6132,19 @@
    "vertexCount": 146,
    "triangleCount": 288,
    "positions": {
-    "offset": 75791872,
+    "offset": 76038560,
     "length": 1752
    },
    "normals": {
-    "offset": 75793632,
+    "offset": 76040320,
     "length": 1752
    },
    "paint": {
-    "offset": 75795392,
+    "offset": 76042080,
     "length": 2336
    },
    "triangles": {
-    "offset": 75797728,
+    "offset": 76044416,
     "length": 3456
    },
    "outfit": "forestFairy"
@@ -6157,19 +6157,19 @@
    "vertexCount": 3000,
    "triangleCount": 5904,
    "positions": {
-    "offset": 75801184,
+    "offset": 76047872,
     "length": 36000
    },
    "normals": {
-    "offset": 75837184,
+    "offset": 76083872,
     "length": 36000
    },
    "paint": {
-    "offset": 75873184,
+    "offset": 76119872,
     "length": 48000
    },
    "triangles": {
-    "offset": 75921184,
+    "offset": 76167872,
     "length": 70848
    },
    "outfit": "forestFairy"
@@ -6182,19 +6182,19 @@
    "vertexCount": 2259,
    "triangleCount": 4288,
    "positions": {
-    "offset": 75992032,
+    "offset": 76238720,
     "length": 27108
    },
    "normals": {
-    "offset": 76019152,
+    "offset": 76265840,
     "length": 27108
    },
    "paint": {
-    "offset": 76046272,
+    "offset": 76292960,
     "length": 36144
    },
    "triangles": {
-    "offset": 76082416,
+    "offset": 76329104,
     "length": 51456
    },
    "outfit": "forestFairy"
@@ -6207,19 +6207,19 @@
    "vertexCount": 5190,
    "triangleCount": 10368,
    "positions": {
-    "offset": 76133872,
+    "offset": 76380560,
     "length": 62280
    },
    "normals": {
-    "offset": 76196160,
+    "offset": 76442848,
     "length": 62280
    },
    "paint": {
-    "offset": 76258448,
+    "offset": 76505136,
     "length": 83040
    },
    "triangles": {
-    "offset": 76341488,
+    "offset": 76588176,
     "length": 124416
    },
    "outfit": "forestFairy"
@@ -6232,19 +6232,19 @@
    "vertexCount": 5305,
    "triangleCount": 10554,
    "positions": {
-    "offset": 76465904,
+    "offset": 76712592,
     "length": 63660
    },
    "normals": {
-    "offset": 76529568,
+    "offset": 76776256,
     "length": 63660
    },
    "paint": {
-    "offset": 76593232,
+    "offset": 76839920,
     "length": 84880
    },
    "triangles": {
-    "offset": 76678112,
+    "offset": 76924800,
     "length": 126648
    },
    "outfit": "forestFairy"
@@ -6257,19 +6257,19 @@
    "vertexCount": 2352,
    "triangleCount": 4680,
    "positions": {
-    "offset": 76804768,
+    "offset": 77051456,
     "length": 28224
    },
    "normals": {
-    "offset": 76832992,
+    "offset": 77079680,
     "length": 28224
    },
    "paint": {
-    "offset": 76861216,
+    "offset": 77107904,
     "length": 37632
    },
    "triangles": {
-    "offset": 76898848,
+    "offset": 77145536,
     "length": 56160
    },
    "outfit": "forestFairy"
@@ -6282,19 +6282,19 @@
    "vertexCount": 10008,
    "triangleCount": 19358,
    "positions": {
-    "offset": 76955008,
+    "offset": 77201696,
     "length": 120096
    },
    "normals": {
-    "offset": 77075104,
+    "offset": 77321792,
     "length": 120096
    },
    "paint": {
-    "offset": 77195200,
+    "offset": 77441888,
     "length": 160128
    },
    "triangles": {
-    "offset": 77355328,
+    "offset": 77602016,
     "length": 232296
    },
    "outfit": "forestFairy"
@@ -6307,19 +6307,19 @@
    "vertexCount": 272,
    "triangleCount": 512,
    "positions": {
-    "offset": 77587632,
+    "offset": 77834320,
     "length": 3264
    },
    "normals": {
-    "offset": 77590896,
+    "offset": 77837584,
     "length": 3264
    },
    "paint": {
-    "offset": 77594160,
+    "offset": 77840848,
     "length": 4352
    },
    "triangles": {
-    "offset": 77598512,
+    "offset": 77845200,
     "length": 6144
    },
    "outfit": "forestFairy"
@@ -6332,19 +6332,19 @@
    "vertexCount": 8768,
    "triangleCount": 17390,
    "positions": {
-    "offset": 77604656,
+    "offset": 77851344,
     "length": 105216
    },
    "normals": {
-    "offset": 77709872,
+    "offset": 77956560,
     "length": 105216
    },
    "paint": {
-    "offset": 77815088,
+    "offset": 78061776,
     "length": 140288
    },
    "triangles": {
-    "offset": 77955376,
+    "offset": 78202064,
     "length": 208680
    },
    "outfit": "forestFairy"
@@ -6357,19 +6357,19 @@
    "vertexCount": 204,
    "triangleCount": 384,
    "positions": {
-    "offset": 78164064,
+    "offset": 78410752,
     "length": 2448
    },
    "normals": {
-    "offset": 78166512,
+    "offset": 78413200,
     "length": 2448
    },
    "paint": {
-    "offset": 78168960,
+    "offset": 78415648,
     "length": 3264
    },
    "triangles": {
-    "offset": 78172224,
+    "offset": 78418912,
     "length": 4608
    },
    "outfit": "forestFairy"
@@ -6382,19 +6382,19 @@
    "vertexCount": 1376,
    "triangleCount": 2744,
    "positions": {
-    "offset": 78176832,
+    "offset": 78423520,
     "length": 16512
    },
    "normals": {
-    "offset": 78193344,
+    "offset": 78440032,
     "length": 16512
    },
    "paint": {
-    "offset": 78209856,
+    "offset": 78456544,
     "length": 22016
    },
    "triangles": {
-    "offset": 78231872,
+    "offset": 78478560,
     "length": 32928
    },
    "outfit": "dragonPrince"
@@ -6407,19 +6407,19 @@
    "vertexCount": 6706,
    "triangleCount": 13244,
    "positions": {
-    "offset": 78264800,
+    "offset": 78511488,
     "length": 80472
    },
    "normals": {
-    "offset": 78345280,
+    "offset": 78591968,
     "length": 80472
    },
    "paint": {
-    "offset": 78425760,
+    "offset": 78672448,
     "length": 107296
    },
    "triangles": {
-    "offset": 78533056,
+    "offset": 78779744,
     "length": 158928
    },
    "outfit": "dragonPrince"
@@ -6432,19 +6432,19 @@
    "vertexCount": 2551,
    "triangleCount": 4912,
    "positions": {
-    "offset": 78691984,
+    "offset": 78938672,
     "length": 30612
    },
    "normals": {
-    "offset": 78722608,
+    "offset": 78969296,
     "length": 30612
    },
    "paint": {
-    "offset": 78753232,
+    "offset": 78999920,
     "length": 40816
    },
    "triangles": {
-    "offset": 78794048,
+    "offset": 79040736,
     "length": 58944
    },
    "outfit": "dragonPrince"
@@ -6457,19 +6457,19 @@
    "vertexCount": 1154,
    "triangleCount": 2256,
    "positions": {
-    "offset": 78852992,
+    "offset": 79099680,
     "length": 13848
    },
    "normals": {
-    "offset": 78866848,
+    "offset": 79113536,
     "length": 13848
    },
    "paint": {
-    "offset": 78880704,
+    "offset": 79127392,
     "length": 18464
    },
    "triangles": {
-    "offset": 78899168,
+    "offset": 79145856,
     "length": 27072
    },
    "outfit": "dragonPrince"
@@ -6482,19 +6482,19 @@
    "vertexCount": 820,
    "triangleCount": 1340,
    "positions": {
-    "offset": 78926240,
+    "offset": 79172928,
     "length": 9840
    },
    "normals": {
-    "offset": 78936080,
+    "offset": 79182768,
     "length": 9840
    },
    "paint": {
-    "offset": 78945920,
+    "offset": 79192608,
     "length": 13120
    },
    "triangles": {
-    "offset": 78959040,
+    "offset": 79205728,
     "length": 16080
    },
    "outfit": "dragonPrince"
@@ -6507,19 +6507,19 @@
    "vertexCount": 6531,
    "triangleCount": 12828,
    "positions": {
-    "offset": 78975120,
+    "offset": 79221808,
     "length": 78372
    },
    "normals": {
-    "offset": 79053504,
+    "offset": 79300192,
     "length": 78372
    },
    "paint": {
-    "offset": 79131888,
+    "offset": 79378576,
     "length": 104496
    },
    "triangles": {
-    "offset": 79236384,
+    "offset": 79483072,
     "length": 153936
    },
    "outfit": "dragonPrince"
@@ -6532,19 +6532,19 @@
    "vertexCount": 1470,
    "triangleCount": 2928,
    "positions": {
-    "offset": 79390320,
+    "offset": 79637008,
     "length": 17640
    },
    "normals": {
-    "offset": 79407968,
+    "offset": 79654656,
     "length": 17640
    },
    "paint": {
-    "offset": 79425616,
+    "offset": 79672304,
     "length": 23520
    },
    "triangles": {
-    "offset": 79449136,
+    "offset": 79695824,
     "length": 35136
    },
    "outfit": "dragonPrince"
@@ -6557,19 +6557,19 @@
    "vertexCount": 2406,
    "triangleCount": 4704,
    "positions": {
-    "offset": 79484272,
+    "offset": 79730960,
     "length": 28872
    },
    "normals": {
-    "offset": 79513152,
+    "offset": 79759840,
     "length": 28872
    },
    "paint": {
-    "offset": 79542032,
+    "offset": 79788720,
     "length": 38496
    },
    "triangles": {
-    "offset": 79580528,
+    "offset": 79827216,
     "length": 56448
    },
    "outfit": "dragonPrince"
@@ -6582,19 +6582,19 @@
    "vertexCount": 204,
    "triangleCount": 384,
    "positions": {
-    "offset": 79636976,
+    "offset": 79883664,
     "length": 2448
    },
    "normals": {
-    "offset": 79639424,
+    "offset": 79886112,
     "length": 2448
    },
    "paint": {
-    "offset": 79641872,
+    "offset": 79888560,
     "length": 3264
    },
    "triangles": {
-    "offset": 79645136,
+    "offset": 79891824,
     "length": 4608
    },
    "outfit": "dragonPrince"
@@ -6607,19 +6607,19 @@
    "vertexCount": 10227,
    "triangleCount": 20252,
    "positions": {
-    "offset": 79649744,
+    "offset": 79896432,
     "length": 122724
    },
    "normals": {
-    "offset": 79772480,
+    "offset": 80019168,
     "length": 122724
    },
    "paint": {
-    "offset": 79895216,
+    "offset": 80141904,
     "length": 163632
    },
    "triangles": {
-    "offset": 80058848,
+    "offset": 80305536,
     "length": 243024
    },
    "outfit": "dragonPrince"
@@ -6632,19 +6632,19 @@
    "vertexCount": 1348,
    "triangleCount": 2688,
    "positions": {
-    "offset": 80301872,
+    "offset": 80548560,
     "length": 16176
    },
    "normals": {
-    "offset": 80318048,
+    "offset": 80564736,
     "length": 16176
    },
    "paint": {
-    "offset": 80334224,
+    "offset": 80580912,
     "length": 21568
    },
    "triangles": {
-    "offset": 80355792,
+    "offset": 80602480,
     "length": 32256
    },
    "outfit": "dragonPrince"
@@ -6657,19 +6657,19 @@
    "vertexCount": 3100,
    "triangleCount": 6192,
    "positions": {
-    "offset": 80388048,
+    "offset": 80634736,
     "length": 37200
    },
    "normals": {
-    "offset": 80425248,
+    "offset": 80671936,
     "length": 37200
    },
    "paint": {
-    "offset": 80462448,
+    "offset": 80709136,
     "length": 49600
    },
    "triangles": {
-    "offset": 80512048,
+    "offset": 80758736,
     "length": 74304
    },
    "outfit": "dragonPrince"
@@ -6682,19 +6682,19 @@
    "vertexCount": 690,
    "triangleCount": 1376,
    "positions": {
-    "offset": 80586352,
+    "offset": 80833040,
     "length": 8280
    },
    "normals": {
-    "offset": 80594640,
+    "offset": 80841328,
     "length": 8280
    },
    "paint": {
-    "offset": 80602928,
+    "offset": 80849616,
     "length": 11040
    },
    "triangles": {
-    "offset": 80613968,
+    "offset": 80860656,
     "length": 16512
    },
    "outfit": "dragonPrince"
@@ -6707,19 +6707,19 @@
    "vertexCount": 832,
    "triangleCount": 1632,
    "positions": {
-    "offset": 80630480,
+    "offset": 80877168,
     "length": 9984
    },
    "normals": {
-    "offset": 80640464,
+    "offset": 80887152,
     "length": 9984
    },
    "paint": {
-    "offset": 80650448,
+    "offset": 80897136,
     "length": 13312
    },
    "triangles": {
-    "offset": 80663760,
+    "offset": 80910448,
     "length": 19584
    },
    "outfit": "dragonPrince"
@@ -6732,19 +6732,19 @@
    "vertexCount": 1018,
    "triangleCount": 1668,
    "positions": {
-    "offset": 80683344,
+    "offset": 80930032,
     "length": 12216
    },
    "normals": {
-    "offset": 80695568,
+    "offset": 80942256,
     "length": 12216
    },
    "paint": {
-    "offset": 80707792,
+    "offset": 80954480,
     "length": 16288
    },
    "triangles": {
-    "offset": 80724080,
+    "offset": 80970768,
     "length": 20016
    },
    "outfit": "dragonPrince"
@@ -6757,19 +6757,19 @@
    "vertexCount": 3612,
    "triangleCount": 7200,
    "positions": {
-    "offset": 80744096,
+    "offset": 80990784,
     "length": 43344
    },
    "normals": {
-    "offset": 80787440,
+    "offset": 81034128,
     "length": 43344
    },
    "paint": {
-    "offset": 80830784,
+    "offset": 81077472,
     "length": 57792
    },
    "triangles": {
-    "offset": 80888576,
+    "offset": 81135264,
     "length": 86400
    },
    "outfit": "dragonPrince"
@@ -6782,19 +6782,19 @@
    "vertexCount": 17580,
    "triangleCount": 34844,
    "positions": {
-    "offset": 80974976,
+    "offset": 81221664,
     "length": 210960
    },
    "normals": {
-    "offset": 81185936,
+    "offset": 81432624,
     "length": 210960
    },
    "paint": {
-    "offset": 81396896,
+    "offset": 81643584,
     "length": 281280
    },
    "triangles": {
-    "offset": 81678176,
+    "offset": 81924864,
     "length": 418128
    },
    "outfit": "dragonPrince"
@@ -6807,19 +6807,19 @@
    "vertexCount": 728,
    "triangleCount": 1448,
    "positions": {
-    "offset": 82096304,
+    "offset": 82342992,
     "length": 8736
    },
    "normals": {
-    "offset": 82105040,
+    "offset": 82351728,
     "length": 8736
    },
    "paint": {
-    "offset": 82113776,
+    "offset": 82360464,
     "length": 11648
    },
    "triangles": {
-    "offset": 82125424,
+    "offset": 82372112,
     "length": 17376
    },
    "outfit": "dragonPrince"
@@ -6832,19 +6832,19 @@
    "vertexCount": 4593,
    "triangleCount": 8548,
    "positions": {
-    "offset": 82142800,
+    "offset": 82389488,
     "length": 55116
    },
    "normals": {
-    "offset": 82197920,
+    "offset": 82444608,
     "length": 55116
    },
    "paint": {
-    "offset": 82253040,
+    "offset": 82499728,
     "length": 73488
    },
    "triangles": {
-    "offset": 82326528,
+    "offset": 82573216,
     "length": 102576
    },
    "outfit": "dragonPrince"
@@ -6857,19 +6857,19 @@
    "vertexCount": 1348,
    "triangleCount": 2688,
    "positions": {
-    "offset": 82429104,
+    "offset": 82675792,
     "length": 16176
    },
    "normals": {
-    "offset": 82445280,
+    "offset": 82691968,
     "length": 16176
    },
    "paint": {
-    "offset": 82461456,
+    "offset": 82708144,
     "length": 21568
    },
    "triangles": {
-    "offset": 82483024,
+    "offset": 82729712,
     "length": 32256
    },
    "outfit": "dragonPrince"
@@ -6882,19 +6882,19 @@
    "vertexCount": 9965,
    "triangleCount": 19724,
    "positions": {
-    "offset": 82515280,
+    "offset": 82761968,
     "length": 119580
    },
    "normals": {
-    "offset": 82634864,
+    "offset": 82881552,
     "length": 119580
    },
    "paint": {
-    "offset": 82754448,
+    "offset": 83001136,
     "length": 159440
    },
    "triangles": {
-    "offset": 82913888,
+    "offset": 83160576,
     "length": 236688
    },
    "outfit": "dragonPrince"
@@ -6907,19 +6907,19 @@
    "vertexCount": 1744,
    "triangleCount": 3468,
    "positions": {
-    "offset": 83150576,
+    "offset": 83397264,
     "length": 20928
    },
    "normals": {
-    "offset": 83171504,
+    "offset": 83418192,
     "length": 20928
    },
    "paint": {
-    "offset": 83192432,
+    "offset": 83439120,
     "length": 27904
    },
    "triangles": {
-    "offset": 83220336,
+    "offset": 83467024,
     "length": 41616
    },
    "outfit": "dragonPrince"
@@ -6932,19 +6932,19 @@
    "vertexCount": 240,
    "triangleCount": 456,
    "positions": {
-    "offset": 83261952,
+    "offset": 83508640,
     "length": 2880
    },
    "normals": {
-    "offset": 83264832,
+    "offset": 83511520,
     "length": 2880
    },
    "paint": {
-    "offset": 83267712,
+    "offset": 83514400,
     "length": 3840
    },
    "triangles": {
-    "offset": 83271552,
+    "offset": 83518240,
     "length": 5472
    },
    "outfit": "bellplume"
@@ -6957,19 +6957,19 @@
    "vertexCount": 136,
    "triangleCount": 264,
    "positions": {
-    "offset": 83277024,
+    "offset": 83523712,
     "length": 1632
    },
    "normals": {
-    "offset": 83278656,
+    "offset": 83525344,
     "length": 1632
    },
    "paint": {
-    "offset": 83280288,
+    "offset": 83526976,
     "length": 2176
    },
    "triangles": {
-    "offset": 83282464,
+    "offset": 83529152,
     "length": 3168
    },
    "outfit": "bellplume"
@@ -6982,19 +6982,19 @@
    "vertexCount": 240,
    "triangleCount": 456,
    "positions": {
-    "offset": 83285632,
+    "offset": 83532320,
     "length": 2880
    },
    "normals": {
-    "offset": 83288512,
+    "offset": 83535200,
     "length": 2880
    },
    "paint": {
-    "offset": 83291392,
+    "offset": 83538080,
     "length": 3840
    },
    "triangles": {
-    "offset": 83295232,
+    "offset": 83541920,
     "length": 5472
    },
    "outfit": "classic"
@@ -7007,19 +7007,19 @@
    "vertexCount": 136,
    "triangleCount": 264,
    "positions": {
-    "offset": 83300704,
+    "offset": 83547392,
     "length": 1632
    },
    "normals": {
-    "offset": 83302336,
+    "offset": 83549024,
     "length": 1632
    },
    "paint": {
-    "offset": 83303968,
+    "offset": 83550656,
     "length": 2176
    },
    "triangles": {
-    "offset": 83306144,
+    "offset": 83552832,
     "length": 3168
    },
    "outfit": "classic"
@@ -7032,19 +7032,19 @@
    "vertexCount": 240,
    "triangleCount": 456,
    "positions": {
-    "offset": 83309312,
+    "offset": 83556000,
     "length": 2880
    },
    "normals": {
-    "offset": 83312192,
+    "offset": 83558880,
     "length": 2880
    },
    "paint": {
-    "offset": 83315072,
+    "offset": 83561760,
     "length": 3840
    },
    "triangles": {
-    "offset": 83318912,
+    "offset": 83565600,
     "length": 5472
    },
    "outfit": "forestFairy"
@@ -7057,19 +7057,19 @@
    "vertexCount": 136,
    "triangleCount": 264,
    "positions": {
-    "offset": 83324384,
+    "offset": 83571072,
     "length": 1632
    },
    "normals": {
-    "offset": 83326016,
+    "offset": 83572704,
     "length": 1632
    },
    "paint": {
-    "offset": 83327648,
+    "offset": 83574336,
     "length": 2176
    },
    "triangles": {
-    "offset": 83329824,
+    "offset": 83576512,
     "length": 3168
    },
    "outfit": "forestFairy"
@@ -7082,19 +7082,19 @@
    "vertexCount": 240,
    "triangleCount": 456,
    "positions": {
-    "offset": 83332992,
+    "offset": 83579680,
     "length": 2880
    },
    "normals": {
-    "offset": 83335872,
+    "offset": 83582560,
     "length": 2880
    },
    "paint": {
-    "offset": 83338752,
+    "offset": 83585440,
     "length": 3840
    },
    "triangles": {
-    "offset": 83342592,
+    "offset": 83589280,
     "length": 5472
    },
    "outfit": "dragonPrince"
@@ -7107,19 +7107,19 @@
    "vertexCount": 136,
    "triangleCount": 264,
    "positions": {
-    "offset": 83348064,
+    "offset": 83594752,
     "length": 1632
    },
    "normals": {
-    "offset": 83349696,
+    "offset": 83596384,
     "length": 1632
    },
    "paint": {
-    "offset": 83351328,
+    "offset": 83598016,
     "length": 2176
    },
    "triangles": {
-    "offset": 83353504,
+    "offset": 83600192,
     "length": 3168
    },
    "outfit": "dragonPrince"
@@ -7132,19 +7132,19 @@
    "vertexCount": 162,
    "triangleCount": 320,
    "positions": {
-    "offset": 83356672,
+    "offset": 83603360,
     "length": 1944
    },
    "normals": {
-    "offset": 83358624,
+    "offset": 83605312,
     "length": 1944
    },
    "paint": {
-    "offset": 83360576,
+    "offset": 83607264,
     "length": 2592
    },
    "triangles": {
-    "offset": 83363168,
+    "offset": 83609856,
     "length": 3840
    },
    "outfit": "bellplume"
@@ -7157,19 +7157,19 @@
    "vertexCount": 74,
    "triangleCount": 144,
    "positions": {
-    "offset": 83367008,
+    "offset": 83613696,
     "length": 888
    },
    "normals": {
-    "offset": 83367904,
+    "offset": 83614592,
     "length": 888
    },
    "paint": {
-    "offset": 83368800,
+    "offset": 83615488,
     "length": 1184
    },
    "triangles": {
-    "offset": 83369984,
+    "offset": 83616672,
     "length": 1728
    },
    "outfit": "bellplume"
@@ -7182,19 +7182,19 @@
    "vertexCount": 74,
    "triangleCount": 144,
    "positions": {
-    "offset": 83371712,
+    "offset": 83618400,
     "length": 888
    },
    "normals": {
-    "offset": 83372608,
+    "offset": 83619296,
     "length": 888
    },
    "paint": {
-    "offset": 83373504,
+    "offset": 83620192,
     "length": 1184
    },
    "triangles": {
-    "offset": 83374688,
+    "offset": 83621376,
     "length": 1728
    },
    "outfit": "bellplume"
@@ -7207,19 +7207,19 @@
    "vertexCount": 216,
    "triangleCount": 432,
    "positions": {
-    "offset": 83376416,
+    "offset": 83623104,
     "length": 2592
    },
    "normals": {
-    "offset": 83379008,
+    "offset": 83625696,
     "length": 2592
    },
    "paint": {
-    "offset": 83381600,
+    "offset": 83628288,
     "length": 3456
    },
    "triangles": {
-    "offset": 83385056,
+    "offset": 83631744,
     "length": 5184
    },
    "outfit": "bellplume"
@@ -7232,19 +7232,19 @@
    "vertexCount": 74,
    "triangleCount": 144,
    "positions": {
-    "offset": 83390240,
+    "offset": 83636928,
     "length": 888
    },
    "normals": {
-    "offset": 83391136,
+    "offset": 83637824,
     "length": 888
    },
    "paint": {
-    "offset": 83392032,
+    "offset": 83638720,
     "length": 1184
    },
    "triangles": {
-    "offset": 83393216,
+    "offset": 83639904,
     "length": 1728
    },
    "outfit": "bellplume"
@@ -7257,19 +7257,19 @@
    "vertexCount": 74,
    "triangleCount": 144,
    "positions": {
-    "offset": 83394944,
+    "offset": 83641632,
     "length": 888
    },
    "normals": {
-    "offset": 83395840,
+    "offset": 83642528,
     "length": 888
    },
    "paint": {
-    "offset": 83396736,
+    "offset": 83643424,
     "length": 1184
    },
    "triangles": {
-    "offset": 83397920,
+    "offset": 83644608,
     "length": 1728
    },
    "outfit": "bellplume"
@@ -7282,19 +7282,19 @@
    "vertexCount": 162,
    "triangleCount": 320,
    "positions": {
-    "offset": 83399648,
+    "offset": 83646336,
     "length": 1944
    },
    "normals": {
-    "offset": 83401600,
+    "offset": 83648288,
     "length": 1944
    },
    "paint": {
-    "offset": 83403552,
+    "offset": 83650240,
     "length": 2592
    },
    "triangles": {
-    "offset": 83406144,
+    "offset": 83652832,
     "length": 3840
    },
    "outfit": "classic"
@@ -7307,19 +7307,19 @@
    "vertexCount": 74,
    "triangleCount": 144,
    "positions": {
-    "offset": 83409984,
+    "offset": 83656672,
     "length": 888
    },
    "normals": {
-    "offset": 83410880,
+    "offset": 83657568,
     "length": 888
    },
    "paint": {
-    "offset": 83411776,
+    "offset": 83658464,
     "length": 1184
    },
    "triangles": {
-    "offset": 83412960,
+    "offset": 83659648,
     "length": 1728
    },
    "outfit": "classic"
@@ -7332,19 +7332,19 @@
    "vertexCount": 74,
    "triangleCount": 144,
    "positions": {
-    "offset": 83414688,
+    "offset": 83661376,
     "length": 888
    },
    "normals": {
-    "offset": 83415584,
+    "offset": 83662272,
     "length": 888
    },
    "paint": {
-    "offset": 83416480,
+    "offset": 83663168,
     "length": 1184
    },
    "triangles": {
-    "offset": 83417664,
+    "offset": 83664352,
     "length": 1728
    },
    "outfit": "classic"
@@ -7357,19 +7357,19 @@
    "vertexCount": 74,
    "triangleCount": 144,
    "positions": {
-    "offset": 83419392,
+    "offset": 83666080,
     "length": 888
    },
    "normals": {
-    "offset": 83420288,
+    "offset": 83666976,
     "length": 888
    },
    "paint": {
-    "offset": 83421184,
+    "offset": 83667872,
     "length": 1184
    },
    "triangles": {
-    "offset": 83422368,
+    "offset": 83669056,
     "length": 1728
    },
    "outfit": "classic"
@@ -7382,19 +7382,19 @@
    "vertexCount": 216,
    "triangleCount": 432,
    "positions": {
-    "offset": 83424096,
+    "offset": 83670784,
     "length": 2592
    },
    "normals": {
-    "offset": 83426688,
+    "offset": 83673376,
     "length": 2592
    },
    "paint": {
-    "offset": 83429280,
+    "offset": 83675968,
     "length": 3456
    },
    "triangles": {
-    "offset": 83432736,
+    "offset": 83679424,
     "length": 5184
    },
    "outfit": "classic"
@@ -7407,19 +7407,19 @@
    "vertexCount": 74,
    "triangleCount": 144,
    "positions": {
-    "offset": 83437920,
+    "offset": 83684608,
     "length": 888
    },
    "normals": {
-    "offset": 83438816,
+    "offset": 83685504,
     "length": 888
    },
    "paint": {
-    "offset": 83439712,
+    "offset": 83686400,
     "length": 1184
    },
    "triangles": {
-    "offset": 83440896,
+    "offset": 83687584,
     "length": 1728
    },
    "outfit": "classic"
@@ -7432,19 +7432,19 @@
    "vertexCount": 74,
    "triangleCount": 144,
    "positions": {
-    "offset": 83442624,
+    "offset": 83689312,
     "length": 888
    },
    "normals": {
-    "offset": 83443520,
+    "offset": 83690208,
     "length": 888
    },
    "paint": {
-    "offset": 83444416,
+    "offset": 83691104,
     "length": 1184
    },
    "triangles": {
-    "offset": 83445600,
+    "offset": 83692288,
     "length": 1728
    },
    "outfit": "classic"
@@ -7457,19 +7457,19 @@
    "vertexCount": 162,
    "triangleCount": 320,
    "positions": {
-    "offset": 83447328,
+    "offset": 83694016,
     "length": 1944
    },
    "normals": {
-    "offset": 83449280,
+    "offset": 83695968,
     "length": 1944
    },
    "paint": {
-    "offset": 83451232,
+    "offset": 83697920,
     "length": 2592
    },
    "triangles": {
-    "offset": 83453824,
+    "offset": 83700512,
     "length": 3840
    },
    "outfit": "forestFairy"
@@ -7482,19 +7482,19 @@
    "vertexCount": 74,
    "triangleCount": 144,
    "positions": {
-    "offset": 83457664,
+    "offset": 83704352,
     "length": 888
    },
    "normals": {
-    "offset": 83458560,
+    "offset": 83705248,
     "length": 888
    },
    "paint": {
-    "offset": 83459456,
+    "offset": 83706144,
     "length": 1184
    },
    "triangles": {
-    "offset": 83460640,
+    "offset": 83707328,
     "length": 1728
    },
    "outfit": "forestFairy"
@@ -7507,19 +7507,19 @@
    "vertexCount": 162,
    "triangleCount": 320,
    "positions": {
-    "offset": 83462368,
+    "offset": 83709056,
     "length": 1944
    },
    "normals": {
-    "offset": 83464320,
+    "offset": 83711008,
     "length": 1944
    },
    "paint": {
-    "offset": 83466272,
+    "offset": 83712960,
     "length": 2592
    },
    "triangles": {
-    "offset": 83468864,
+    "offset": 83715552,
     "length": 3840
    },
    "outfit": "forestFairy"
@@ -7532,19 +7532,19 @@
    "vertexCount": 74,
    "triangleCount": 144,
    "positions": {
-    "offset": 83472704,
+    "offset": 83719392,
     "length": 888
    },
    "normals": {
-    "offset": 83473600,
+    "offset": 83720288,
     "length": 888
    },
    "paint": {
-    "offset": 83474496,
+    "offset": 83721184,
     "length": 1184
    },
    "triangles": {
-    "offset": 83475680,
+    "offset": 83722368,
     "length": 1728
    },
    "outfit": "forestFairy"
@@ -7557,19 +7557,19 @@
    "vertexCount": 74,
    "triangleCount": 144,
    "positions": {
-    "offset": 83477408,
+    "offset": 83724096,
     "length": 888
    },
    "normals": {
-    "offset": 83478304,
+    "offset": 83724992,
     "length": 888
    },
    "paint": {
-    "offset": 83479200,
+    "offset": 83725888,
     "length": 1184
    },
    "triangles": {
-    "offset": 83480384,
+    "offset": 83727072,
     "length": 1728
    },
    "outfit": "forestFairy"
@@ -7582,19 +7582,19 @@
    "vertexCount": 74,
    "triangleCount": 144,
    "positions": {
-    "offset": 83482112,
+    "offset": 83728800,
     "length": 888
    },
    "normals": {
-    "offset": 83483008,
+    "offset": 83729696,
     "length": 888
    },
    "paint": {
-    "offset": 83483904,
+    "offset": 83730592,
     "length": 1184
    },
    "triangles": {
-    "offset": 83485088,
+    "offset": 83731776,
     "length": 1728
    },
    "outfit": "forestFairy"
@@ -7607,19 +7607,19 @@
    "vertexCount": 162,
    "triangleCount": 320,
    "positions": {
-    "offset": 83486816,
+    "offset": 83733504,
     "length": 1944
    },
    "normals": {
-    "offset": 83488768,
+    "offset": 83735456,
     "length": 1944
    },
    "paint": {
-    "offset": 83490720,
+    "offset": 83737408,
     "length": 2592
    },
    "triangles": {
-    "offset": 83493312,
+    "offset": 83740000,
     "length": 3840
    },
    "outfit": "dragonPrince"
@@ -7632,19 +7632,19 @@
    "vertexCount": 216,
    "triangleCount": 432,
    "positions": {
-    "offset": 83497152,
+    "offset": 83743840,
     "length": 2592
    },
    "normals": {
-    "offset": 83499744,
+    "offset": 83746432,
     "length": 2592
    },
    "paint": {
-    "offset": 83502336,
+    "offset": 83749024,
     "length": 3456
    },
    "triangles": {
-    "offset": 83505792,
+    "offset": 83752480,
     "length": 5184
    },
    "outfit": "dragonPrince"
@@ -7657,19 +7657,19 @@
    "vertexCount": 74,
    "triangleCount": 144,
    "positions": {
-    "offset": 83510976,
+    "offset": 83757664,
     "length": 888
    },
    "normals": {
-    "offset": 83511872,
+    "offset": 83758560,
     "length": 888
    },
    "paint": {
-    "offset": 83512768,
+    "offset": 83759456,
     "length": 1184
    },
    "triangles": {
-    "offset": 83513952,
+    "offset": 83760640,
     "length": 1728
    },
    "outfit": "dragonPrince"
@@ -7682,19 +7682,19 @@
    "vertexCount": 74,
    "triangleCount": 144,
    "positions": {
-    "offset": 83515680,
+    "offset": 83762368,
     "length": 888
    },
    "normals": {
-    "offset": 83516576,
+    "offset": 83763264,
     "length": 888
    },
    "paint": {
-    "offset": 83517472,
+    "offset": 83764160,
     "length": 1184
    },
    "triangles": {
-    "offset": 83518656,
+    "offset": 83765344,
     "length": 1728
    },
    "outfit": "dragonPrince"
@@ -7707,19 +7707,19 @@
    "vertexCount": 74,
    "triangleCount": 144,
    "positions": {
-    "offset": 83520384,
+    "offset": 83767072,
     "length": 888
    },
    "normals": {
-    "offset": 83521280,
+    "offset": 83767968,
     "length": 888
    },
    "paint": {
-    "offset": 83522176,
+    "offset": 83768864,
     "length": 1184
    },
    "triangles": {
-    "offset": 83523360,
+    "offset": 83770048,
     "length": 1728
    },
    "outfit": "dragonPrince"
@@ -7732,19 +7732,19 @@
    "vertexCount": 74,
    "triangleCount": 144,
    "positions": {
-    "offset": 83525088,
+    "offset": 83771776,
     "length": 888
    },
    "normals": {
-    "offset": 83525984,
+    "offset": 83772672,
     "length": 888
    },
    "paint": {
-    "offset": 83526880,
+    "offset": 83773568,
     "length": 1184
    },
    "triangles": {
-    "offset": 83528064,
+    "offset": 83774752,
     "length": 1728
    },
    "outfit": "dragonPrince"
@@ -7757,19 +7757,19 @@
    "vertexCount": 74,
    "triangleCount": 144,
    "positions": {
-    "offset": 83529792,
+    "offset": 83776480,
     "length": 888
    },
    "normals": {
-    "offset": 83530688,
+    "offset": 83777376,
     "length": 888
    },
    "paint": {
-    "offset": 83531584,
+    "offset": 83778272,
     "length": 1184
    },
    "triangles": {
-    "offset": 83532768,
+    "offset": 83779456,
     "length": 1728
    },
    "outfit": "dragonPrince"
@@ -7782,19 +7782,19 @@
    "vertexCount": 216,
    "triangleCount": 428,
    "positions": {
-    "offset": 83534496,
+    "offset": 83781184,
     "length": 2592
    },
    "normals": {
-    "offset": 83537088,
+    "offset": 83783776,
     "length": 2592
    },
    "paint": {
-    "offset": 83539680,
+    "offset": 83786368,
     "length": 3456
    },
    "triangles": {
-    "offset": 83543136,
+    "offset": 83789824,
     "length": 5136
    },
    "outfit": null
@@ -7807,19 +7807,19 @@
    "vertexCount": 216,
    "triangleCount": 428,
    "positions": {
-    "offset": 83548272,
+    "offset": 83794960,
     "length": 2592
    },
    "normals": {
-    "offset": 83550864,
+    "offset": 83797552,
     "length": 2592
    },
    "paint": {
-    "offset": 83553456,
+    "offset": 83800144,
     "length": 3456
    },
    "triangles": {
-    "offset": 83556912,
+    "offset": 83803600,
     "length": 5136
    },
    "outfit": null
@@ -7832,19 +7832,19 @@
    "vertexCount": 4,
    "triangleCount": 2,
    "positions": {
-    "offset": 83562048,
+    "offset": 83808736,
     "length": 48
    },
    "normals": {
-    "offset": 83562096,
+    "offset": 83808784,
     "length": 48
    },
    "paint": {
-    "offset": 83562144,
+    "offset": 83808832,
     "length": 64
    },
    "triangles": {
-    "offset": 83562208,
+    "offset": 83808896,
     "length": 24
    },
    "outfit": null
@@ -7857,19 +7857,19 @@
    "vertexCount": 48,
    "triangleCount": 46,
    "positions": {
-    "offset": 83562240,
+    "offset": 83808928,
     "length": 576
    },
    "normals": {
-    "offset": 83562816,
+    "offset": 83809504,
     "length": 576
    },
    "paint": {
-    "offset": 83563392,
+    "offset": 83810080,
     "length": 768
    },
    "triangles": {
-    "offset": 83564160,
+    "offset": 83810848,
     "length": 552
    },
    "outfit": "!dragonPrince"
@@ -7882,19 +7882,19 @@
    "vertexCount": 416,
    "triangleCount": 828,
    "positions": {
-    "offset": 83564720,
+    "offset": 83811408,
     "length": 4992
    },
    "normals": {
-    "offset": 83569712,
+    "offset": 83816400,
     "length": 4992
    },
    "paint": {
-    "offset": 83574704,
+    "offset": 83821392,
     "length": 6656
    },
    "triangles": {
-    "offset": 83581360,
+    "offset": 83828048,
     "length": 9936
    },
    "outfit": "dragonPrince"
@@ -7907,19 +7907,19 @@
    "vertexCount": 3228,
    "triangleCount": 5376,
    "positions": {
-    "offset": 83591296,
+    "offset": 83837984,
     "length": 38736
    },
    "normals": {
-    "offset": 83630032,
+    "offset": 83876720,
     "length": 38736
    },
    "paint": {
-    "offset": 83668768,
+    "offset": 83915456,
     "length": 51648
    },
    "triangles": {
-    "offset": 83720416,
+    "offset": 83967104,
     "length": 64512
    },
    "outfit": null
@@ -7932,19 +7932,19 @@
    "vertexCount": 2520,
    "triangleCount": 4196,
    "positions": {
-    "offset": 83784928,
+    "offset": 84031616,
     "length": 30240
    },
    "normals": {
-    "offset": 83815168,
+    "offset": 84061856,
     "length": 30240
    },
    "paint": {
-    "offset": 83845408,
+    "offset": 84092096,
     "length": 40320
    },
    "triangles": {
-    "offset": 83885728,
+    "offset": 84132416,
     "length": 50352
    },
    "outfit": null
@@ -7957,19 +7957,19 @@
    "vertexCount": 5328,
    "triangleCount": 8872,
    "positions": {
-    "offset": 83936080,
+    "offset": 84182768,
     "length": 63936
    },
    "normals": {
-    "offset": 84000016,
+    "offset": 84246704,
     "length": 63936
    },
    "paint": {
-    "offset": 84063952,
+    "offset": 84310640,
     "length": 85248
    },
    "triangles": {
-    "offset": 84149200,
+    "offset": 84395888,
     "length": 106464
    },
    "outfit": null
@@ -7982,19 +7982,19 @@
    "vertexCount": 8,
    "triangleCount": 6,
    "positions": {
-    "offset": 84255664,
+    "offset": 84502352,
     "length": 96
    },
    "normals": {
-    "offset": 84255760,
+    "offset": 84502448,
     "length": 96
    },
    "paint": {
-    "offset": 84255856,
+    "offset": 84502544,
     "length": 128
    },
    "triangles": {
-    "offset": 84255984,
+    "offset": 84502672,
     "length": 72
    },
    "outfit": null
@@ -8007,19 +8007,19 @@
    "vertexCount": 266,
    "triangleCount": 528,
    "positions": {
-    "offset": 84256064,
+    "offset": 84502752,
     "length": 3192
    },
    "normals": {
-    "offset": 84259264,
+    "offset": 84505952,
     "length": 3192
    },
    "paint": {
-    "offset": 84262464,
+    "offset": 84509152,
     "length": 4256
    },
    "triangles": {
-    "offset": 84266720,
+    "offset": 84513408,
     "length": 6336
    },
    "outfit": null
@@ -8032,19 +8032,19 @@
    "vertexCount": 4,
    "triangleCount": 2,
    "positions": {
-    "offset": 84273056,
+    "offset": 84519744,
     "length": 48
    },
    "normals": {
-    "offset": 84273104,
+    "offset": 84519792,
     "length": 48
    },
    "paint": {
-    "offset": 84273152,
+    "offset": 84519840,
     "length": 64
    },
    "triangles": {
-    "offset": 84273216,
+    "offset": 84519904,
     "length": 24
    },
    "outfit": null
@@ -8057,19 +8057,19 @@
    "vertexCount": 6002,
    "triangleCount": 12000,
    "positions": {
-    "offset": 84273248,
+    "offset": 84519936,
     "length": 72024
    },
    "normals": {
-    "offset": 84345280,
+    "offset": 84591968,
     "length": 72024
    },
    "paint": {
-    "offset": 84417312,
+    "offset": 84664000,
     "length": 96032
    },
    "triangles": {
-    "offset": 84513344,
+    "offset": 84760032,
     "length": 144000
    },
    "outfit": null
@@ -8082,19 +8082,19 @@
    "vertexCount": 274,
    "triangleCount": 544,
    "positions": {
-    "offset": 84657344,
+    "offset": 84904032,
     "length": 3288
    },
    "normals": {
-    "offset": 84660640,
+    "offset": 84907328,
     "length": 3288
    },
    "paint": {
-    "offset": 84663936,
+    "offset": 84910624,
     "length": 4384
    },
    "triangles": {
-    "offset": 84668320,
+    "offset": 84915008,
     "length": 6528
    },
    "outfit": null
@@ -8107,19 +8107,19 @@
    "vertexCount": 182,
    "triangleCount": 360,
    "positions": {
-    "offset": 84674848,
+    "offset": 84921536,
     "length": 2184
    },
    "normals": {
-    "offset": 84677040,
+    "offset": 84923728,
     "length": 2184
    },
    "paint": {
-    "offset": 84679232,
+    "offset": 84925920,
     "length": 2912
    },
    "triangles": {
-    "offset": 84682144,
+    "offset": 84928832,
     "length": 4320
    },
    "outfit": null
@@ -8132,19 +8132,19 @@
    "vertexCount": 412,
    "triangleCount": 744,
    "positions": {
-    "offset": 84686464,
+    "offset": 84933152,
     "length": 4944
    },
    "normals": {
-    "offset": 84691408,
+    "offset": 84938096,
     "length": 4944
    },
    "paint": {
-    "offset": 84696352,
+    "offset": 84943040,
     "length": 6592
    },
    "triangles": {
-    "offset": 84702944,
+    "offset": 84949632,
     "length": 8928
    },
    "outfit": null
@@ -8157,19 +8157,19 @@
    "vertexCount": 146,
    "triangleCount": 288,
    "positions": {
-    "offset": 84711872,
+    "offset": 84958560,
     "length": 1752
    },
    "normals": {
-    "offset": 84713632,
+    "offset": 84960320,
     "length": 1752
    },
    "paint": {
-    "offset": 84715392,
+    "offset": 84962080,
     "length": 2336
    },
    "triangles": {
-    "offset": 84717728,
+    "offset": 84964416,
     "length": 3456
    },
    "outfit": null
@@ -8182,19 +8182,19 @@
    "vertexCount": 416,
    "triangleCount": 820,
    "positions": {
-    "offset": 84721184,
+    "offset": 84967872,
     "length": 4992
    },
    "normals": {
-    "offset": 84726176,
+    "offset": 84972864,
     "length": 4992
    },
    "paint": {
-    "offset": 84731168,
+    "offset": 84977856,
     "length": 6656
    },
    "triangles": {
-    "offset": 84737824,
+    "offset": 84984512,
     "length": 9840
    },
    "outfit": null
@@ -8207,19 +8207,19 @@
    "vertexCount": 656,
    "triangleCount": 1292,
    "positions": {
-    "offset": 84747664,
+    "offset": 84994352,
     "length": 7872
    },
    "normals": {
-    "offset": 84755536,
+    "offset": 85002224,
     "length": 7872
    },
    "paint": {
-    "offset": 84763408,
+    "offset": 85010096,
     "length": 10496
    },
    "triangles": {
-    "offset": 84773904,
+    "offset": 85020592,
     "length": 15504
    },
    "outfit": null

@@ -111,6 +111,7 @@ final class BuddyMatcapMaterials {
         case "hair": return ("hairPink", "hairPeach", "hairGold", 0)
         case "hairDragon": return ("hairSilver", "hairShade", nil, 0)
         case "crimson": return ("crimson", "crimsonDark", nil, 0)
+        case "wingMembrane": return ("wingRuby", "wingShadow", nil, 0)
         case "plume": return ("plumeGold", "plumeLight", nil, 0)
         case "leaf": return ("leafDark", "leafLight", nil, 0)
         case "wing": return ("wingFilm", "wingGlow", nil, 0)

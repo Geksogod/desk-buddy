@@ -108,6 +108,7 @@ class DragonOutfit(OutfitShapes):
         self._head = Body([shape for shape in anatomy.body(ears=False).shapes if shape.bone in ("head", "torso")], anatomy.BONES)
         self.hair_material = materials.solid("DragonHair", materials.DRAGON_SILVER, materials.HAIR)
         self.crimson = materials.soft("DragonCrimson", materials.DRAGON_CRIMSON, roughness=0.45, sheen=0.6)
+        self.membrane = materials.soft("DragonWingRuby", materials.DRAGON_WING_RUBY, roughness=0.36)
         self.obsidian = materials.glossy("DragonObsidian", materials.DRAGON_OBSIDIAN, coat=0.8)
         self.gold = materials.gold("DragonGold", materials.DRAGON_GOLD)
         self.ruby = materials.glossy("DragonRuby", materials.DRAGON_RUBY, coat=1.0)
@@ -390,8 +391,8 @@ class DragonOutfit(OutfitShapes):
     # ---- wings and tail ------------------------------------------------------------------
 
     def _build_wing(self, side):
-        """A bat wing on the fairy's wing frame: a crimson membrane scalloped between black finger bones, a gold claw at
-        the top tip and a hooked thumb claw at the wrist."""
+        """A bat wing on the fairy's wing frame: a ruby membrane scalloped between thick black finger bones, its edge
+        trimmed in gold, a black hook at the top tip and a little gold thumb claw at the wrist."""
         matrix = wing_matrix(side)
         turn, origin = matrix[:3, :3], matrix[:3, 3]
         cup = -0.09 if side > 0 else 0.09
@@ -404,7 +405,7 @@ class DragonOutfit(OutfitShapes):
         wrist = np.array(WING_WRIST)
         spokes = [np.array(p) for p in WING_TIPS] + [np.array(WING_ROOT)]
         rows, columns = 10, 16
-        films = []
+        films, trim = [], []
         for k in range(len(spokes) - 1):
             a, b = spokes[k], spokes[k + 1]
 
@@ -416,31 +417,51 @@ class DragonOutfit(OutfitShapes):
                 return to_model(p[0], p[1])
 
             vertices, faces = self._grid(rows, columns, point)
-            films.append(self._mesh(f"DragonWingFilm{side}{k}", vertices, faces, self.crimson, merge=True))
+            films.append(self._mesh(f"DragonWingFilm{side}{k}", vertices, faces, self.membrane, merge=True))
+            trim.extend(point(rows, j) for j in range(columns + 1))
         film = self._join(f"DragonWingFilm{side}", films)
         solid = film.modifiers.new("thickness", "SOLIDIFY")
         solid.thickness = 0.012
         solid.offset = 0
 
         bones = [self._sweep(f"DragonWingArm{side}", [to_model(0.0, 0.0, 0.01), to_model(*(wrist * 0.5 + [0, 0.04]), 0.01),
-                                                       to_model(*wrist, 0.01)], lambda t: 0.034 - 0.01 * t, self.obsidian,
+                                                       to_model(*wrist, 0.01)], lambda t: 0.05 - 0.014 * t, self.obsidian,
                              samples=16, ring=14)]
         for k, tip in enumerate(spokes[:-1]):
             mid = wrist + (tip - wrist) * 0.5 + np.array([0, 0.02])
             bones.append(self._sweep(f"DragonWingFinger{side}{k}", [to_model(*wrist, 0.01), to_model(*mid, 0.01),
                                                                      to_model(*tip, 0.01)],
-                                     lambda t: 0.022 - 0.014 * t, self.obsidian, samples=16, ring=12))
+                                     lambda t: 0.034 - 0.024 * t, self.obsidian, samples=16, ring=12))
         claws = []
         top = spokes[0]
         out = normal(top - wrist)
         claws.append(self._sweep(f"DragonWingClaw{side}", [to_model(*top, 0.01), to_model(*(top + out * 0.06 + [0, 0.03]), 0.01),
                                                             to_model(*(top + out * 0.08 + [-0.03, 0.08]), 0.01)],
-                                 lambda t: 0.024 * (1 - t) ** 0.9 + 0.002, self.gold, samples=14, ring=12))
+                                 lambda t: 0.03 * (1 - t) ** 0.9 + 0.002, self.obsidian, samples=14, ring=12))
+        bones.append(claws.pop())
+        # A thin gold line along the scalloped trailing edge, the membrane's rim.
+        edge = [trim[0]] + [p for q, p in zip(trim, trim[1:]) if np.linalg.norm(p - q) > 1e-4]
+        claws.append(self._sweep(f"DragonWingTrim{side}", edge, lambda t: 0.0075, self.gold, samples=240, ring=8))
         claws.append(self._sweep(f"DragonWingThumb{side}", [to_model(*wrist, 0.012), to_model(*(wrist + [0.0, 0.07]), 0.012),
                                                              to_model(*(wrist + [-0.05, 0.11]), 0.012)],
                                  lambda t: 0.022 * (1 - t) ** 0.9 + 0.002, self.gold, samples=14, ring=12))
         return {"film": film, "bones": self._join(f"DragonWingBones{side}", bones),
                 "claws": self._join(f"DragonWingClaws{side}", claws)}
+
+    @staticmethod
+    def wing_paint(local):
+        """0...1 per vertex of a wing's membrane, in the wing's own frame: dark maroon along the bones and the arm,
+        brightening to ruby in the middle of each panel and out towards the edge."""
+        points = np.asarray(local)[:, :2]
+        wrist = np.array(WING_WRIST)
+        segments = [(np.array([0.0, 0.0]), wrist)] + [(wrist, np.array(tip)) for tip in WING_TIPS]
+        distance = np.full(len(points), np.inf)
+        for a, b in segments:
+            ab = b - a
+            t = np.clip(((points - a) @ ab) / (ab @ ab), 0, 1)
+            distance = np.minimum(distance, np.linalg.norm(points - (a + t[:, None] * ab), axis=1))
+        near_root = np.clip(1 - np.linalg.norm(points - wrist * 0.5, axis=1) / 0.45, 0, 1)
+        return np.clip(0.18 + 0.72 * np.exp(-distance / 0.075) + 0.3 * near_root, 0, 1)
 
     def tail_root(self):
         return np.array(TAIL[0])
