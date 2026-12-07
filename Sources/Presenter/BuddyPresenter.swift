@@ -21,7 +21,8 @@ final class BuddyPresenter {
     private let _dayMood: BuddyDayMood
     private let _onQuit: () -> Void
     private let _sizes: [(title: String, height: Int)] = [("Small", 110), ("Medium", 150), ("Large", 200)]
-    private let _skinTitles: [String: String] = [BuddySkin.classic: "Classic", BuddySkin.forestFairy: "Forest Fairy"]
+    private let _skinTitles: [String: String] = [BuddySkin.classic: "Classic", BuddySkin.forestFairy: "Forest Fairy",
+                                                   BuddySkin.bellplume: "Bellplume"]
     private var _subscription: Subscription?
     private var _worldAge: Double = 0
     /// A remark shown under the buddy for a moment: what it just caught, the weather turning.

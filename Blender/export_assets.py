@@ -21,6 +21,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from buddy import anatomy, materials, space  # noqa: E402
 from buddy.character import Character  # noqa: E402
 from buddy.fairy import FairyOutfit, WING_LOBES, wing_matrix  # noqa: E402
+from buddy.bellplume import BellplumeOutfit  # noqa: E402
 from buddy.props import Props  # noqa: E402
 from buddy.studio import Studio  # noqa: E402
 
@@ -57,6 +58,7 @@ character = Character(collection, cell=0.02)
 studio = Studio(scene, collection)
 props = Props(character, studio, collection)
 fairy = FairyOutfit(character, cell=0.02)
+bellplume = BellplumeOutfit(character, cell=0.02)
 studio.frame_ortho(FRAME_WIDTH, GROUND_FRACTION)
 props.bubble.scale = (1, 1, 1)
 for obj in bpy.data.objects:
@@ -106,7 +108,7 @@ def mesh_of(obj, depsgraph):
 
 def add_part(name, objects, anchor, shading, group=None, paint=None, emission=None, outfit=None):
     """One drawable piece. Its vertices are stored in the anchor's own frame. A part of one outfit ("classic",
-    "forestFairy") shows only while the buddy wears it; parts without an outfit are always there."""
+    "forestFairy", "bellplume") shows only while the buddy wears it; parts without an outfit are always there."""
     depsgraph = bpy.context.evaluated_depsgraph_get()
     all_positions, all_normals, all_triangles = [], [], []
     base = 0
@@ -229,6 +231,7 @@ def skin_part(name, source, wearing, shading, outfit):
 classic_wearing = {"Scarf", "Pearl", "Strap", "Pouch"} | {child.name for pivot in character.tails for child in pivot.children}
 skin_part("skin", character.skin, classic_wearing, "skin", "classic")
 skin_part("fairySkin", fairy.skin, {obj.name for obj in fairy.worn()}, "skinFairy", "forestFairy")
+skin_part("bellplumeSkin", bellplume.skin, {obj.name for obj in bellplume.worn()}, "skinBellplume", "bellplume")
 depsgraph = bpy.context.evaluated_depsgraph_get()
 
 # ---- face -----------------------------------------------------------------------------------
@@ -355,6 +358,46 @@ for side_sign, side in ((1, "Left"), (-1, "Right")):
              paint=lambda local, model: gradient((np.linalg.norm(local[:, :2], axis=1) / (longest * 0.85)) ** 3))
     add_part("wingVein" + side, wing["veins"], "wing" + side, "wingVein", outfit="forestFairy")
 
+# ---- bellplume ------------------------------------------------------------------------------
+
+
+def hair_paint(value):
+    """Pink at the roots, through peach (red towards B) to gold at the tips (green towards C)."""
+    value = np.clip(value, 0, 1)
+    paint = np.zeros((len(value), 4))
+    paint[:, 0] = np.clip(value * 2, 0, 1)
+    paint[:, 1] = np.clip(value * 2 - 1, 0, 1)
+    paint[:, 3] = 1
+    return paint
+
+
+identity_anchor("headRest", "head")
+add_part("bellHair", [bellplume.hair] + bellplume.bangs, "headRest", "hair", outfit="bellplume",
+         paint=lambda local, model: hair_paint((1.6 - model[:, 1]) / 0.9 * 0.3))
+for side_sign, side in ((1, "Left"), (-1, "Right")):
+    root = np.eye(4)
+    root[:3, 3] = bellplume.pigtail_root(side_sign)
+    add_anchor("pigtail" + side, root, "head", "bone")
+    # The twin tails fade from pink through peach to gold down their curls.
+    add_part("pigtail" + side, [bellplume.pigtails[side_sign]], "pigtail" + side, "hair", outfit="bellplume",
+             paint=lambda local, model: hair_paint(0.05 + np.clip((-local[:, 1] - 0.3) / 0.95, 0, 1) ** 1.2 * 0.95))
+add_part("bellBows", bellplume.bows, "headRest", "mulberry", outfit="bellplume")
+add_part("bellBowBells", bellplume.bow_bells, "headRest", "gold", outfit="bellplume")
+add_part("bellBowPearls", bellplume.bow_pearls, "headRest", "bellPearl", outfit="bellplume")
+# The chime plumes sway on the tuft's bones, glowing brighter towards their tips.
+add_part("bellPlumes", bellplume.plumes, "sproutRest", "plume", outfit="bellplume",
+         paint=lambda local, model: gradient((model[:, 1] - 1.85) / 0.45))
+add_part("bellTop", [bellplume.top], "torsoRest", "cream", outfit="bellplume")
+add_part("bellCape", bellplume.cape, "torsoRest", "mulberry", outfit="bellplume")
+add_part("bellCapePiping", [bellplume.cape_piping], "torsoRest", "gold", outfit="bellplume")
+add_part("bellCollarBell", [bellplume.collar_bell], "torsoRest", "gold", outfit="bellplume")
+add_part("bellCollarPearls", bellplume.collar_pearls, "torsoRest", "bellPearl", outfit="bellplume")
+add_part("bellRibbon", [bellplume.ribbon], "torsoRest", "coral", outfit="bellplume")
+add_part("bellSkirt", [bellplume.skirt], "torsoRest", "cream", outfit="bellplume")
+add_part("bellUnderskirt", [bellplume.underskirt], "torsoRest", "peach", outfit="bellplume")
+add_part("bellPeplum", [bellplume.peplum], "torsoRest", "mulberry", outfit="bellplume")
+add_part("bellPeplumPiping", [bellplume.peplum_piping, bellplume.flourish], "torsoRest", "gold", outfit="bellplume")
+
 # ---- props ----------------------------------------------------------------------------------
 
 for index, hand in enumerate(character.hands):
@@ -366,6 +409,10 @@ for index, hand in enumerate(character.hands):
     weights_ = [piece for piece in pieces if piece not in bars]
     add_part("dumbbellBar" + side, bars, "hand" + side, "strap", group="dumbbell" + side)
     add_part("dumbbellWeights" + side, weights_, "hand" + side, "dumbbell", group="dumbbell" + side)
+    mic = bellplume.mics[1 if index == 0 else -1]
+    add_part("bellMicHandle" + side, [mic["handle"]], "hand" + side, "mulberry", group="bellMic" + side)
+    add_part("bellMicHead" + side, [mic["head"]], "hand" + side, "gold", group="bellMic" + side)
+    add_part("bellMicPearl" + side, [mic["pearl"]], "hand" + side, "bellPearl", group="bellMic" + side)
 
 add_anchor("laptop", model_matrix(props.laptop), None, "free")
 add_anchor("laptopLid", model_matrix(props.lid), "laptop", "anchor")
@@ -403,6 +450,10 @@ free_part("petal", fairy.prop_petal, "petal")
 add_anchor("butterfly", np.eye(4), None, "free")
 add_part("butterfly", [fairy.prop_butterfly[0]], "butterfly", "butterfly")
 add_part("butterflyBody", [fairy.prop_butterfly[1]], "butterfly", "ink")
+
+# Bellplume's music notes: white, tinted as they are spawned.
+free_part("note", bellplume.prop_note, "matte")
+free_part("notes", bellplume.prop_notes, "matte")
 
 manifest = {
     "frame": {"width": FRAME_WIDTH, "groundFraction": GROUND_FRACTION, "tiltDegrees": Studio.TILT,
@@ -450,6 +501,17 @@ MATCAPS = {
     "wingFilm": lambda: materials.solid("mWingFilm", materials.WING_FILM, materials.FILM, emission=True),
     "wingGlow": lambda: materials.solid("mWingGlow", materials.WING_GLOW, materials.FILM, emission=True),
     "butterfly": lambda: materials.soft("mButterfly", materials.BUTTERFLY, roughness=0.4, sheen=0.5, subsurface=0.2),
+    "hairPink": lambda: materials.solid("mHairPink", materials.BELL_HAIR_PINK, materials.HAIR),
+    "hairPeach": lambda: materials.solid("mHairPeach", materials.BELL_HAIR_PEACH, materials.HAIR),
+    "hairGold": lambda: materials.solid("mHairGold", materials.BELL_HAIR_GOLD, materials.HAIR),
+    "mulberry": lambda: materials.soft("mMulberry", materials.BELL_MULBERRY, roughness=0.45, sheen=0.5),
+    "cream": lambda: materials.soft("mCream", materials.BELL_CREAM, roughness=0.5, sheen=0.4, subsurface=0.2),
+    "coral": lambda: materials.soft("mCoral", materials.BELL_CORAL, roughness=0.4, sheen=0.6),
+    "peach": lambda: materials.soft("mPeach", materials.BELL_PEACH, roughness=0.45, sheen=0.5),
+    "gold": lambda: materials.gold("mGold", materials.BELL_GOLD),
+    "bellPearl": lambda: materials.glossy("mBellPearl", materials.BELL_PEARL, coat=1.0),
+    "plumeGold": lambda: materials.solid("mPlumeGold", materials.BELL_PLUME, materials.FILM, emission=True),
+    "plumeLight": lambda: materials.solid("mPlumeLight", materials.BELL_PLUME_LIGHT, materials.FILM, emission=True),
 }
 
 if not arguments.skip_matcaps:

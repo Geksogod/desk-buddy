@@ -91,6 +91,15 @@ final class BuddyPoser {
     private var _wingSpread = BuddySpring(stiffness: 60, damping: 13)
     private var _nextWingFlex: Float = 6
     private var _wingFlexStart: Float = -10
+    /// Bellplume's twin tails, on springs so they lag behind the head and swing back: how far they fly out, how they
+    /// keep hanging down while the head tips, how far behind they trail, and how hard they beat in flight.
+    private var _pigtailOut = BuddySpring(stiffness: 55, damping: 6.5)
+    private var _pigtailHang = BuddySpring(stiffness: 38, damping: 4.5)
+    private var _pigtailBack = BuddySpring(stiffness: 45, damping: 6)
+    private var _pigtailFlap = BuddySpring(stiffness: 90, damping: 16)
+    private var _pigtailPhase: Float = 0
+    /// Bellplume hums along at the laptop now and then: a note drifts up beside its head.
+    private var _nextHum: Float = 5
 
     init(rig: BuddyFigureRig, effects: BuddyEffects, kinematics: BuddyKinematics, gestures: [BuddyGesture],
          onAffection: @escaping (Float) -> Void) {
@@ -146,6 +155,7 @@ final class BuddyPoser {
         }
         _rig.apply(pose, sway: sway)
         if _skin == BuddySkin.forestFairy { updateWings(pose: pose, body: body, dt: dt) }
+        if _skin == BuddySkin.bellplume { updatePigtails(pose: pose, body: body, sway: sway, dt: dt) }
         _rig.setExpression(expression(body: body))
         _rig.update(dt: dt)
         updateProps(pose: pose, body: body, dt: dt)
@@ -240,7 +250,8 @@ final class BuddyPoser {
         return BuddyPoseStyle(index: index, isMirrored: mirrored)
     }
 
-    /// Dresses it in an outfit (`BuddySkin`). `animated` changes it with a puff of sparkles (and petals, for the fairy).
+    /// Dresses it in an outfit (`BuddySkin`). `animated` changes it with a puff of sparkles (and petals for the fairy,
+    /// notes for Bellplume).
     func setSkin(_ skin: String, animated: Bool) {
         _skin = skin
         _rig.setOutfit(skin)
@@ -256,6 +267,11 @@ final class BuddyPoser {
         }
         if skin == BuddySkin.forestFairy {
             _effects.spawn(BuddyEffectCue(kind: BuddyEffectKind.petals, position: SIMD3(0, 1.9, 0.3), size: 0.16))
+        }
+        if skin == BuddySkin.bellplume {
+            for (x, y) in [(Float(-1.05), Float(1.7)), (1.0, 1.95), (0.15, 2.45)] {
+                _effects.spawn(BuddyEffectCue(kind: BuddyEffectKind.note, position: SIMD3(x, y, 0.3), size: 0.22))
+            }
         }
     }
 
@@ -618,7 +634,12 @@ final class BuddyPoser {
         }
         if weight(BuddyActivity.float) > 0.7 && _clock >= _nextTrail {
             let side: Float = Float.random(in: -0.5...0.5)
-            if _skin == BuddySkin.forestFairy {
+            if _skin == BuddySkin.bellplume {
+                // Flying on its twin tails, it leaves a trail of notes.
+                _effects.spawn(BuddyEffectCue(kind: BuddyEffectKind.note, position: SIMD3(side * 2.2, 0.6 + Float.random(in: 0...0.5), -0.3),
+                                              size: Float.random(in: 0.13...0.17)))
+                _nextTrail = _clock + 0.35
+            } else if _skin == BuddySkin.forestFairy {
                 // The fairy's wings shed a trail of golden dust.
                 _effects.spawn(BuddyEffectCue(kind: BuddyEffectKind.pollen,
                                               position: SIMD3(side * 1.6, 0.7 + Float.random(in: 0...0.5), -0.25),
@@ -629,6 +650,12 @@ final class BuddyPoser {
                                               size: Float.random(in: 0.08...0.14)))
                 _nextTrail = _clock + 0.22
             }
+        }
+        _rig.setBellMics(left: pose.bells, right: max(pose.bells, pose.mic))
+        if _skin == BuddySkin.bellplume, weight(BuddyActivity.work) > 0.7, _clock >= _nextHum {
+            _effects.spawn(BuddyEffectCue(kind: BuddyEffectKind.note, position: _kinematics.headPoint(pose, SIMD3(-0.75, 1.6, 0.1)),
+                                          size: 0.15))
+            _nextHum = _clock + Float.random(in: 2.5...6)
         }
         if weight(BuddyActivity.workout) > 0.7 && _clock >= _nextSweat {
             let side: Float = Int(_clock * 10) % 2 == 0 ? 1 : -1
@@ -674,6 +701,29 @@ final class BuddyPoser {
         let sweep = -0.45 * _wingSpread.value + amount * (0.55 * flap + 0.15) + breathe
         let lift = 0.2 * amount * cos(_wingPhase) + 0.18 * _wingSpread.value
         _rig.setWings(sweep: max(-0.5, sweep), lift: lift)
+    }
+
+    /// Bellplume's twin tails: they hang from where they are tied and keep hanging down while the head tips, trail behind
+    /// on the move, stream up in a jump, fly out when it spins (through the pose) and beat like wings when it flies.
+    /// Lying down they rest behind it. They never swing out past the edge of the picture.
+    private func updatePigtails(pose: BuddyPose, body: BuddyBody, sway: BuddySway, dt: Float) {
+        let flying = weight(BuddyActivity.float)
+        let air = weight(BuddyActivity.air)
+        let thrown = body.airMood == BuddyAirMood.jump ? 0 : air
+        let lying = weight(BuddyActivity.nap) + weight(BuddyActivity.deepSleep) + weight(BuddyActivity.fallen)
+        _pigtailOut.step(towards: pose.tailSpread + 0.28 * flying + 0.22 * air - 0.15 * min(1, lying), dt: dt)
+        _pigtailFlap.step(towards: min(1.2, pose.tailFlap + flying + 0.7 * thrown + 0.3 * weight(BuddyActivity.held)), dt: dt)
+        let flap = max(0, _pigtailFlap.value)
+        _pigtailPhase += dt * 2 * .pi * (1.0 + 4.6 * min(1, flap))
+        let beat = 0.25 * flap * sin(_pigtailPhase)
+        let tip = pose.roll + pose.headRoll + pose.tumble
+        _pigtailHang.step(towards: -max(-0.7, min(0.7, tip * 0.7)) * (1 - 0.6 * min(1, lying)), dt: dt)
+        let nod = pose.pitch + pose.headPitch + pose.flip
+        _pigtailBack.step(towards: max(-0.5, min(1.3, -nod * 0.5 + sway.tailsBack * 0.6 + 1.1 * min(1, lying))), dt: dt)
+        let out = max(-0.25, _pigtailOut.value) + beat
+        let widest: Float = 0.4
+        _rig.setPigtails(left: (min(widest, out + _pigtailHang.value), _pigtailBack.value),
+                         right: (min(widest, out - _pigtailHang.value), _pigtailBack.value))
     }
 
     /// The weather outside, a little: a raindrop now and then lands on its head (it blinks), snowflakes drift past,

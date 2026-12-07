@@ -528,6 +528,35 @@ do {
     results.append(("forest fairy: \(fairyFlights) flights vs \(classicFlights), own gestures \(fairyOwn.count)", s.failures))
 }
 
+do {
+    var s = Scenario()
+    // Bellplume spends its days making music: it does its own gestures, and only it does them.
+    let bellplumeGestures: Set<String> = [BuddyGestureKind.idolDance, BuddyGestureKind.listenMusic, BuddyGestureKind.ringBells,
+                                     BuddyGestureKind.sing, BuddyGestureKind.tailTwirl]
+    var seen: [String: Set<String>] = [:]
+    for skin in BuddySkin.all {
+        let brain = BuddyBrain(random: SeededRandom(11))
+        brain.skin = skin
+        brain.setBodyHeight(150)
+        brain.updateWorld(world())
+        brain.place(x: 1300, y: 74)
+        var kinds: Set<String> = []
+        run(brain, seconds: 1800) { _ in
+            for event in brain.drainEvents() where event.kind == BuddyBodyEventKind.gesture { kinds.insert(event.name) }
+        }
+        seen[skin] = kinds
+    }
+    let own = (seen[BuddySkin.bellplume] ?? []).intersection(bellplumeGestures)
+    s.expect(own.count >= 4, "Bellplume does its own gestures, saw \(own.sorted())")
+    for skin in BuddySkin.all where skin != BuddySkin.bellplume {
+        s.expect((seen[skin] ?? []).intersection(bellplumeGestures).isEmpty, "\(skin) never does Bellplume's gestures")
+    }
+    let fairyOnly: Set<String> = [BuddyGestureKind.flutter, BuddyGestureKind.catchLeaf, BuddyGestureKind.butterfly,
+                                  BuddyGestureKind.fairyDust, BuddyGestureKind.wingStretch]
+    s.expect((seen[BuddySkin.bellplume] ?? []).intersection(fairyOnly).isEmpty, "Bellplume never does the fairy's gestures")
+    results.append(("bellplume: own gestures \(own.count)", s.failures))
+}
+
 var failed = 0
 for (name, failures) in results {
     if failures.isEmpty {
