@@ -87,9 +87,9 @@ Right-click it (or use the menu-bar icon) and pick **Skin**: the choice is remem
     with gold chimes sparkling off them; **singing** into its bell mic with the other hand reaching out, holding the
     last note and taking a bow; a **twin-tail twirl** on its toes.
   - It hums along at the laptop now and then, and celebrates in cream, peach, coral, mulberry and gold.
-- **Dragon Prince**, the vicious dragon prince: spiky, messy silver-white hair, two curved obsidian horns ringed with
+- **Dragon Prince**, the vicious dragon prince: spiky, messy silver-white hair, two thick, curling obsidian ram horns ringed with
   gold, a spiked gold crown set with a big ruby, red eyes under a fierce lash line and a fanged grin. Bat wings (a crimson membrane on
-  black bones, gold claws) and a crimson tail ringed with scales and tipped with a gold spade. It wears a mantle of
+  black bones, gold claws) and a thick crimson tail covered in scales and tipped with a barbed gold spade. It wears a mantle of
   black scales edged in gold over a crimson collar with a ruby clasp, a long crimson cape trimmed with gold filigree,
   and a brown leather seal pouch stamped with a gold dragon on a crossbody strap. Its laptop wears a gold dragon too.
 

@@ -40,8 +40,12 @@ SIDE_SPIKES = [(80, 100, 0.34, 0.32, 0.5), (92, 88, 0.36, 0.32, 0.28), (100, 112
 # Locks standing up off the top of the head, behind the crown: bed head.
 TOP_SPIKES = [(150, 0.0, 50, 0.26), (205, 4.0, 54, 0.26), (120, 6.0, 46, 0.22), (240, 6.0, 48, 0.22), (178, 2.0, 58, 0.26),
               (95, 10.0, 44, 0.2), (265, 10.0, 44, 0.2)]
-HORN = [(0.34, 1.69, -0.03), (0.55, 1.86, -0.10), (0.69, 2.02, -0.17), (0.74, 2.18, -0.21), (0.69, 2.30, -0.21),
-        (0.61, 2.35, -0.17)]
+# The horns, ram-like after the concept: out of the hair at the side of the head, sweeping out and back, curling up
+# and round so the tip points in and forward.
+HORN = [(0.36, 1.58, -0.02), (0.6, 1.68, -0.1), (0.8, 1.82, -0.15), (0.9, 2.0, -0.14), (0.86, 2.16, -0.08),
+        (0.74, 2.25, 0.0), (0.64, 2.27, 0.06)]
+# Where the gold bands sit along each horn (0 root, 1 tip): each a pair of thin rings.
+HORN_BANDS = (0.24, 0.42, 0.6)
 # The crown, after the concept, drawn flat: u across (-1...1, outer spike to outer spike), y up (0 at the point under the
 # ruby, 1 at the tip of the middle spike). Its right half, from the top of the middle spike round to the point under it:
 # down the ruby's frame, a side spike, the outer spike curling out, and the bottom edge sweeping up from the point.
@@ -65,9 +69,14 @@ CROWN_HEIGHT = 0.48
 CROWN_POINT_THETA = 46.0  # where the point under the ruby rests on the hair, degrees down from the top
 CROWN_LEAN = 0.12  # how far it leans back, standing up off the hair
 # The tail: from the small of the back, out behind to the character's right, curling up to the spade.
-TAIL = [(0.0, 0.30, -0.20), (-0.12, 0.17, -0.40), (-0.42, 0.11, -0.50), (-0.70, 0.18, -0.44), (-0.87, 0.38, -0.32),
-        (-0.92, 0.60, -0.24)]
-TAIL_RINGS = 15
+TAIL = [(0.0, 0.30, -0.20), (-0.15, 0.15, -0.42), (-0.48, 0.08, -0.5), (-0.82, 0.14, -0.42), (-1.02, 0.3, -0.3),
+        (-1.08, 0.48, -0.2), (-1.04, 0.6, -0.14)]
+# The scales on the tail: rows along it and columns round it, staggered, each a rounded scale pointing to the tip.
+TAIL_SCALE_ROWS = 24
+TAIL_SCALE_COLUMNS = 8
+# The spade at the tip: an arrowhead with a ridge, its barbs sweeping back (right half, tip first; x across, y along).
+TAIL_SPADE = [(0.0, 0.36), (0.035, 0.29), (0.075, 0.21), (0.12, 0.13), (0.165, 0.05), (0.205, -0.05), (0.15, -0.015),
+              (0.1, 0.03), (0.055, 0.025), (0.034, -0.04)]
 # The bat wing in its frame (x out along the span, y up): the wrist, the finger tips (top, middle, low) and the root.
 WING_WRIST = (0.44, 0.34)
 WING_TIPS = [(0.98, 0.66), (1.02, 0.14), (0.74, -0.24)]
@@ -322,22 +331,25 @@ class DragonOutfit(OutfitShapes):
         return _smooth([np.array(p) * flip for p in HORN], 300)
 
     def _build_horns(self):
-        """Two black horns curving out, back and up, each with two gold bands near its root."""
+        """Two thick black horns, ram-like: out from the side of the head, back and up, curling round to point in and
+        forward, ringed with three pairs of fine gold bands."""
         horns, bands = [], []
         for side in (1, -1):
             flip = np.array([side, 1, 1])
             points = [np.array(p) * flip for p in HORN]
 
             def radius(t):
-                return 0.128 * (1 - t) ** 0.8 + 0.004
+                return 0.16 * (1 - t) ** 0.55 + 0.005
 
-            horns.append(self._sweep(f"DragonHorn{side}", points, radius, self.obsidian, samples=60, ring=24))
+            horns.append(self._sweep(f"DragonHorn{side}", points, radius, self.obsidian, samples=80, ring=28))
             line = self._horn_line(side)
             lengths = np.concatenate([[0.0], np.cumsum(np.linalg.norm(np.diff(line, axis=0), axis=1))])
-            for k, t in enumerate((0.13, 0.25)):
-                i = int(np.searchsorted(lengths, t * lengths[-1]))
-                tangent = normal(line[min(i + 1, len(line) - 1)] - line[max(i - 1, 0)])
-                bands.append(self._ring(f"DragonHornBand{side}{k}", line[i], tangent, radius(t) + 0.004, 0.034, self.gold))
+            for k, centre in enumerate(HORN_BANDS):
+                for j, t in enumerate((centre - 0.022, centre + 0.022)):
+                    i = int(np.searchsorted(lengths, t * lengths[-1]))
+                    tangent = normal(line[min(i + 1, len(line) - 1)] - line[max(i - 1, 0)])
+                    bands.append(self._ring(f"DragonHornBand{side}{k}{j}", line[i], tangent, radius(t) + 0.012, 0.02,
+                                            self.gold))
         return horns, bands
 
     def _crown_point(self, theta, phi, lift=0.1):
@@ -571,31 +583,54 @@ class DragonOutfit(OutfitShapes):
         return np.array(TAIL[0])
 
     def _build_tail(self):
-        """The tail: thick at the root, ringed with scales, a gold spade at the tip."""
+        """The tail: thick at the root, tapering as it curls up, covered in scales (painted), a big gold spade at the
+        tip with a ridge down it and barbs sweeping back."""
         line = _smooth([np.array(p) for p in TAIL], 400)
         self._tail_line = line
+        # A frame carried along the tail without twisting, so the scales can be laid out round it.
+        tangents = np.array([normal(line[min(i + 1, len(line) - 1)] - line[max(i - 1, 0)]) for i in range(len(line))])
+        frames = [normal(np.cross(tangents[0], [0.0, 1.0, 0.0]))]
+        for k in range(1, len(line)):
+            previous = frames[-1]
+            frames.append(normal(previous - tangents[k] * np.dot(previous, tangents[k])))
+        self._tail_frames = (tangents, np.array(frames))
 
         def radius(t):
-            base = 0.105 * (1 - t) + 0.03 * t
-            return base * (1 + 0.08 * abs(math.sin(TAIL_RINGS * math.pi * t)) ** 0.6)
+            return 0.125 * (1 - t) ** 0.85 + 0.034 * t ** 2 + 0.006
 
-        tail = self._sweep("DragonTail", [np.array(p) for p in TAIL], radius, self.membrane, samples=180, ring=24)
+        tail = self._sweep("DragonTail", [np.array(p) for p in TAIL], radius, self.membrane, samples=320, ring=48)
         tangent = normal(line[-1] - line[-12])
         n = normal(np.array([0, 0, 1.0]) - tangent * tangent[2])
         u = np.cross(tangent, n)
-        outline = [(-0.024, -0.03), (0.024, -0.03), (0.032, 0.02), (0.115, -0.01), (0.095, 0.065), (0.052, 0.14),
-                   (0.0, 0.23), (-0.052, 0.14), (-0.095, 0.065), (-0.115, -0.01), (-0.032, 0.02)]
-        spade = self._plate("DragonTailSpade", outline, line[-1] - n * 0.018, u, tangent, n, 0.036, self.gold, bevel=0.01)
+        outline = list(TAIL_SPADE) + [(-x, y) for x, y in reversed(TAIL_SPADE[1:])]
+        spade = self._plate("DragonTailSpade", outline, line[-1] - n * 0.02 - tangent * 0.02, u, tangent, n, 0.04,
+                            self.gold, bevel=0.012)
+        ridge = self._sweep("DragonTailSpadeRidge", [line[-1] - tangent * 0.01 + n * 0.02,
+                                                     line[-1] + tangent * 0.16 + n * 0.026,
+                                                     line[-1] + tangent * 0.32 + n * 0.022],
+                            lambda t: 0.018 * (1 - t) + 0.003, self.gold, depth=0.6, samples=24, ring=12)
+        spade = self._join("DragonTailSpade", [spade, ridge])
         return tail, spade
 
     def tail_paint(self, model):
-        """0...1 per vertex: maroon in the grooves between the tail's rings of scales and towards its root, ruby on the
-        rings, like the wings."""
+        """0...1 per vertex: maroon in the seams between the tail's scales (staggered rows of rounded scales pointing
+        to the tip) and towards its root, ruby on the scales, like the wings."""
         line = self._tail_line
+        tangents, frames = self._tail_frames
+        model = np.asarray(model, dtype=np.float64)
         index = np.array([int(np.argmin(np.sum((line - p) ** 2, axis=1))) for p in model])
         t = index / (len(line) - 1)
-        groove = np.exp(-(np.sin(TAIL_RINGS * math.pi * t) ** 2) / 0.05)
-        return np.clip(0.18 + 0.7 * groove + 0.35 * (1 - t) ** 3, 0, 1)
+        offset = model - line[index]
+        side = np.cross(tangents[index], frames[index])
+        angle = np.arctan2(np.sum(offset * side, axis=1), np.sum(offset * frames[index], axis=1))
+        row = t * TAIL_SCALE_ROWS
+        column = angle / (2 * math.pi) * TAIL_SCALE_COLUMNS + 0.5 * (np.floor(row) % 2)
+        along = row - np.floor(row)
+        across = column - np.floor(column) - 0.5
+        # Each scale's free edge is a curve bowing towards the tip; the seam runs along it.
+        edge = 0.92 - 2.4 * across ** 2
+        seam = np.exp(-((along - edge) ** 2) / 0.006)
+        return np.clip(0.15 + 0.75 * seam + 0.35 * (1 - t) ** 3, 0, 1)
 
     # ---- mantle, collar, cape ------------------------------------------------------------
 
