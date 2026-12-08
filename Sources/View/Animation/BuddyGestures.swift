@@ -49,6 +49,12 @@ struct BuddyEffectKind {
     static let flame = "flame"
     /// Dragon Prince: a puff of dark smoke from its nostrils after breathing fire.
     static let smoke = "smoke"
+    /// An exclamation mark over its head: it found something, it noticed something.
+    static let exclaim = "exclaim"
+    /// A throbbing anger mark over its head: cross.
+    static let anger = "anger"
+    /// A light bulb over its head: an idea.
+    static let idea = "idea"
 
     private init() {}
 }

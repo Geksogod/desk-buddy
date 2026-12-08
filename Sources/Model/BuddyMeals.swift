@@ -172,6 +172,16 @@ final class BuddyMealClock {
         return nil
     }
 
+    /// How hungry it is (0...1): it starts to look forward to a meal half an hour before it is served.
+    func hunger(at date: Date) -> Double {
+        for meal in BuddyMealTime.all {
+            guard let served = _calendar.date(bySettingHour: meal.hour, minute: 0, second: 0, of: date) else { continue }
+            let until = served.timeIntervalSince(date)
+            if until > 0, until < 1800, key(meal, date) != lastEaten { return 1 - until / 1800 }
+        }
+        return 0
+    }
+
     func markEaten(_ meal: BuddyMealTime, at date: Date) {
         lastEaten = key(meal, date)
     }

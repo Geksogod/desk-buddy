@@ -21,11 +21,11 @@ final class BuddyFigure {
     let frame: BuddyAssetManifest.Frame
 
     private let _assets: BuddyAssets
-    private let _materials: BuddyMatcapMaterials
+    private let _factory: BuddyPropFactory
 
     init(assets: BuddyAssets, materials: BuddyMatcapMaterials) {
         _assets = assets
-        _materials = materials
+        _factory = BuddyPropFactory(assets: assets, materials: materials)
         frame = assets.manifest.frame
         node.addChildNode(carrier)
         carrier.addChildNode(ground)
@@ -37,11 +37,7 @@ final class BuddyFigure {
 
     /// A loose prop part (e.g. "sparkle"), as a new node that can be placed anywhere in the scene.
     func makeProp(_ name: String, tint: NSColor? = nil) -> SCNNode {
-        let holder = SCNNode()
-        for part in _assets.manifest.parts where part.anchor == name {
-            holder.addChildNode(SCNNode(geometry: geometry(for: part, tint: tint)))
-        }
-        return holder
+        _factory.prop(name, tint: tint)
     }
 
     // MARK: - Construction
@@ -134,27 +130,8 @@ final class BuddyFigure {
         }
     }
 
-    private func sources(for part: BuddyAssetManifest.Part) -> [SCNGeometrySource] {
-        let count = part.vertexCount
-        return [
-            SCNGeometrySource(data: _assets.bytes(part.positions), semantic: .vertex, vectorCount: count, usesFloatComponents: true,
-                              componentsPerVector: 3, bytesPerComponent: 4, dataOffset: 0, dataStride: 12),
-            SCNGeometrySource(data: _assets.bytes(part.normals), semantic: .normal, vectorCount: count, usesFloatComponents: true,
-                              componentsPerVector: 3, bytesPerComponent: 4, dataOffset: 0, dataStride: 12),
-            SCNGeometrySource(data: _assets.bytes(part.paint), semantic: .color, vectorCount: count, usesFloatComponents: true,
-                              componentsPerVector: 4, bytesPerComponent: 4, dataOffset: 0, dataStride: 16),
-            // SceneKit draws nothing with a texture argument when the mesh has no texture coordinates; these are unused.
-            SCNGeometrySource(data: Data(count: count * 8), semantic: .texcoord, vectorCount: count, usesFloatComponents: true,
-                              componentsPerVector: 2, bytesPerComponent: 4, dataOffset: 0, dataStride: 8),
-        ]
-    }
-
     private func geometry(for part: BuddyAssetManifest.Part, tint: NSColor?) -> SCNGeometry {
-        let element = SCNGeometryElement(data: _assets.bytes(part.triangles), primitiveType: .triangles,
-                                         primitiveCount: part.triangleCount, bytesPerIndex: 4)
-        let geometry = SCNGeometry(sources: sources(for: part), elements: [element])
-        geometry.materials = [_materials.material(for: part.shading, tint: tint)]
-        return geometry
+        _factory.geometry(for: part, tint: tint)
     }
 
     @discardableResult

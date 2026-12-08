@@ -182,6 +182,12 @@ final class BuddyEffects {
             add(kind: cue.kind, prop: "heart", life: 1.4, at: cue.position, velocity: SIMD3(0, 0.75, 0), size: cue.size, spin: 0)
         case BuddyEffectKind.question:
             add(kind: cue.kind, prop: "glyph.question", life: 2.4, at: cue.position, velocity: .zero, size: cue.size, spin: 0)
+        case BuddyEffectKind.exclaim:
+            add(kind: cue.kind, prop: "emote.exclaim", life: 1.6, at: cue.position, velocity: .zero, size: cue.size, spin: 0)
+        case BuddyEffectKind.anger:
+            add(kind: cue.kind, prop: "emote.anger", life: 1.9, at: cue.position, velocity: .zero, size: cue.size, spin: 0)
+        case BuddyEffectKind.idea:
+            add(kind: cue.kind, prop: "emote.idea", life: 2.2, at: cue.position, velocity: SIMD3(0, 0.08, 0), size: cue.size, spin: 0)
         case BuddyEffectKind.sleepy, BuddyEffectKind.sleepyBig:
             let prop = cue.kind == BuddyEffectKind.sleepyBig ? "glyph.Z" : "glyph.z"
             add(kind: cue.kind, prop: prop, life: 2.6, at: cue.position, velocity: .zero, size: cue.size, spin: 0)
@@ -266,6 +272,18 @@ final class BuddyEffects {
         case BuddyEffectKind.question:
             scale = p.size * (p.age / 0.3).overshoot * (1 - p.age.ramp(p.life - 0.3, p.life))
             turn = simd_quatf(angle: 0.15 * sin(p.age * 5), axis: SIMD3(0, 0, 1))
+        case BuddyEffectKind.exclaim:
+            // Pops up with a jump, holds, and shrinks away.
+            p.position.y = p.origin.y + 0.12 * (p.age / 0.35).hump
+            scale = p.size * (p.age / 0.22).overshoot * (1 - p.age.ramp(p.life - 0.25, p.life))
+            turn = simd_quatf(angle: 0.12 * sin(p.age * 9) * (1 - p.age.ramp(0, 0.8)), axis: SIMD3(0, 0, 1))
+        case BuddyEffectKind.anger:
+            // Throbs.
+            scale = p.size * (p.age / 0.2).overshoot * (1 + 0.16 * abs(sin(p.age * 9))) * (1 - p.age.ramp(p.life - 0.3, p.life))
+        case BuddyEffectKind.idea:
+            p.position += p.velocity * dt
+            scale = p.size * (p.age / 0.3).overshoot * (1 - p.age.ramp(p.life - 0.35, p.life))
+            turn = simd_quatf(angle: 0.08 * sin(p.age * 4), axis: SIMD3(0, 0, 1))
         case BuddyEffectKind.sleepy, BuddyEffectKind.sleepyBig:
             p.position = p.origin + SIMD3(0.45 * progress + 0.05 * sin(progress * 7), 0.95 * progress, 0)
             scale = p.size * (0.45 + 0.6 * progress) * (progress / 0.15).smoothStep * ((1 - progress) / 0.25).smoothStep

@@ -1,3 +1,4 @@
+import CoreGraphics
 import Foundation
 
 @MainActor
@@ -18,6 +19,31 @@ protocol BuddySettingsStoring: AnyObject {
     var lastPlace: (x: Double, y: Double)? { get set }
     /// The last meal eaten, as "yyyy-mm-dd meal" (`BuddyMealClock`); nil before the first.
     var lastMeal: String? { get set }
+}
+
+/// What the buddy keeps from one launch to the next: each outfit's finds in its backpack, and the day of the last
+/// evening concert.
+protocol BuddyLifeStoring: AnyObject {
+    /// Trinket ids, oldest first.
+    func finds(skin: String) -> [String]
+    func addFind(_ id: String, skin: String)
+    /// The day ("yyyy-mm-dd") of the last evening concert.
+    var lastConcert: String? { get set }
+}
+
+/// Renders a painting from its plan.
+protocol BuddyPaintingRendering: AnyObject {
+    func image(for plan: BuddyPaintingPlan, size: CGSize) -> CGImage?
+}
+
+/// The buddy's finished paintings, kept as pictures in a folder.
+@MainActor
+protocol BuddyGalleryKeeping: AnyObject {
+    /// Saves a finished painting; the file, or nil when it could not.
+    @discardableResult
+    func save(_ plan: BuddyPaintingPlan) -> URL?
+    var folder: URL { get }
+    var hasPaintings: Bool { get }
 }
 
 @MainActor

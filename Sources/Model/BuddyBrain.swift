@@ -76,8 +76,22 @@ final class BuddyBrain {
     /// The user is dragging the held files away: the arms are empty until the drag ends.
     private var _isHandingOver = false
 
-    init(random: BuddyRandomizing) {
+    /// What it wants, and how it feels about the user.
+    let wants: BuddyWants
+    private let _will: BuddyWill
+    private let _trinkets = BuddyTrinkets()
+    private let _projects = BuddyProjects()
+
+    init(random: BuddyRandomizing, wants: BuddyWants = BuddyWants()) {
         _random = random
+        self.wants = wants
+        _will = BuddyWill(random: random)
+    }
+
+    /// Speeds its life up for a demo: wants build up faster and projects are shorter.
+    var pace: Double {
+        get { wants.pace }
+        set { wants.pace = max(1, newValue) }
     }
 
     var state: String { _state }
@@ -216,11 +230,16 @@ final class BuddyBrain {
     func setMode(_ mode: String) {
         guard mode != _mode else { return }
         let wasAsleep = isAsleep(_mode)
-        if mode != BuddyMode.idle { stopEating() }
+        if mode != BuddyMode.idle {
+            stopEating()
+            if _project != nil { finishProject(done: false) }
+            _sulkUntil = 0
+        }
         _mode = mode
         _walkTarget = nil
         _jumpTarget = nil
         clearPending()
+        endErrand()
         if mode == BuddyMode.asleep, !wasAsleep {
             gesture(BuddyGestureKind.yawn)
             _sleepAt = _clock + 2.3
@@ -252,6 +271,9 @@ final class BuddyBrain {
     func workOut(seconds: Double) {
         guard _mode == BuddyMode.idle else { return }
         stopEating()
+        if _project != nil { finishProject(done: false) }
+        endErrand()
+        _sulkUntil = 0
         _walkTarget = nil
         _idleActivity = BuddyActivity.workout
         _idleUntil = _clock + seconds
@@ -275,8 +297,12 @@ final class BuddyBrain {
         _petDistance = 0
         _petTurns = 0
         _petStart = _clock
+        if hovered, _errand == BuddyIntent.seekUser, _errandPhase == ErrandPhase.waiting {
+            noticed()
+            return
+        }
         if hovered, _state == BuddyMotionState.grounded, !isAsleep(_mode), _clock > _gestureBusyUntil, _random.next() < 0.35 {
-            gesture(BuddyGestureKind.nod)
+            gesture(isSulking ? BuddyGestureKind.huff : BuddyGestureKind.nod)
         }
     }
 
@@ -284,6 +310,19 @@ final class BuddyBrain {
         _clicks = _clicks.filter { _clock - $0 < 0.9 } + [_clock]
         event(BuddyBodyEventKind.boop, amount: 1)
         guard _state == BuddyMotionState.grounded, !isAsleep(_mode), !isEating else { return }
+        if _errand == BuddyIntent.seekUser, _errandPhase == ErrandPhase.waiting || _errandPhase == ErrandPhase.knocking {
+            noticed()
+            return
+        }
+        // Cross, it will not be won over by a poke: it turns its nose up. A pat works better.
+        if wants.grumpy > 0.45 {
+            _clicks.removeAll()
+            wants.soothe(0.04)
+            gesture(BuddyGestureKind.huff)
+            think(BuddyThought.hmph, chance: 0.5)
+            return
+        }
+        wants.soothe(0.05)
         if _clicks.count >= 3 {
             _clicks.removeAll()
             gesture(BuddyGestureKind.celebrate)
@@ -305,7 +344,22 @@ final class BuddyBrain {
         }
     }
 
-    func grab(pointerX: Double, pointerY: Double) {
+    /// Picks it up at the pointer. False when it will not be picked up: cross, it hops out of the way (only once in a
+    /// while, so the next try works).
+    @discardableResult
+    func grab(pointerX: Double, pointerY: Double) -> Bool {
+        if wants.grumpy > 0.4, _state == BuddyMotionState.grounded, !isAsleep(_mode), !isEating, _clock > _dodgeQuietUntil,
+           _random.next() < wants.grumpy * 0.95 {
+            _dodgeQuietUntil = _clock + 10
+            dodge(from: pointerX)
+            return false
+        }
+        if _clock - _lastGrabAt < 25 { wants.provoke(0.08) }
+        if isSulking { wants.provoke(0.1) }
+        _lastGrabAt = _clock
+        _sulkUntil = 0
+        if _project != nil { finishProject(done: false) }
+        if _errand == BuddyIntent.seekUser { endErrand() }
         _grabOffset = (body.x - pointerX, body.y - pointerY)
         _pointerTrail = [(_clock, pointerX, pointerY)]
         _walkTarget = nil
@@ -316,6 +370,25 @@ final class BuddyBrain {
         body.tumble = 0
         body.fallSide = 0
         event(BuddyBodyEventKind.grab, amount: 1)
+        return true
+    }
+
+    private var _lastGrabAt: Double = -100
+    private var _dodgeQuietUntil: Double = 0
+
+    /// Not now: it hops away from the pointer, then turns its nose up.
+    private func dodge(from pointerX: Double) {
+        guard let surface = _surface else { return }
+        let low = surface.minX + margin(), high = surface.maxX - margin()
+        let away: Double = pointerX > body.x ? -1 : 1
+        var x = min(max(body.x + away * _bodyHeight * 1.3, low), high)
+        if abs(x - body.x) < _bodyHeight * 0.5 { x = min(max(body.x - away * _bodyHeight * 1.3, low), high) }
+        _walkTarget = nil
+        _jumpTarget = nil
+        clearPending()
+        crouch(towards: (x, surface.y))
+        think(BuddyThought.nope, force: true)
+        schedule(after: 0.9) { [weak self] in self?.gesture(BuddyGestureKind.huff) }
     }
 
     func release() {
@@ -332,6 +405,8 @@ final class BuddyBrain {
             vx *= limit / speed
             vy *= limit / speed
         }
+        // Flung about, it gets cross.
+        if speed > _bodyHeight * 6 { wants.provoke(0.12 + 0.18 * min(1, speed / (_bodyHeight * 16))) }
         _state = BuddyMotionState.airborne
         body.velocityX = speed < _bodyHeight * 1.6 ? 0 : vx
         body.velocityY = speed < _bodyHeight * 1.6 ? 0 : vy
@@ -355,8 +430,11 @@ final class BuddyBrain {
     @discardableResult
     func eat(_ food: BuddyFood, seconds: Double? = nil) -> Bool {
         guard _state == BuddyMotionState.grounded, _mode == BuddyMode.idle, heldItems.isEmpty, !_isOffered, !_isHandingOver,
-              _walkTarget == nil, _jumpTarget == nil, _pendingWalk == nil, _pendingJump == nil, _clock >= _gestureBusyUntil
+              _walkTarget == nil, _jumpTarget == nil, _pendingWalk == nil, _pendingJump == nil, _clock >= _gestureBusyUntil,
+              _project == nil, _errand == nil, carrying == nil
         else { return false }
+        _sulkUntil = 0
+        wants.setLevel(BuddyNeed.hunger, 0)
         let length = max(8, seconds ?? 60 * (5 + 5 * _random.next()))
         _idleActivity = BuddyActivity.sit
         _idleUntil = _clock + length + 1.5
@@ -406,6 +484,17 @@ final class BuddyBrain {
         let fresh = items.filter { !heldItems.contains($0) }
         guard !fresh.isEmpty else { return }
         stopEating()
+        if _project != nil { finishProject(done: false) }
+        // Its hands are needed: a find it was holding goes straight into its backpack.
+        if let find = carrying {
+            carrying = nil
+            if find != _admiring {
+                _events.append(BuddyBodyEvent(kind: BuddyBodyEventKind.stash, name: find, amount: 0))
+                wants.satisfy(BuddyNeed.hoard, 0.6)
+            }
+            _admiring = nil
+        }
+        if _errand != nil { endErrand() }
         heldItems += fresh
         event(BuddyBodyEventKind.catchItem, amount: Double(fresh.count))
         _decideAt = max(_decideAt, _clock + 3)
@@ -489,10 +578,42 @@ final class BuddyBrain {
         body.holding = _isHandingOver ? 0 : heldItems.count
         body.isOffered = _isOffered
         body.mood = _mood
+        body.carrying = carrying
+        body.isSulking = isSulking
+        body.grumpy = wants.grumpy
         if isEating, _state != BuddyMotionState.grounded || _mode != BuddyMode.idle || _walkTarget != nil || !heldItems.isEmpty {
             stopEating()
         }
+        if _project != nil, _state != BuddyMotionState.grounded || _mode != BuddyMode.idle || _walkTarget != nil || !heldItems.isEmpty {
+            finishProject(done: false)
+        }
+        growWants(dt: dt, input: input)
+        runScheduled()
         thunder()
+    }
+
+    /// Time makes it want things; sitting rests it, running about tires it, the pointer close by keeps it company.
+    private func growWants(dt: Double, input: BuddyInput) {
+        let resting = [BuddyActivity.sit, BuddyActivity.nap, BuddyActivity.deepSleep, BuddyActivity.read].contains(body.activity)
+        let active = [BuddyActivity.walk, BuddyActivity.air, BuddyActivity.float, BuddyActivity.workout].contains(body.activity)
+        wants.grow(dt: dt, energy: _mood.energy, isAway: input.userIdleSeconds > 120, isResting: resting, isActive: active)
+        if _hovered { wants.satisfy(BuddyNeed.company, dt * 0.03) }
+    }
+
+    // MARK: - Later
+
+    private var _scheduled: [(at: Double, action: () -> Void)] = []
+
+    /// Does `action` a moment from now (a find shows in the hand partway through the bend to pick it up).
+    private func schedule(after seconds: Double, _ action: @escaping () -> Void) {
+        _scheduled.append((_clock + seconds, action))
+    }
+
+    private func runScheduled() {
+        guard !_scheduled.isEmpty else { return }
+        let due = _scheduled.filter { $0.at <= _clock }
+        _scheduled.removeAll { $0.at <= _clock }
+        for entry in due { entry.action() }
     }
 
     /// In a thunderstorm a clap now and then makes it jump.
@@ -523,9 +644,15 @@ final class BuddyBrain {
         if _clock >= _goAt, _pendingWalk != nil || _pendingJump != nil {
             let walk = _pendingWalk
             let jump = _pendingJump
+            let landing = _pendingLanding
+            let flies = _pendingFlight
             clearPending()
             if let walk { _walkTarget = walk }
-            if let jump { plan(jumpTo: jump) }
+            if let jump, flies, let landing {
+                takeFlight(to: (landing, jump.y))
+            } else if let jump {
+                plan(jumpTo: jump, landingX: landing)
+            }
             guard _state == BuddyMotionState.grounded else { return }
         }
         if _walkTarget == nil, !_isOffered, !isAsleep(_mode), let comfortable = comfortableX(), abs(comfortable - body.x) > 1 {
@@ -539,7 +666,12 @@ final class BuddyBrain {
         }
         body.facing = 0
         body.activity = groundActivity()
-        if _mode == BuddyMode.idle, _clock >= _decideAt, _clock >= _gestureBusyUntil, !_isOffered, _pendingWalk == nil, _pendingJump == nil {
+        let isFree = !_isOffered && _pendingWalk == nil && _pendingJump == nil
+        if isFree, _project != nil {
+            advanceProject()
+        } else if isFree, _errand != nil, _mode == BuddyMode.idle {
+            if _clock >= _gestureBusyUntil, _clock >= _errandNextAt { continueErrand(input: input) }
+        } else if isFree, _mode == BuddyMode.idle, _clock >= _decideAt, _clock >= _gestureBusyUntil {
             decide(input: input)
         }
         if _idleActivity != BuddyActivity.stand, _clock >= _idleUntil {
@@ -631,43 +763,483 @@ final class BuddyBrain {
         2 - _mood.energy
     }
 
-    /// Every few seconds, an idle buddy picks something to do. Mostly it stays calm.
-    /// Every few seconds, an idle buddy picks something to do. Mostly it stays calm; tired, it roams and jumps less,
-    /// sits more and longer, and yawns and nods off.
+    /// Every few seconds, when it is free to choose, the buddy does what it wants most: a want that has built up wins
+    /// more surely, and small things (a gesture, a few steps, a sit) keep it lively in between. Tired, it roams and
+    /// jumps less, sits more and longer, and yawns and nods off.
     private func decide(input: BuddyInput) {
         let energy = _mood.energy
         _decideAt = _clock + (3 + 6 * _random.next()) * restFactor()
+        if isSulking { return }
         if input.keyIdleSeconds < 1.5, _typingSince > 0, _clock - _typingSince > 20, _random.next() < 0.35 {
             _idleActivity = BuddyActivity.work
             _idleUntil = _clock + 25 + 25 * _random.next()
             return
         }
-        if _idleActivity == BuddyActivity.sit, _random.next() < 0.5 + 0.35 * (1 - energy) { return }
+        // A find in its hand goes into the backpack first.
+        if carrying != nil {
+            startErrand(BuddyIntent.forage, target: nil, phase: ErrandPhase.packing)
+            return
+        }
+        // Sitting comfortably, it stays put a while, unless it really wants something.
+        if _idleActivity == BuddyActivity.sit, wants.strongest.level < 0.65, _random.next() < 0.5 + 0.35 * (1 - energy) { return }
         _idleActivity = BuddyActivity.stand
-        let roll = _random.next()
-        let pointerNear = hypot(input.pointerX - body.x, input.pointerY - body.y) < _bodyHeight * 6
-        let wanders = 0.3 * (0.4 + 0.6 * energy)
-        let jumps = wanders + 0.22 * energy * energy
-        let sits = jumps + 0.1 + 0.3 * (1 - energy)
-        let approaches = sits + 0.04
-        let gestures = approaches + 0.24
-        if isRoaming, roll < wanders {
+        let intent = _will.choose(wants, in: situation(input))
+        lastIntent = intent
+        act(intent, input: input)
+    }
+
+    /// What it chose last, for the debug trace.
+    private(set) var lastIntent = ""
+
+    private func situation(_ input: BuddyInput) -> BuddySituation {
+        var situation = BuddySituation()
+        situation.energy = _mood.energy
+        situation.canRoam = isRoaming
+        situation.hasCollection = !collection.isEmpty
+        situation.isUserAround = input.userIdleSeconds < 90
+        situation.hasRoom = roomForProject() != nil
+        situation.handsFull = !heldItems.isEmpty || carrying != nil
+        return situation
+    }
+
+    private func act(_ intent: String, input: BuddyInput) {
+        switch intent {
+        case BuddyIntent.wander:
             wander()
-        } else if isRoaming, roll < jumps {
-            jumpSomewhere()
-        } else if roll < sits {
+            wants.satisfy(BuddyNeed.explore, 0.08)
+        case BuddyIntent.travel:
+            jumpSomewhere(eager: wants.level(BuddyNeed.explore) > 0.6)
+        case BuddyIntent.sit:
             _idleActivity = BuddyActivity.sit
             _idleUntil = _clock + (10 + 18 * _random.next()) * restFactor()
-        } else if roll < approaches, isRoaming, pointerNear, _clock - _pointerMovedAt > 2 {
-            approach(x: input.pointerX)
-        } else if roll < gestures {
-            let choices = idleGestures()
-            var index = Int(_random.next() * Double(choices.count)) % choices.count
-            // Never the same thing twice in a row.
-            if choices[index] == _lastIdleGesture, choices.count > 1 { index = (index + 1) % choices.count }
-            _lastIdleGesture = choices[index]
-            gesture(choices[index])
+        case BuddyIntent.play:
+            gesture(pick(playGestures()))
+            wants.satisfy(BuddyNeed.play, 0.35)
+        case BuddyIntent.seekUser:
+            startSeeking(input)
+        case BuddyIntent.forage:
+            startForage()
+        case BuddyIntent.project:
+            chooseProject()
+        case BuddyIntent.rummage:
+            rummage()
+        case BuddyIntent.sulk:
+            startSulk()
+        case BuddyIntent.hungry:
+            guard _clock - _lastHungryAt > 90 else { return linger(input) }
+            _lastHungryAt = _clock
+            gesture(BuddyGestureKind.hungry)
+            think(BuddyThought.hungry, chance: 0.5)
+        default:
+            linger(input)
         }
+    }
+
+    private var _lastHungryAt: Double = -1000
+
+    /// Nothing much: a little gesture now and then; fond of the user, it may come a little closer to the pointer.
+    private func linger(_ input: BuddyInput) {
+        let pointerNear = hypot(input.pointerX - body.x, input.pointerY - body.y) < _bodyHeight * 6
+        if isRoaming, pointerNear, _clock - _pointerMovedAt > 2, _random.next() < 0.08 + 0.3 * wants.fondness {
+            approach(x: input.pointerX)
+            return
+        }
+        // Now and then it looks through its backpack.
+        if !collection.isEmpty, carrying == nil, _random.next() < 0.06 { return rummage() }
+        guard _random.next() < 0.6 else { return }
+        gesture(pick(idleGestures()))
+    }
+
+    /// One of `choices`, never the same as last time.
+    private func pick(_ choices: [String]) -> String {
+        var index = Int(_random.next() * Double(choices.count)) % choices.count
+        if choices[index] == _lastIdleGesture, choices.count > 1 { index = (index + 1) % choices.count }
+        _lastIdleGesture = choices[index]
+        return choices[index]
+    }
+
+    /// Big playful things, its outfit's own tricks among them.
+    private func playGestures() -> [String] {
+        var choices = [BuddyGestureKind.dance, BuddyGestureKind.bounce, BuddyGestureKind.clap, BuddyGestureKind.dance]
+        if skin == BuddySkin.forestFairy { choices += [BuddyGestureKind.flutter, BuddyGestureKind.fairyDust, BuddyGestureKind.butterfly] }
+        if skin == BuddySkin.bellplume { choices += [BuddyGestureKind.idolDance, BuddyGestureKind.tailTwirl, BuddyGestureKind.ringBells] }
+        if skin == BuddySkin.dragonPrince { choices += [BuddyGestureKind.wingFlare, BuddyGestureKind.fireBreath, BuddyGestureKind.hoardCount] }
+        return choices
+    }
+
+    // MARK: - Errands: things that take several steps
+
+    private struct ErrandPhase {
+        static let going = "going"
+        static let searching = "searching"
+        static let packing = "packing"
+        static let packed = "packed"
+        static let knocking = "knocking"
+        static let waiting = "waiting"
+
+        private init() {}
+    }
+
+    /// What it set out to do (`BuddyIntent`), and how far it got.
+    private var _errand: String?
+    private var _errandPhase = ""
+    private var _errandTarget: (owner: Int, x: Double)?
+    private var _errandProject: String?
+    private var _errandNextAt: Double = 0
+    private var _errandUntil: Double = 0
+    private var _errandWaitUntil: Double = 0
+    private var _travelTries = 0
+
+    private func startErrand(_ errand: String, target: (owner: Int, x: Double)?, phase: String = ErrandPhase.going) {
+        _errand = errand
+        _errandPhase = phase
+        _errandTarget = target
+        _errandProject = nil
+        _errandUntil = _clock + 150
+        _errandNextAt = _clock + 0.3
+        _travelTries = 0
+    }
+
+    private func endErrand() {
+        guard _errand != nil else { return }
+        _errand = nil
+        _errandPhase = ""
+        _errandTarget = nil
+        _errandProject = nil
+        _decideAt = max(_decideAt, _clock + 2 + 3 * _random.next())
+    }
+
+    private func continueErrand(input: BuddyInput) {
+        guard let errand = _errand else { return }
+        _errandNextAt = _clock + 0.35
+        if _clock > _errandUntil {
+            // Taking far too long (the world keeps changing under it): it gives up.
+            endErrand()
+            return
+        }
+        switch errand {
+        case BuddyIntent.forage: continueForage()
+        case BuddyIntent.seekUser: continueSeeking()
+        case BuddyIntent.project: continueProjectErrand()
+        default: endErrand()
+        }
+    }
+
+    /// Heads for the errand's target: walks there on the same surface, jumps or flies otherwise. True once it is there
+    /// (or it could not get there after a few tries, and does it where it is).
+    private func reachTarget() -> Bool {
+        guard let target = _errandTarget, let surface = _surface else { return true }
+        let pieces = _world.surfaces.filter { $0.owner == target.owner }
+        guard let piece = pieces.min(by: { gap(target.x, $0) < gap(target.x, $1) }) else { return true }
+        let inset = min(margin(), (piece.maxX - piece.minX) / 2)
+        let x = min(max(target.x, piece.minX + inset), piece.maxX - inset)
+        if surface.owner == piece.owner, piece.contains(x: body.x) {
+            if abs(x - body.x) < _bodyHeight * 0.3 { return true }
+            _travelTries += 1
+            if _travelTries > 6 { return true }
+            _pendingWalk = x
+            _goAt = _clock + 0.2
+            return false
+        }
+        _travelTries += 1
+        if _travelTries > 4 { return true }
+        _pendingJump = piece
+        _pendingLanding = x
+        glance(at: (x, piece.y + _bodyHeight * 0.5), hold: 0.7)
+        return false
+    }
+
+    private func gap(_ x: Double, _ surface: BuddySurface) -> Double {
+        max(0, max(surface.minX - x, x - surface.maxX))
+    }
+
+    // MARK: Finding things for the collection
+
+    /// Off to find something: up on a window, or along the floor a way.
+    private func startForage() {
+        guard let surface = _surface else { return }
+        let options = _world.surfaces.filter { $0.maxX - $0.minX > margin() * 3 && $0.owner != surface.owner }
+        let near = options.filter { distance(to: $0) < _bodyHeight * 9 }
+        let pool = !near.isEmpty && _random.next() < 0.75 ? near : options
+        let target: (owner: Int, x: Double)
+        if !pool.isEmpty, _random.next() < 0.75 {
+            let place = pool[Int(_random.next() * Double(pool.count)) % pool.count]
+            target = (place.owner, place.minX + (place.maxX - place.minX) * (0.2 + 0.6 * _random.next()))
+        } else {
+            let low = surface.minX + margin(), high = surface.maxX - margin()
+            let away: Double = body.x - low > high - body.x ? -1 : 1
+            target = (surface.owner, min(max(body.x + away * _bodyHeight * (3 + 4 * _random.next()), low), high))
+        }
+        startErrand(BuddyIntent.forage, target: target)
+        // Something caught its eye over there: it looks, then goes.
+        _errandNextAt = _clock + 0.8
+        think(BuddyThought.curious, chance: 0.2)
+    }
+
+    private func continueForage() {
+        switch _errandPhase {
+        case ErrandPhase.going:
+            guard reachTarget() else { return }
+            _errandPhase = ErrandPhase.searching
+            gesture(BuddyGestureKind.lookAround)
+        case ErrandPhase.searching:
+            guard let find = _trinkets.pick(skin: skin, roll: _random.next()) else { return endErrand() }
+            gesture(BuddyGestureKind.pickUp)
+            schedule(after: 0.95) { [weak self] in self?.pickedUp(find.id) }
+            _errandPhase = ErrandPhase.packing
+            _errandNextAt = _clock + 3
+        case ErrandPhase.packing:
+            // Into the backpack with it.
+            guard carrying != nil else { return endErrand() }
+            _errandPhase = ErrandPhase.packed
+            gesture(BuddyGestureKind.pack)
+            schedule(after: 1.5) { [weak self] in self?.stashFind() }
+        default:
+            endErrand()
+        }
+    }
+
+    private func pickedUp(_ find: String) {
+        carrying = find
+        _events.append(BuddyBodyEvent(kind: BuddyBodyEventKind.found, name: find, amount: 0))
+        wants.satisfy(BuddyNeed.hoard, 0.3)
+    }
+
+    /// The find goes into the backpack, for good.
+    private func stashFind() {
+        guard let find = carrying else { return }
+        carrying = nil
+        // One it took out to admire just goes back.
+        if find == _admiring {
+            _admiring = nil
+            return
+        }
+        _events.append(BuddyBodyEvent(kind: BuddyBodyEventKind.stash, name: find, amount: 1))
+        wants.satisfy(BuddyNeed.hoard, 0.7)
+    }
+
+    /// The find in its hand; nil when its hand is empty.
+    private(set) var carrying: String?
+
+    /// What is in its backpack (trinket ids), so it can take one out to admire it.
+    var collection: [String] = []
+
+    /// Looks through its backpack: takes out one of its finds, holds it up to admire it, and puts it back.
+    private func rummage() {
+        guard !collection.isEmpty, carrying == nil else { return }
+        let find = collection[Int(_random.next() * Double(collection.count)) % collection.count]
+        gesture(BuddyGestureKind.rummage)
+        schedule(after: 1.45) { [weak self] in
+            guard let self, self.carrying == nil else { return }
+            self._admiring = find
+            self.carrying = find
+        }
+        schedule(after: 3.05) { [weak self] in
+            guard let self, let admired = self._admiring, self.carrying == admired else { return }
+            self.carrying = nil
+            self._admiring = nil
+        }
+        wants.satisfy(BuddyNeed.hoard, 0.1)
+        wants.satisfy(BuddyNeed.play, 0.1)
+    }
+
+    /// The find taken out of the backpack to admire, which goes back in (not a new find to pack).
+    private var _admiring: String?
+
+    // MARK: Coming to the user
+
+    /// Has seen you, and wants you: looks over with its head tilted, then comes to the pointer.
+    private func startSeeking(_ input: BuddyInput) {
+        let side: Double = input.pointerX > body.x ? -1 : 1
+        if isRoaming, let below = surfaceBelow(x: input.pointerX, y: input.pointerY + 1) {
+            startErrand(BuddyIntent.seekUser, target: (below.owner, input.pointerX + side * _bodyHeight * 0.75))
+        } else {
+            startErrand(BuddyIntent.seekUser, target: nil)
+        }
+        _lookOverride = (input.pointerX, input.pointerY, _clock + 1.6)
+        gesture(BuddyGestureKind.tilt)
+        _errandNextAt = _clock + 1.5
+    }
+
+    private func continueSeeking() {
+        switch _errandPhase {
+        case ErrandPhase.going:
+            guard reachTarget() else { return }
+            _errandPhase = ErrandPhase.knocking
+            gesture(BuddyGestureKind.knock)
+            think(BuddyThought.lonely, chance: 0.5)
+        case ErrandPhase.knocking:
+            _errandPhase = ErrandPhase.waiting
+            _errandWaitUntil = _clock + 7 + 4 * _random.next()
+        case ErrandPhase.waiting:
+            guard _clock >= _errandWaitUntil else { return }
+            // Not noticed: a little sigh, and it gets on with its day.
+            wants.satisfy(BuddyNeed.company, 0.45)
+            gesture(BuddyGestureKind.sigh)
+            think(BuddyThought.ignored, chance: 0.35)
+            endErrand()
+        default:
+            endErrand()
+        }
+    }
+
+    /// You noticed it: delighted.
+    private func noticed() {
+        endErrand()
+        wants.soothe(0.45)
+        gesture(BuddyGestureKind.bounce)
+        _decideAt = _clock + 4
+    }
+
+    /// Coming to you, waiting for you to notice: it looks straight at you.
+    private var isWaitingForUser: Bool {
+        _errand == BuddyIntent.seekUser && (_errandPhase == ErrandPhase.knocking || _errandPhase == ErrandPhase.waiting)
+    }
+
+    // MARK: Sulking
+
+    var isSulking: Bool { _clock < _sulkUntil }
+    private var _sulkUntil: Double = 0
+
+    /// Cross with you: turns its back, arms folded, for a while. A pat makes it up.
+    private func startSulk() {
+        _sulkUntil = _clock + 14 + 16 * _random.next()
+        _idleActivity = _random.next() < 0.6 ? BuddyActivity.sit : BuddyActivity.stand
+        _idleUntil = _sulkUntil
+        _decideAt = _sulkUntil + 1
+        gesture(BuddyGestureKind.huff)
+        think(BuddyThought.hmph, chance: 0.6)
+    }
+
+    // MARK: - Projects
+
+    private var _project: String?
+    private var _projectUntil: Double = 0
+    private var _routine: [String] = []
+    private var _routineIndex = 0
+
+    /// The project it is busy with, if any.
+    var project: String? { _project }
+
+    /// An idea: it thinks a moment, goes where there is room for the project, and starts.
+    private func chooseProject() {
+        let choices = _projects.choices(skin: skin, energy: _mood.energy, hasRoom: roomForProject() != nil)
+        guard !choices.isEmpty else { return }
+        let project = choices[Int(_random.next() * Double(choices.count)) % choices.count]
+        planProject(project)
+        gesture(BuddyGestureKind.think)
+        think(BuddyThought.idea, force: true)
+        _errandNextAt = _clock + 2.4
+    }
+
+    private func planProject(_ project: String) {
+        if _projects.needsRoom(project), let surface = _surface, let x = roomForProject() {
+            startErrand(BuddyIntent.project, target: (surface.owner, x))
+        } else {
+            startErrand(BuddyIntent.project, target: nil)
+        }
+        _errandProject = project
+    }
+
+    private func continueProjectErrand() {
+        guard reachTarget(), let project = _errandProject else { return }
+        endErrand()
+        startProject(project)
+    }
+
+    /// Something the user's clock asks for (Bellplume's evening concert): it puts it on where it is. False when it is
+    /// busy: try again a little later.
+    @discardableResult
+    func perform(_ project: String) -> Bool {
+        guard _state == BuddyMotionState.grounded, _mode == BuddyMode.idle, _project == nil, _errand == nil, carrying == nil,
+              heldItems.isEmpty, !isEating, !_isOffered, _clock >= _gestureBusyUntil else { return false }
+        _sulkUntil = 0
+        planProject(project)
+        return true
+    }
+
+    /// Where on this surface it can stand with room for an easel or a tower on its right (screen left); nil when the
+    /// surface is too short.
+    private func roomForProject() -> Double? {
+        guard let surface = _surface else { return nil }
+        var low = surface.minX + _bodyHeight * 0.85
+        let high = surface.maxX - _bodyHeight * 0.45
+        if surface.owner != -1, !surface.isFloor { low = max(low, surface.minX + _bodyHeight * 0.85) }
+        guard high > low else { return nil }
+        return min(max(body.x, low), high)
+    }
+
+    private func startProject(_ project: String) {
+        let length = max(_projects.shortest(project), _projects.length(of: project, roll: _random.next()) / pace)
+        _project = project
+        _projectUntil = _clock + length
+        _routine = _projects.routine(of: project) ?? []
+        _routineIndex = 0
+        if let activity = _projects.activity(of: project) {
+            _idleActivity = activity
+            _idleUntil = _projectUntil + 0.5
+        } else {
+            _idleActivity = BuddyActivity.stand
+        }
+        _decideAt = max(_decideAt, _projectUntil + 2)
+        _events.append(BuddyBodyEvent(kind: BuddyBodyEventKind.project, name: project, amount: length))
+    }
+
+    private func advanceProject() {
+        guard _project != nil else { return }
+        if !_routine.isEmpty {
+            guard _clock >= _gestureBusyUntil + 0.6 else { return }
+            if _clock >= _projectUntil { return finishProject(done: true) }
+            let next = _routine[_routineIndex % _routine.count]
+            _routineIndex += 1
+            if next == BuddyGestureKind.rummage, !collection.isEmpty { return rummage() }
+            gesture(next == BuddyGestureKind.rummage ? BuddyGestureKind.hoardCount : next)
+            return
+        }
+        if _clock >= _projectUntil { finishProject(done: true) }
+    }
+
+    private func finishProject(done: Bool) {
+        guard let project = _project else { return }
+        _project = nil
+        _routine = []
+        _events.append(BuddyBodyEvent(kind: BuddyBodyEventKind.projectEnded, name: project, amount: done ? 1 : 0))
+        if [BuddyActivity.paint, BuddyActivity.build, BuddyActivity.read].contains(_idleActivity) {
+            _idleActivity = BuddyActivity.stand
+            _idleUntil = _clock
+        }
+        guard done else {
+            _decideAt = min(_decideAt, _clock + 3)
+            return
+        }
+        wants.satisfy(BuddyNeed.make, 0.85)
+        if [BuddyProject.tower, BuddyProject.rehearse, BuddyProject.concert].contains(project) { wants.satisfy(BuddyNeed.play, 0.5) }
+        if project == BuddyProject.read { wants.satisfy(BuddyNeed.rest, 0.5) }
+        _decideAt = _clock + 3 + 3 * _random.next()
+        switch project {
+        case BuddyProject.paint: gesture(BuddyGestureKind.celebrate)
+        case BuddyProject.read: gesture(BuddyGestureKind.stretch)
+        case BuddyProject.tower: gesture(BuddyGestureKind.giggle)
+        default: break
+        }
+    }
+
+    // MARK: - Saying things
+
+    private var _lastThoughtAt: Double = -1000
+
+    /// Says something now and then: at most one remark in a while, and only by `chance`. `force` always says it.
+    private func think(_ thought: String, chance: Double = 1, force: Bool = false) {
+        guard force || _clock - _lastThoughtAt > 40, _random.next() < chance else { return }
+        _lastThoughtAt = _clock
+        _events.append(BuddyBodyEvent(kind: BuddyBodyEventKind.thought, name: thought, amount: 0))
+    }
+
+    /// For the debug trace: what it wants and is up to.
+    var debugMind: String {
+        let levels = BuddyNeed.all.map { String(format: "%@ %.2f", String($0.prefix(4)), wants.level($0)) }.joined(separator: " ")
+        return String(format: "%@ grumpy %.2f fond %.2f | %@ %@ %@ %@", levels, wants.grumpy, wants.fondness, lastIntent,
+                      _errand ?? "-", _errandPhase, _project ?? "-")
     }
 
     /// Little things to do while idle, by mood: sleepy ones when tired, stretches in the morning, fanning in the heat,
@@ -718,20 +1290,33 @@ final class BuddyBrain {
         var distance = (_bodyHeight * 0.9 + _bodyHeight * 3.5 * _random.next()) * (_random.next() < 0.5 ? -1 : 1)
         if body.x + distance < low || body.x + distance > high { distance = -distance }
         let target = min(max(body.x + distance, low), high)
-        _pendingWalk = target
+        // With real wings it often flits over instead of walking.
+        if BuddySkin.hasWings(skin), abs(target - body.x) > _bodyHeight * 1.5, _random.next() < 0.6 {
+            _pendingJump = surface
+            _pendingLanding = target
+            _pendingFlight = true
+        } else {
+            _pendingWalk = target
+        }
         glance(at: (target + (target > body.x ? 1 : -1) * _bodyHeight, body.y + _bodyHeight * 0.4))
     }
 
     /// It looks where it is about to go, and goes a moment later: a mind deciding, not a machine.
-    private func glance(at point: (x: Double, y: Double)) {
-        _lookOverride = (point.x, point.y, _clock + 0.9)
-        _goAt = _clock + 0.45
+    private func glance(at point: (x: Double, y: Double), hold: Double = 0.45) {
+        _lookOverride = (point.x, point.y, _clock + max(0.9, hold + 0.5))
+        _goAt = _clock + hold
     }
 
     private func clearPending() {
         _pendingWalk = nil
         _pendingJump = nil
+        _pendingLanding = nil
+        _pendingFlight = false
     }
+
+    private var _pendingFlight = false
+
+    private var _pendingLanding: Double?
 
     private func approach(x: Double) {
         guard let surface = _surface else { return }
@@ -743,7 +1328,7 @@ final class BuddyBrain {
 
     /// Picks another place to be and goes there: up onto a window, down to the floor, over to the other screen.
     /// Window tops are the most interesting; the floor is home.
-    private func jumpSomewhere() {
+    private func jumpSomewhere(eager: Bool = false) {
         let options = _world.surfaces.filter { surface in
             guard surface.maxX - surface.minX > margin() * 2.5 else { return false }
             if let current = _surface, current.owner == surface.owner, abs(current.y - surface.y) < 1 { return false }
@@ -760,7 +1345,9 @@ final class BuddyBrain {
         let pool = !windows.isEmpty && _random.next() < 0.7 ? windows : reachable
         let destination = pool[Int(_random.next() * Double(pool.count)) % pool.count]
         _pendingJump = destination
-        glance(at: (min(max(body.x, destination.minX), destination.maxX), destination.y + _bodyHeight * 0.5))
+        // Itching to go, it gazes over there a good while first.
+        glance(at: (min(max(body.x, destination.minX), destination.maxX), destination.y + _bodyHeight * 0.5), hold: eager ? 1.4 : 0.45)
+        if eager { think(BuddyThought.curious, chance: 0.3) }
     }
 
     private func distance(to surface: BuddySurface) -> Double {
@@ -769,10 +1356,10 @@ final class BuddyBrain {
     }
 
     /// Jumps when the place is close, walks closer first when it is level but far, and flies when it is high or far away.
-    private func plan(jumpTo surface: BuddySurface) {
+    private func plan(jumpTo surface: BuddySurface, landingX: Double? = nil) {
         let low = surface.minX + min(margin(), (surface.maxX - surface.minX) / 2)
         let high = surface.maxX - min(margin(), (surface.maxX - surface.minX) / 2)
-        let landing = min(max(body.x + (_random.next() - 0.5) * _bodyHeight * 3, low), high)
+        let landing = min(max(landingX ?? body.x + (_random.next() - 0.5) * _bodyHeight * 3, low), high)
         let reach = _bodyHeight * 3.5
         let dx = landing - body.x
         let rise = surface.y - body.y
@@ -980,6 +1567,7 @@ final class BuddyBrain {
     private var _fallLength: Double = 0
 
     private func knockOver(roll: Double) {
+        if body.airMood == BuddyAirMood.thrown { wants.provoke(0.1) }
         body.tumble = roll
         body.fallSide = abs(roll) > _feetReach ? (roll > 0 ? 1 : -1) : 0
         // It skids a little along the ground, not across the screen.
@@ -1008,7 +1596,14 @@ final class BuddyBrain {
         _surface = surface
         _windowTopKnown = false
         _state = BuddyMotionState.grounded
+        // Somewhere new: that is what it was itching for.
+        if surface.owner != _lastSurfaceOwner {
+            _lastSurfaceOwner = surface.owner
+            wants.satisfy(BuddyNeed.explore, 0.55)
+        }
     }
+
+    private var _lastSurfaceOwner: Int?
 
     private func landingSurface(fromY: Double, toY: Double, x: Double) -> BuddySurface? {
         _world.surfaces
@@ -1090,12 +1685,21 @@ final class BuddyBrain {
             _affectionUntil = _clock + 3.5
             _petDistance = 0
             _petTurns = 0
+            let wasCross = wants.grumpy > 0.35 || isSulking
+            wants.soothe(0.4)
+            if wasCross, wants.grumpy < 0.35 {
+                // All is forgiven.
+                _sulkUntil = 0
+                think(BuddyThought.forgiven, force: true)
+            }
+            if _errand == BuddyIntent.seekUser { noticed() }
             if !isAsleep(_mode) { gesture(BuddyGestureKind.petted) }
         }
     }
 
     private func lookTarget(_ input: BuddyInput) -> (x: Double, y: Double)? {
-        if isAsleep(_mode) { return nil }
+        // Asleep, sulking, or knocking and waiting for you: it looks out of the screen, at you, or nowhere at all.
+        if isAsleep(_mode) || isSulking || isWaitingForUser { return nil }
         if let override = _lookOverride {
             if _clock < override.until { return (override.x, override.y) }
             _lookOverride = nil
@@ -1127,6 +1731,8 @@ final class BuddyBrain {
         BuddyGestureKind.sing: 5.3, BuddyGestureKind.tailTwirl: 3.5,
         BuddyGestureKind.planScroll: 6.4, BuddyGestureKind.hoardCount: 6.0, BuddyGestureKind.coffeeBreak: 7.2,
         BuddyGestureKind.wingFlare: 4.2, BuddyGestureKind.fireBreath: 4.6,
+        BuddyGestureKind.knock: 3.0, BuddyGestureKind.huff: 2.3, BuddyGestureKind.pickUp: 2.6, BuddyGestureKind.pack: 3.2,
+        BuddyGestureKind.rummage: 4.4, BuddyGestureKind.sigh: 2.2, BuddyGestureKind.hungry: 2.8,
     ]
 
     private func event(_ kind: String, amount: Double) {

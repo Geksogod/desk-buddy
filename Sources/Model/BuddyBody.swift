@@ -21,6 +21,12 @@ struct BuddyActivity {
     static let fallen = "fallen"
     /// Flying on its little ear-wings, to places too high or too far to jump to.
     static let float = "float"
+    /// A project: painting at its easel, brush in one hand and palette in the other.
+    static let paint = "paint"
+    /// A project: stacking a tower of blocks beside it.
+    static let build = "build"
+    /// A project: sitting with a book, turning the pages.
+    static let read = "read"
 
     private init() {}
 }
@@ -108,6 +114,20 @@ struct BuddyGestureKind {
     static let wingFlare = "wingFlare"
     /// Dragon Prince: glares, draws a huge breath and roars a long blast of fire off to one side, then huffs smoke.
     static let fireBreath = "fireBreath"
+    /// Wants you: taps on the inside of the screen, as if on a window, and leans in.
+    static let knock = "knock"
+    /// Cross: folds its arms, turns its head away with its chin up. Hmph.
+    static let huff = "huff"
+    /// Bends down and picks something up off the ground, then holds it up to look at it.
+    static let pickUp = "pickUp"
+    /// Takes out its backpack, opens it, puts what it holds inside, gives it a pat and puts it away again.
+    static let pack = "pack"
+    /// Takes out its backpack, picks out one of its finds to admire, puts it back and puts the backpack away.
+    static let rummage = "rummage"
+    /// A sigh: the shoulders drop and the head hangs for a moment.
+    static let sigh = "sigh"
+    /// Hungry: rubs its tummy and looks around for something to eat.
+    static let hungry = "hungry"
     /// Meal time: eats something held up to its mouth in both hands, bite by bite (`BuddyEatStyle.nibble`).
     static let eatNibble = "eatNibble"
     /// Meal time: blows on a cup of soup and sips it (`BuddyEatStyle.sip`).
@@ -143,6 +163,16 @@ struct BuddyBodyEventKind {
     /// Meal time: `name` is the id of the food (`BuddyFood`) it is about to eat; the eating gesture follows, its
     /// `amount` the meal's length in seconds. An empty `name`: it stopped eating before the end.
     static let meal = "meal"
+    /// Something it says for a moment (`name` is a `BuddyThought`).
+    static let thought = "thought"
+    /// It picked up a find (`name` is the trinket id): it shows in its hand.
+    static let found = "found"
+    /// It put its find in its backpack (`name` is the trinket id).
+    static let stash = "stash"
+    /// It started a project (`name` is a `BuddyProject`, `amount` its length in seconds).
+    static let project = "project"
+    /// It finished the project (`name`); `amount` 1 done, 0 given up halfway.
+    static let projectEnded = "projectEnded"
 
     private init() {}
 }
@@ -192,4 +222,11 @@ struct BuddyBody {
     var isOffered = false
     /// How lively it feels (time of day, weather), and the weather it knows about.
     var mood = BuddyMood()
+    /// The find in its hand (a trinket id): just picked up, or taken out of the backpack to admire; nil when its hand is
+    /// empty.
+    var carrying: String?
+    /// Cross with the user: turns its back, arms folded, and peeks back now and then.
+    var isSulking = false
+    /// 0 fine, 1 very cross: shows in the face.
+    var grumpy: Double = 0
 }

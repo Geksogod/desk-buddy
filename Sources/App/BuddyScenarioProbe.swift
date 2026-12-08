@@ -24,6 +24,8 @@ final class BuddyScenarioProbe {
     }
 
     private var _size = CGSize(width: 480, height: 480)
+    /// The outfit the scene is shown in.
+    private var _skin = BuddySkin.classic
 
     func run(directory: String, scene: String, environment: [String: String]) {
         guard let resources = Bundle.main.resourceURL?.appendingPathComponent("Buddy"),
@@ -32,6 +34,10 @@ final class BuddyScenarioProbe {
             return
         }
         let materials = BuddyMatcapMaterials(assets: assets)
+        if scene == "paintings" {
+            runPaintings(directory: directory)
+            return
+        }
         let figure = BuddyFigure(assets: assets, materials: materials)
         let stage = BuddyFigureStage(figure: figure)
         let heldItem = BuddyHeldItem(parent: figure.node)
@@ -43,11 +49,13 @@ final class BuddyScenarioProbe {
         RunLoop.main.run(until: Date().addingTimeInterval(1.5))
         let effects = BuddyEffects(figure: figure, parent: stage.scene.rootNode)
         let kinematics = BuddyKinematics(torsoPivot: figure.pivots["torso"] ?? .zero, headPivot: figure.pivots["head"] ?? .zero)
+        let props = BuddyProjectProps(figure: figure, painter: BuddyCanvasPainter())
         let poser = BuddyPoser(rig: rig, effects: effects, kinematics: kinematics, gestures: BuddyGestureLibrary().gestures(),
-                               onAffection: { materials.setBlush($0) })
+                               props: props, onAffection: { materials.setBlush($0) })
         let skin = ["fairy": BuddySkin.forestFairy, "bellplume": BuddySkin.bellplume, "dragon": BuddySkin.dragonPrince][scene]
             ?? environment["DB_SKIN"] ?? BuddySkin.classic
-        poser.setSkin(BuddySkin.all.contains(skin) ? skin : BuddySkin.classic, animated: false)
+        _skin = BuddySkin.all.contains(skin) ? skin : BuddySkin.classic
+        poser.setSkin(_skin, animated: false)
         let renderer = SCNRenderer(device: MTLCreateSystemDefaultDevice(), options: nil)
         renderer.scene = stage.scene
         renderer.pointOfView = stage.camera
@@ -83,12 +91,50 @@ final class BuddyScenarioProbe {
                 if local >= nextShot {
                     nextShot += interval
                     save(renderer, time: time, to: String(format: "%@/%03d-%@.png", directory, shot, step.label))
+                    if environment["DB_PROBE_POINTS"] != nil { printPoints(figure, label: String(format: "%03d-%@", shot, step.label)) }
                     shot += 1
                 }
             }
         }
         let seconds = Date().timeIntervalSince(started)
         print("posed \(frames) frames, saved \(shot) shots in \(String(format: "%.1f", seconds)) s")
+    }
+
+    /// Paintings of every motif, light and weather, as the gallery keeps them.
+    private func runPaintings(directory: String) {
+        let painter = BuddyCanvasPainter()
+        let planner = BuddyPaintingPlanner(random: SystemRandom())
+        try? FileManager.default.createDirectory(atPath: directory, withIntermediateDirectories: true)
+        // Paintings of every motif, light and weather.
+        for (index, (skin, hour, sky)) in [(BuddySkin.classic, 8, BuddySky.clear), (BuddySkin.forestFairy, 13, BuddySky.clear),
+                                           (BuddySkin.bellplume, 21, BuddySky.clear), (BuddySkin.dragonPrince, 18, BuddySky.clear),
+                                           (BuddySkin.classic, 14, BuddySky.rain), (BuddySkin.forestFairy, 22, BuddySky.snow)].enumerated() {
+            let plan = planner.plan(skin: skin, hour: hour, sky: sky)
+            guard let image = painter.image(for: plan, size: CGSize(width: 760, height: 600)) else { continue }
+            let bitmap = NSBitmapImageRep(cgImage: image)
+            if let png = bitmap.representation(using: .png, properties: [:]) {
+                try? png.write(to: URL(fileURLWithPath: String(format: "%@/painting-%d-%@.png", directory, index, plan.title)))
+            }
+        }
+        print("saved the paintings")
+    }
+
+    /// For checking what is in front of what: the hands and the middle of the head in the figure's space, and how
+    /// near each is to the camera (larger is nearer; the camera looks down by the frame's tilt).
+    private func printPoints(_ figure: BuddyFigure, label: String) {
+        let tilt = figure.frame.tiltDegrees * .pi / 180
+        func near(_ p: SIMD3<Float>) -> Float { p.z * cos(tilt) + p.y * sin(tilt) }
+        var parts: [String] = [label]
+        for name in ["handRight", "handLeft"] {
+            guard let node = figure.anchors[name] else { continue }
+            let p = node.simdConvertPosition(.zero, to: figure.node)
+            parts.append(String(format: "%@ (%.2f %.2f %.2f) near %.2f", name, p.x, p.y, p.z, near(p)))
+        }
+        if let head = figure.bones["head"] {
+            let p = head.simdConvertPosition(SIMD3(0, 0.55, 0), to: figure.node)
+            parts.append(String(format: "head (%.2f %.2f %.2f) near %.2f", p.x, p.y, p.z, near(p)))
+        }
+        print(parts.joined(separator: " | "))
     }
 
     private func save(_ renderer: SCNRenderer, time: Double, to path: String) {
@@ -433,6 +479,65 @@ final class BuddyScenarioProbe {
                 steps.append(Step(label: id, duration: 45.6, shots: 15, setup: sit, events: events))
             }
             return steps
+        case "life":
+            // Its own life: the new gestures, a find carried home, sulking, and each project from start to finish.
+            let stand: (inout BuddyBody, Double) -> Void = { b, _ in
+                b.activity = BuddyActivity.stand; b.velocityX = 0; b.velocityY = 0; b.facing = 0; b.x = 0; b.y = 0
+                b.carrying = nil; b.isSulking = false; b.grumpy = 0
+            }
+            let finds = BuddyTrinkets().finds(skin: _skin).map(\.id)
+            let find = finds.first ?? "coin"
+            let other = finds.last ?? "coin"
+            let carrying: (inout BuddyBody, Double) -> Void = { b, _ in
+                b.activity = BuddyActivity.stand; b.velocityX = 0; b.facing = 0; b.x = 0; b.carrying = find
+            }
+            let paintPlan = BuddyPaintingPlanner(random: SystemRandom()).plan(skin: _skin, hour: 18, sky: BuddySky.clear)
+            return [
+                Step(label: "knock", duration: 3.0, shots: 4, setup: stand, events: gesture(BuddyGestureKind.knock)),
+                Step(label: "huff", duration: 2.3, shots: 2, setup: { b, _ in b.activity = BuddyActivity.stand; b.grumpy = 0.7 },
+                     events: gesture(BuddyGestureKind.huff)),
+                Step(label: "sulk", duration: 7.0, shots: 4, setup: { b, _ in b.activity = BuddyActivity.sit; b.isSulking = true; b.grumpy = 0.7 }),
+                Step(label: "unsulk", duration: 1.5, shots: 0, setup: stand),
+                Step(label: "pickup", duration: 2.6, shots: 4, setup: { b, t in
+                    b.activity = BuddyActivity.stand; b.isSulking = false; b.grumpy = 0; b.carrying = t > 0.95 ? find : nil },
+                     events: gesture(BuddyGestureKind.pickUp)),
+                Step(label: "carry", duration: 1.6, shots: 2, setup: { b, _ in
+                    b.activity = BuddyActivity.walk; b.velocityX = 100; b.facing = 1; b.carrying = find }),
+                Step(label: "carry-stand", duration: 1.0, shots: 1, setup: carrying),
+                Step(label: "pack", duration: 3.2, shots: 6, setup: { b, t in
+                    b.activity = BuddyActivity.stand; b.velocityX = 0; b.facing = 0; b.carrying = t < 1.5 ? find : nil },
+                     events: gesture(BuddyGestureKind.pack)),
+                Step(label: "rummage", duration: 4.4, shots: 8, setup: { b, t in
+                    b.activity = BuddyActivity.stand; b.carrying = t > 1.45 && t < 3.05 ? other : nil },
+                     events: gesture(BuddyGestureKind.rummage)),
+                Step(label: "emote-found", duration: 1.0, shots: 2, setup: stand,
+                     events: [BuddyBodyEvent(kind: BuddyBodyEventKind.found, name: find, amount: 0)]),
+                Step(label: "emote-curious", duration: 1.0, shots: 1, setup: stand,
+                     events: [BuddyBodyEvent(kind: BuddyBodyEventKind.thought, name: BuddyThought.curious, amount: 0)]),
+                Step(label: "emote-angry", duration: 1.2, shots: 2, setup: { b, _ in b.activity = BuddyActivity.stand; b.grumpy = 0.8 },
+                     events: [BuddyBodyEvent(kind: BuddyBodyEventKind.thought, name: BuddyThought.hmph, amount: 0)]),
+                Step(label: "emote-forgiven", duration: 1.0, shots: 2, setup: stand,
+                     events: [BuddyBodyEvent(kind: BuddyBodyEventKind.thought, name: BuddyThought.forgiven, amount: 0)]),
+                Step(label: "emote-idea", duration: 1.2, shots: 2, setup: stand,
+                     events: [BuddyBodyEvent(kind: BuddyBodyEventKind.thought, name: BuddyThought.idea, amount: 0)]
+                        + gesture(BuddyGestureKind.think)),
+                Step(label: "emote-ignored", duration: 0.6, shots: 1, setup: stand,
+                     events: [BuddyBodyEvent(kind: BuddyBodyEventKind.thought, name: BuddyThought.ignored, amount: 0)]),
+                Step(label: "sigh", duration: 2.2, shots: 1, setup: stand, events: gesture(BuddyGestureKind.sigh)),
+                Step(label: "hungry", duration: 2.8, shots: 2, setup: stand, events: gesture(BuddyGestureKind.hungry)),
+                Step(label: "paint", duration: 40, shots: 8, setup: { b, _ in b.activity = BuddyActivity.paint },
+                     events: [BuddyBodyEvent(kind: BuddyBodyEventKind.project, name: BuddyProject.paint, amount: 40)],
+                     prepare: { $0.startPainting(paintPlan) }),
+                Step(label: "paint-done", duration: 1.5, shots: 1, setup: stand,
+                     events: [BuddyBodyEvent(kind: BuddyBodyEventKind.projectEnded, name: BuddyProject.paint, amount: 1)]),
+                Step(label: "tower", duration: 56, shots: 12, setup: { b, _ in b.activity = BuddyActivity.build },
+                     events: [BuddyBodyEvent(kind: BuddyBodyEventKind.project, name: BuddyProject.tower, amount: 60)]),
+                Step(label: "tower-push", duration: 4, shots: 8, setup: { b, _ in b.activity = BuddyActivity.build }),
+                Step(label: "tower-fall", duration: 2.5, shots: 4, setup: stand,
+                     events: [BuddyBodyEvent(kind: BuddyBodyEventKind.projectEnded, name: BuddyProject.tower, amount: 1)]),
+                Step(label: "read", duration: 40, shots: 5, setup: { b, _ in b.activity = BuddyActivity.read },
+                     events: [BuddyBodyEvent(kind: BuddyBodyEventKind.project, name: BuddyProject.read, amount: 40)]),
+            ]
         case "look":
             return [
                 Step(label: "look-right", duration: 1.0, shots: 1, setup: { b, _ in b.lookAt = (b.x + 500, b.y + 150) }),

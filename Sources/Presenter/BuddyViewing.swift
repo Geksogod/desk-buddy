@@ -19,6 +19,8 @@ struct BuddyCommand {
     static let sound = "sound"
     static let loginItem = "loginItem"
     static let toggleVisible = "toggleVisible"
+    /// Opens the folder of its paintings.
+    static let gallery = "gallery"
     static let quit = "quit"
 
     private init() {}
@@ -59,8 +61,9 @@ protocol BuddyViewing: BuddyMenuHosting {
     /// Called once per displayed frame with the time since the previous one, in seconds.
     var onFrame: ((Double) -> Void)? { get set }
     var onClick: (() -> Void)? { get set }
-    /// The pointer picked the buddy up at this point (screen points) / let it go.
-    var onGrab: ((Double, Double) -> Void)? { get set }
+    /// The pointer picked the buddy up at this point (screen points) / let it go. The answer is false when the buddy
+    /// will not be picked up (it hopped out of the way): the drag then does nothing.
+    var onGrab: ((Double, Double) -> Bool)? { get set }
     var onRelease: (() -> Void)? { get set }
     /// The pointer came over the buddy or left it.
     var onHover: ((Bool) -> Void)? { get set }
@@ -82,4 +85,6 @@ protocol BuddyViewing: BuddyMenuHosting {
     /// Dresses the buddy in an outfit (`BuddySkin`). `animated` changes it with a little puff of magic.
     func setSkin(_ skin: String, animated: Bool)
     func setVisible(_ isVisible: Bool)
+    /// The picture the buddy is about to paint: its easel gets a blank canvas for it.
+    func startPainting(_ plan: BuddyPaintingPlan)
 }
