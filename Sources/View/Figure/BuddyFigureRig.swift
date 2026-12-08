@@ -185,6 +185,16 @@ final class BuddyFigureRig {
     /// Shows the parts of one outfit (`BuddySkin`) and hides the others'. A part may belong to several outfits
     /// ("classic|dragonPrince") or to every outfit but one ("!dragonPrince").
     func setOutfit(_ skin: String) {
+        let version = _figure.partsVersion
+        _figure.wear(skin)
+        if _figure.partsVersion != version {
+            // New parts came in shown: the face and the props are set again for them.
+            _mealGroups = []
+            _mealPutAway = false
+            let face = _expression
+            _expression = ""
+            setExpression(face.isEmpty ? BuddyExpression.smile : face)
+        }
         for (outfit, nodes) in _figure.outfits {
             let worn = outfit.hasPrefix("!") ? String(outfit.dropFirst()) != skin : outfit.split(separator: "|").contains { $0 == skin }
             for node in nodes { node.isHidden = !worn }
@@ -243,6 +253,10 @@ final class BuddyFigureRig {
     /// Meal time: shows the dish `food` (an id from `BuddyMenu`) popping in by `shown` and shrinking as it is eaten,
     /// the fork or spoon group `utensil` ("fork.bellplume"), and the food's bite on it. Every other dish is hidden.
     func setMeal(food: String?, utensil: String?, shown: Float, eaten: Float, utensilShown: Float, bite: Float) {
+        // Nothing to eat and everything already put away: no need to touch a hundred dishes every frame.
+        let isIdle = food == nil && utensil == nil
+        if isIdle, _mealPutAway { return }
+        _mealPutAway = isIdle
         if _mealGroups.isEmpty {
             _mealGroups = _figure.groups.keys.filter { $0.hasPrefix("food.") || $0.hasPrefix("fork.") || $0.hasPrefix("spoon.") || $0.hasPrefix("bite.") }
         }
@@ -258,6 +272,7 @@ final class BuddyFigureRig {
     }
 
     private var _mealGroups: [String] = []
+    private var _mealPutAway = false
 
     func setLaptop(scale: Float, lid: Float, facing: Float) {
         laptop.isHidden = scale <= 0.002

@@ -75,6 +75,7 @@ final class BuddyStageView: NSView, BuddyViewing {
     func render(body: BuddyBody, events: [BuddyBodyEvent], dt: Double) {
         traceJump(body, dt: dt)
         _poser.update(body: body, events: events, dt: Float(dt), pointsPerUnit: Float(pointsPerUnit))
+        pace(body)
         guard let window else { return }
         let size = window.frame.size
         let origin = NSPoint(x: CGFloat(body.x) - size.width / 2, y: CGFloat(body.y) - size.height * groundFraction)
@@ -174,13 +175,14 @@ final class BuddyStageView: NSView, BuddyViewing {
         _displayLink?.invalidate()
         _displayLink = nil
         guard let window, let screen = window.screen ?? NSScreen.main else { return }
-        let fastest = Float(screen.maximumFramesPerSecond)
-        _sceneView.preferredFramesPerSecond = Int(fastest)
+        _fastest = Float(screen.maximumFramesPerSecond)
         let link = screen.displayLink(target: self, selector: #selector(step(_:)))
-        link.preferredFrameRateRange = CAFrameRateRange(minimum: 60, maximum: fastest, preferred: fastest)
         link.add(to: .main, forMode: .common)
         _displayLink = link
         _linkScreen = screen
+        // Starts smooth; `pace` settles it to what the buddy is doing.
+        _frameRate = 0
+        applyFrameRate(min(_moveRate, _fastest))
         if ProcessInfo.processInfo.environment["DB_TIMER"] != nil {
             // Testing with the displays asleep: display links only tick while a display is on.
             link.invalidate()
@@ -193,6 +195,45 @@ final class BuddyStageView: NSView, BuddyViewing {
     }
 
     private var _linkScreen: NSScreen?
+
+    // MARK: - How often to draw
+
+    /// The screen's fastest refresh, and the rate the buddy is drawn at now.
+    private var _fastest: Float = 60
+    private var _frameRate: Float = 0
+    /// Smooth frames are kept a moment after the last movement, so a pause in motion does not stutter.
+    private var _smoothUntil: CFTimeInterval = 0
+    private let _restRate: Float = 30
+    private let _sleepRate: Float = 20
+    private let _moveRate: Float = 60
+    private let _movingActivities: Set<String> = [BuddyActivity.walk, BuddyActivity.air, BuddyActivity.float, BuddyActivity.crouch,
+                                                  BuddyActivity.land, BuddyActivity.fallen, BuddyActivity.workout]
+
+    /// Draws only as often as what it is doing needs: every refresh while carried (it keeps up with the pointer),
+    /// 60 a second while it moves or gestures, 30 at rest (breathing and swaying are slow), 20 asleep.
+    private func pace(_ body: BuddyBody) {
+        let now = CACurrentMediaTime()
+        var rate = _restRate
+        if body.activity == BuddyActivity.held {
+            rate = _fastest
+            _smoothUntil = now + 0.5
+        } else if body.activity == BuddyActivity.nap || body.activity == BuddyActivity.deepSleep {
+            rate = _sleepRate
+        } else if _movingActivities.contains(body.activity) || _poser.isAnimating || body.isOffered {
+            rate = _moveRate
+            _smoothUntil = now + 0.4
+        } else if now < _smoothUntil {
+            rate = _moveRate
+        }
+        applyFrameRate(min(rate, _fastest))
+    }
+
+    private func applyFrameRate(_ rate: Float) {
+        guard rate != _frameRate else { return }
+        _frameRate = rate
+        _displayLink?.preferredFrameRateRange = CAFrameRateRange(minimum: rate, maximum: rate, preferred: rate)
+        _sceneView.preferredFramesPerSecond = Int(rate)
+    }
     private var _watchdog: Timer?
     private var _lastTick: CFTimeInterval = 0
 

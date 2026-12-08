@@ -16,8 +16,12 @@ final class BuddyFigure {
     /// Intermediate nodes that groups of parts hang on ("eyeOpenLeft", "mouth.smile"...).
     private(set) var groups: [String: SCNNode] = [:]
     private(set) var pivots: [String: SIMD3<Float>] = [:]
-    /// The parts of each outfit (`BuddySkin`), shown only while the buddy wears it.
+    /// The parts of the outfit being worn (`BuddySkin`), by the outfit names they are tagged with.
     private(set) var outfits: [String: [SCNNode]] = [:]
+    /// Goes up each time parts are built or let go, so anything that keeps a list of them knows to look again.
+    private(set) var partsVersion = 0
+    private var _built: Set<String> = []
+    private var _worn: String?
     let frame: BuddyAssetManifest.Frame
 
     private let _assets: BuddyAssets
@@ -32,7 +36,28 @@ final class BuddyFigure {
         ground.addChildNode(pelvis)
         buildSkeleton()
         buildAnchors()
-        buildParts()
+        buildParts(wornBy: nil)
+    }
+
+    /// Dresses the figure in an outfit (`BuddySkin`). Only the parts it wears are built and kept: the other outfits'
+    /// bodies, clothes and dishes take no memory and cost nothing to draw until they are worn.
+    func wear(_ skin: String) {
+        guard skin != _worn else { return }
+        _worn = skin
+        for (outfit, nodes) in outfits where !isWorn(outfit, by: skin) {
+            for node in nodes {
+                node.removeFromParentNode()
+                if let name = node.name { _built.remove(name) }
+            }
+            outfits[outfit] = nil
+        }
+        buildParts(wornBy: skin)
+        partsVersion += 1
+    }
+
+    /// A part may belong to several outfits ("classic|dragonPrince") or to every outfit but one ("!dragonPrince").
+    private func isWorn(_ outfit: String, by skin: String) -> Bool {
+        outfit.hasPrefix("!") ? String(outfit.dropFirst()) != skin : outfit.split(separator: "|").contains { $0 == skin }
     }
 
     /// A loose prop part (e.g. "sparkle"), as a new node that can be placed anywhere in the scene.
@@ -100,9 +125,16 @@ final class BuddyFigure {
         }
     }
 
-    private func buildParts() {
+    /// Builds the parts every outfit has (`skin` nil), or the parts of the outfit `skin` not built yet.
+    private func buildParts(wornBy skin: String?) {
         let free = Set(_assets.manifest.anchors.filter { $0.value.kind == "free" && $0.key != "laptop" }.keys)
-        for part in _assets.manifest.parts where !free.contains(part.anchor) {
+        for part in _assets.manifest.parts where !free.contains(part.anchor) && !_built.contains(part.name) {
+            if let outfit = part.outfit {
+                guard let skin, isWorn(outfit, by: skin) else { continue }
+            } else if skin != nil {
+                continue
+            }
+            _built.insert(part.name)
             if part.boneIndices != nil {
                 let skinNode = buildSkin(part)
                 if let outfit = part.outfit, let skinNode { outfits[outfit, default: []].append(skinNode) }

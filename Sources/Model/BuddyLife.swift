@@ -165,27 +165,76 @@ struct BuddyThought {
 /// same plan always gives the same picture (on the easel and in the gallery).
 struct BuddyPaintingPlan {
     let seed: UInt64
-    /// The outfit that painted it (`BuddySkin`): each paints its own kind of scene.
+    /// The outfit that painted it (`BuddySkin`): the colours it paints itself in.
     let skin: String
-    /// What is in it (`BuddyMotif`).
-    let motif: String
+    /// What is in it (`BuddySubject`).
+    let subject: String
+    /// How it is painted (`BuddyPaintStyle`).
+    let style: String
     /// The light (`BuddyLight`), from the time of day it was painted.
     let light: String
     /// The weather outside when it was painted (`BuddySky`).
     let sky: String
+    /// Things of its own day in it: its finds for a still life of its treasures, today's dish for a picnic.
+    let items: [String]
     let title: String
 }
 
-/// What a painting shows.
-struct BuddyMotif {
-    /// A little tent among rolling hills, a tree, and the buddy itself.
+/// What a painting shows: twenty subjects.
+struct BuddySubject {
     static let camp = "camp"
-    /// Giant spotted mushrooms, flowers and a big old tree.
     static let meadow = "meadow"
-    /// A stage with curtains and lights, stars and music notes.
     static let stage = "stage"
-    /// A castle on a crag, mountains, a dragon in the sky and a glint of gold.
     static let castle = "castle"
+    static let seaside = "seaside"
+    static let lake = "lake"
+    static let forest = "forest"
+    static let city = "city"
+    static let village = "village"
+    static let garden = "garden"
+    static let stillLife = "stillLife"
+    static let portrait = "portrait"
+    static let space = "space"
+    static let underwater = "underwater"
+    static let desert = "desert"
+    static let winter = "winter"
+    static let rainbow = "rainbow"
+    static let desk = "desk"
+    /// A still life of the finds in its backpack.
+    static let treasure = "treasure"
+    /// A picnic with today's dish on the blanket.
+    static let picnic = "picnic"
+    static let all = [camp, meadow, stage, castle, seaside, lake, forest, city, village, garden, stillLife, portrait, space,
+                      underwater, desert, winter, rainbow, desk, treasure, picnic]
+    /// Indoors: a wall behind, no sky, no weather.
+    static let indoors: Set<String> = [stillLife, portrait, desk, treasure]
+
+    private init() {}
+}
+
+/// How a painting is painted: ten ways, each over any subject.
+struct BuddyPaintStyle {
+    /// Thick, flat strokes of paint.
+    static let gouache = "gouache"
+    /// Dots of pure colour.
+    static let pointillism = "pointillism"
+    /// See-through washes that bleed at the edges.
+    static let watercolor = "watercolor"
+    /// Waxy hatching.
+    static let crayon = "crayon"
+    /// Soft, chalky, pale.
+    static let pastel = "pastel"
+    /// One colour in many shades.
+    static let monochrome = "monochrome"
+    /// Loud colours, dark outlines.
+    static let pop = "pop"
+    /// Little square tiles.
+    static let mosaic = "mosaic"
+    /// Pencil lines with a touch of colour.
+    static let sketch = "sketch"
+    /// Glowing colour between thick dark leads.
+    static let stainedGlass = "stainedGlass"
+    static let all = [gouache, pointillism, watercolor, crayon, pastel, monochrome, pop, mosaic, sketch, stainedGlass]
 
     private init() {}
 }
@@ -200,39 +249,80 @@ struct BuddyLight {
     private init() {}
 }
 
-/// Decides what the buddy paints: its outfit's kind of scene, in the light and weather outside, with a title.
+/// Decides what the buddy paints next: any of the twenty subjects, its outfit's favourites most often, never the same
+/// subject or style twice in a row; in the light and weather outside; with the things of its day (its finds, today's
+/// dish) when the subject wants them; and a title.
 final class BuddyPaintingPlanner {
     private let _random: BuddyRandomizing
-    private let _motifs: [String: String] = [
-        BuddySkin.classic: BuddyMotif.camp, BuddySkin.forestFairy: BuddyMotif.meadow,
-        BuddySkin.bellplume: BuddyMotif.stage, BuddySkin.dragonPrince: BuddyMotif.castle,
+    private var _lastSubject = ""
+    private var _lastStyle = ""
+    private let _favourites: [String: [String]] = [
+        BuddySkin.classic: [BuddySubject.camp, BuddySubject.desk, BuddySubject.city, BuddySubject.village, BuddySubject.rainbow,
+                            BuddySubject.space, BuddySubject.seaside],
+        BuddySkin.forestFairy: [BuddySubject.meadow, BuddySubject.forest, BuddySubject.garden, BuddySubject.lake, BuddySubject.winter,
+                                BuddySubject.underwater],
+        BuddySkin.bellplume: [BuddySubject.stage, BuddySubject.rainbow, BuddySubject.stillLife, BuddySubject.portrait,
+                              BuddySubject.picnic, BuddySubject.garden],
+        BuddySkin.dragonPrince: [BuddySubject.castle, BuddySubject.treasure, BuddySubject.desert, BuddySubject.lake,
+                                 BuddySubject.space, BuddySubject.winter],
     ]
-    private let _nouns: [String: [String]] = [
-        BuddyMotif.camp: ["Camp", "Little Tent", "Hills", "Picnic"],
-        BuddyMotif.meadow: ["Mushroom Meadow", "Forest Clearing", "Flower Field", "Old Oak"],
-        BuddyMotif.stage: ["Concert", "Stage Lights", "Encore", "Duet"],
-        BuddyMotif.castle: ["Castle", "Dragon Peak", "Hoard Mountain", "Keep"],
+    private let _nouns: [String: String] = [
+        BuddySubject.camp: "Camp", BuddySubject.meadow: "Mushroom Meadow", BuddySubject.stage: "Concert", BuddySubject.castle: "Castle",
+        BuddySubject.seaside: "Seaside", BuddySubject.lake: "Mountain Lake", BuddySubject.forest: "Forest", BuddySubject.city: "City",
+        BuddySubject.village: "Village", BuddySubject.garden: "Garden", BuddySubject.stillLife: "Still Life",
+        BuddySubject.portrait: "Self-Portrait", BuddySubject.space: "Outer Space", BuddySubject.underwater: "Under the Sea",
+        BuddySubject.desert: "Desert", BuddySubject.winter: "Winter", BuddySubject.rainbow: "Rainbow", BuddySubject.desk: "My Desk",
+        BuddySubject.treasure: "My Treasures", BuddySubject.picnic: "Picnic",
+    ]
+    private let _styleWords: [String: String] = [
+        BuddyPaintStyle.gouache: "", BuddyPaintStyle.pointillism: "Dotted", BuddyPaintStyle.watercolor: "Watercolour",
+        BuddyPaintStyle.crayon: "Crayon", BuddyPaintStyle.pastel: "Pastel", BuddyPaintStyle.monochrome: "Blue",
+        BuddyPaintStyle.pop: "Pop", BuddyPaintStyle.mosaic: "Mosaic", BuddyPaintStyle.sketch: "Sketch:",
+        BuddyPaintStyle.stainedGlass: "Stained-Glass",
     ]
 
     init(random: BuddyRandomizing) {
         _random = random
     }
 
-    func plan(skin: String, hour: Int, sky: String) -> BuddyPaintingPlan {
-        let motif = _motifs[skin] ?? BuddyMotif.camp
+    /// `finds` are the trinkets in its backpack, `food` the dish it ate last, if any.
+    func plan(skin: String, hour: Int, sky: String, finds: [String] = [], food: String? = nil) -> BuddyPaintingPlan {
+        let favourites = _favourites[skin] ?? []
+        var pool: [String] = []
+        for subject in BuddySubject.all where subject != _lastSubject {
+            if subject == BuddySubject.treasure, finds.isEmpty { continue }
+            pool += Array(repeating: subject, count: favourites.contains(subject) ? 3 : 1)
+        }
+        let subject = pick(pool)
+        let style = pick(BuddyPaintStyle.all.filter { $0 != _lastStyle })
+        _lastSubject = subject
+        _lastStyle = style
         let light = hour >= 5 && hour < 9 ? BuddyLight.dawn : hour >= 9 && hour < 17 ? BuddyLight.day
             : hour >= 17 && hour < 20 ? BuddyLight.dusk : BuddyLight.night
-        let nouns = _nouns[motif] ?? ["Picture"]
-        let noun = nouns[Int(_random.next() * Double(nouns.count)) % nouns.count]
-        let words: [String: [String]] = [
-            BuddyLight.dawn: ["Morning", "Early"], BuddyLight.day: sky == BuddySky.clear ? ["Sunny", "Summer"] : ["Grey", "Quiet"],
-            BuddyLight.dusk: ["Sunset", "Evening"], BuddyLight.night: ["Moonlit", "Starry"],
-        ]
-        let choices = words[light] ?? ["Little"]
-        var title = "\(choices[Int(_random.next() * Double(choices.count)) % choices.count]) \(noun)"
-        if sky == BuddySky.rain || sky == BuddySky.storm { title += " in the Rain" }
-        if sky == BuddySky.snow { title += " in the Snow" }
+        var items: [String] = []
+        if subject == BuddySubject.treasure {
+            // Its favourite finds: one of each kind it has, the most recent first, five at most.
+            for find in finds.reversed() where !items.contains(find) && items.count < 5 { items.append(find) }
+        } else if subject == BuddySubject.picnic, let food {
+            items = [food]
+        }
         let seed = UInt64(_random.next() * 4_000_000_000) &+ 1
-        return BuddyPaintingPlan(seed: seed, skin: skin, motif: motif, light: light, sky: sky, title: title)
+        return BuddyPaintingPlan(seed: seed, skin: skin, subject: subject, style: style, light: light, sky: sky, items: items,
+                                 title: title(subject: subject, style: style, light: light, sky: sky))
+    }
+
+    private func title(subject: String, style: String, light: String, sky: String) -> String {
+        var words = [_styleWords[style] ?? "", _nouns[subject] ?? "Picture"].filter { !$0.isEmpty }
+        if !BuddySubject.indoors.contains(subject), subject != BuddySubject.space, subject != BuddySubject.underwater {
+            let times: [String: String] = [BuddyLight.dawn: "at Dawn", BuddyLight.dusk: "at Sunset", BuddyLight.night: "by Night"]
+            if let time = times[light] { words.append(time) }
+            if sky == BuddySky.rain || sky == BuddySky.storm { words.append("in the Rain") }
+            if sky == BuddySky.snow { words.append("in the Snow") }
+        }
+        return words.joined(separator: " ")
+    }
+
+    private func pick(_ choices: [String]) -> String {
+        choices.isEmpty ? BuddySubject.camp : choices[Int(_random.next() * Double(choices.count)) % choices.count]
     }
 }

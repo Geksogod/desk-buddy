@@ -96,10 +96,15 @@ final class BuddyMatcapMaterials {
 
     /// Pinker cheeks while the buddy is being petted: 0 is normal, 1 is fully flushed.
     func setBlush(_ amount: Float) {
+        // Only when it changes: setting a shader value makes the material be sent to the GPU again.
+        guard abs(amount - _blush) > 0.004 || (amount == 0 && _blush != 0) else { return }
+        _blush = amount
         for skin in ["skin", "skinFairy", "skinBellplume", "skinDragon"] {
             _cache[skin]?.setValue(NSNumber(value: 1 + amount * 0.8), forKey: "blushBoost")
         }
     }
+
+    private var _blush: Float = 0
 
     /// Matcaps A, B, C and how strongly the baked occlusion darkens it.
     private func recipe(for shading: String) -> (String, String?, String?, Float) {

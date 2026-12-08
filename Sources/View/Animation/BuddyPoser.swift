@@ -198,6 +198,12 @@ final class BuddyPoser {
         _project?.kind == kind ? _project : nil
     }
 
+    /// Something is moving fast enough to need smooth frames: a gesture, effects, a change of activity, a bounce.
+    var isAnimating: Bool {
+        _player.isPlaying || _effects.isBusy || _weights.count > 1 || abs(_squash.speed) > 0.05 || abs(_headSquash.speed) > 0.05
+            || abs(_facing.speed) > 0.05 || abs(_sulkTurn.speed) > 0.05
+    }
+
     /// The painting it is about to paint: the easel gets a blank canvas for it.
     func startPainting(_ plan: BuddyPaintingPlan) {
         _props.startPainting(plan)

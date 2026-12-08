@@ -28,6 +28,9 @@ final class BuddyEffects {
     private let _root = SCNNode()
     private var _free: [String: [SCNNode]] = [:]
     private var _live: [Particle] = []
+
+    /// Something is flying about (sparkles, hearts, letters...).
+    var isBusy: Bool { !_live.isEmpty }
     private var _random = SystemRandomNumberGenerator()
     /// Icy white with a touch of blue, so flakes show on light and dark desktops alike.
     private let _snowColour = NSColor(srgbRed: 0.78, green: 0.88, blue: 1.0, alpha: 1)
