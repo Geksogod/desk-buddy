@@ -19,6 +19,55 @@ Everything Desk Buddy does, in one place. ← Back to the [README](../README.md)
 - **Away**: after 5 minutes without input it yawns and naps sitting up; after 20 minutes it lies down, curled up, with
   a nose bubble. Any input wakes it.
 
+## A mind of its own: wants
+
+It is not rolling dice any more: it **wants** things, and what it wants builds up over time until it acts on it.
+
+<img src="media/life.png" alt="Its own life: knocking on the screen for you, sulking with its back turned, finding a gold coin, putting a find in its backpack, painting at its easel, pushing its tower of blocks over, reading, and hearts when it makes up with you" width="100%">
+
+- **To see somewhere new**: staying in one place makes it restless. It gazes a good while at a window top or the
+  other screen first, a question mark over its head, then jumps or flies there.
+- **Your company**: it misses you, most of all while you are away. It comes over to your pointer, **knocks on the
+  inside of the screen**, and waits to be noticed. Click it, pet it or move the pointer onto it and it is delighted;
+  ignore it and it sighs and gets on with its day.
+- **To play**: a dance, a bounce, its outfit's tricks, more often when it is lively.
+- **To rest**: sitting rests it; running about and tiredness make it want to put its feet up.
+- **To make something** and **to collect things**: see its backpack and projects below.
+- **Hungry**: half an hour before a meal it rubs its tummy and wonders if it is meal time yet.
+
+**It has feelings about you, too.** Fling it about or grab it again and again and it gets **cross**: it turns its
+nose up at clicks, **hops out of the way** of the next grab (an anger mark throbs over its head) and **sulks** with its
+back to you, arms folded, peeking over its shoulder now and then. A pat makes it up (hearts). Petting and attention make
+it **fond** of you, and fond, it comes to you more.
+
+**It never talks.** What it feels shows over its head for a moment: "!" when it finds something, a question mark when
+it wonders, an anger mark when it is cross, hearts when it is happy with you, a light bulb when it has an idea, a bead of
+sweat when you ignore it. The only words under it are the ones you ask for: the focus timer and today's progress.
+
+## Its backpack and its collection
+
+Every so often it goes out to find something on a window top or along the floor, picks it up and holds it up to look
+at it ("!"), then takes off its **backpack**, opens it, puts the find inside, shuts it with a pat and
+puts it on again. Now and then it takes one of its finds back out just to admire it. Each outfit has its own backpack
+and its own kind of finds, kept between launches: keycaps and marbles (classic), acorns, daisies, mushrooms and golden
+leaves (fairy), bells, bows, star charms and pearls (Bellplume), gold coins, rubies and rings for the dragon's hoard.
+
+## Projects
+
+Now and then it takes up something of its own for minutes at a time, and you can watch it through:
+
+- **Painting** at an easel: a naive landscape of its outfit's kind (its camp, a mushroom meadow, a stage, a castle),
+  in the light of the hour and the weather outside, appears stroke by stroke. It glances at you as it works, then steps
+  back to admire it. Finished paintings are kept in a gallery (**Open Gallery** in the menu), each titled after what
+  it shows ("Sunset Camp", "Moonlit Mushroom Meadow in the Snow").
+- **A tower of blocks**: block by block, then it admires it and pushes it over with a giggle.
+- **Reading** a book, turning the pages, looking up wide-eyed at the exciting bits (more often when tired).
+- The fairy makes **flowers bloom** round it with its fairy dust.
+- Bellplume **rehearses**, and gives an **evening concert** once a day, between 6 and 9 PM.
+- The Dragon Prince **counts its hoard**, taking treasures out of its backpack and ticking them off on its scroll.
+
+Picking it up, sending it to sleep or to focus, or handing it files puts a project away; a click doesn't.
+
 ## Your files
 
 - Drag files from Finder (or anywhere) onto it. It stops, reaches up for them, catches them with a giggle and holds them
@@ -49,7 +98,7 @@ Everything Desk Buddy does, in one place. ← Back to the [README](../README.md)
   looks down, rocks on its heels, sighs, stretches its neck, changes how it stands or sits), meets your eyes with a slow
   blink, and its resting face changes. Its ears flick on their own and perk up or droop with its mood; its eyes dart
   and blink on big glances.
-- **A mind of its own**: it looks where it is going before it goes, never does the same idle thing twice in a row, picks
+- **Deliberate**: it looks where it is going before it goes, never does the same idle thing twice in a row, picks
   places close by more often than far ones, and stays a while once it arrives. Far places are flown to at an easy pace.
 
 ## Skins
@@ -110,7 +159,7 @@ Right-click it (or use the menu-bar icon) and pick **Skin**: the choice is remem
 
 It eats four meals a day on your Mac's clock: **breakfast** at 8 AM, **lunch** at 12 PM, a **snack** at 3 PM and
 **dinner** at 7 PM. Each outfit has its own menu of three dishes per meal, and one is picked at random every time. The
-dish appears in its hands, a caption says what it is ("Lunch: Tomato Soup"), and it sits down and takes its time
+dish appears in its hands and it sits down and takes its time
 over it, five to ten minutes (picked at random): a few bites, then a rest where it looks around and sways happily,
 then a few more. It eats each food the way that food is eaten:
 
@@ -146,5 +195,4 @@ once a day, even if the app is restarted.
   - Rain: now and then a drop lands on its head and it blinks. Snow: icy flakes drift past.
   - Thunderstorm: a clap makes it jump now and then.
   - Hot: it sweats and fans itself. Cold: rosy cheeks, shivers and the odd sneeze.
-  - Grey, wet and hot days take a little energy, sunny ones give some. It mentions rain, snow and storms when they
-    start, and the weather in its greeting.
+  - Grey, wet and hot days take a little energy, sunny ones give some.

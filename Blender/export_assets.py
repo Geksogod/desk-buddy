@@ -24,6 +24,7 @@ from buddy.fairy import FairyOutfit, WING_LOBES, wing_matrix  # noqa: E402
 from buddy.bellplume import BellplumeOutfit  # noqa: E402
 from buddy.dragon import DragonOutfit  # noqa: E402
 from buddy.foods import Meals  # noqa: E402
+from buddy.life import Life  # noqa: E402
 from buddy.props import Props  # noqa: E402
 from buddy.studio import Studio  # noqa: E402
 
@@ -64,6 +65,7 @@ fairy = FairyOutfit(character, cell=0.02)
 bellplume = BellplumeOutfit(character, cell=0.02)
 dragon = DragonOutfit(character, cell=0.02)
 meals = Meals(collection)
+life = Life(collection)
 studio.frame_ortho(FRAME_WIDTH, GROUND_FRACTION)
 props.bubble.scale = (1, 1, 1)
 for obj in bpy.data.objects:
@@ -545,6 +547,13 @@ add_part("butterflyBody", [fairy.prop_butterfly[1]], "butterfly", "ink")
 # Bellplume's music notes: white, tinted as they are spawned.
 free_part("note", bellplume.prop_note, "matte")
 free_part("notes", bellplume.prop_notes, "matte")
+
+# The buddy's life: homes, finds, easel, brush, palette, blocks, book, the garden and the picture frame. Loose props,
+# coloured by their vertex paint over the white food matcaps.
+for name, objects in life.props.items():
+    add_anchor(name, np.eye(4), None, "free")
+    for shading, (obj, paint) in objects.items():
+        add_part(f"{name}.{shading}", [obj], name, shading, paint=paint)
 
 manifest = {
     "frame": {"width": FRAME_WIDTH, "groundFraction": GROUND_FRACTION, "tiltDegrees": Studio.TILT,

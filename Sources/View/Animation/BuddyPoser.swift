@@ -30,7 +30,7 @@ final class BuddyPoser {
         BuddyActivity.stand: 0.35, BuddyActivity.walk: 0.22, BuddyActivity.sit: 0.5, BuddyActivity.work: 0.6,
         BuddyActivity.workout: 0.4, BuddyActivity.nap: 0.9, BuddyActivity.deepSleep: 1.4, BuddyActivity.crouch: 0.1,
         BuddyActivity.air: 0.1, BuddyActivity.land: 0.05, BuddyActivity.held: 0.1, BuddyActivity.float: 0.3,
-        BuddyActivity.fallen: 0.06,
+        BuddyActivity.fallen: 0.06, BuddyActivity.paint: 0.6, BuddyActivity.build: 0.5, BuddyActivity.read: 0.8,
     ]
 
     private var _walkPhase: Float = 0
@@ -66,7 +66,8 @@ final class BuddyPoser {
     private var _nextSnowflake: Float = 2
     private var _nextHeatSweat: Float = 8
     /// Activities that need the hands: the held files wait on the ground meanwhile.
-    private let _handsBusy: Set<String> = [BuddyActivity.work, BuddyActivity.workout]
+    private let _handsBusy: Set<String> = [BuddyActivity.work, BuddyActivity.workout, BuddyActivity.paint, BuddyActivity.build,
+                                            BuddyActivity.read]
 
     private var _nextBlink: Float = 2
     private var _microSaccade = SIMD2<Float>(0, 0)
@@ -104,12 +105,32 @@ final class BuddyPoser {
     private var _tailSwing = BuddySpring(stiffness: 30, damping: 5)
     private var _tailLift = BuddySpring(stiffness: 40, damping: 7)
     private var _lastFacing: Float = 0
+    /// Its projects: the easel, the tower, the book, and a find carried home.
+    private let _props: BuddyProjectProps
+    private let _projectPoses: BuddyProjectPoses
+    private var _project: BuddyProjectTimeline?
+    /// The find in its hand, shown by a spring so it pops in and shrinks away.
+    private var _carried: String?
+    private var _carryShown = BuddySpring(stiffness: 200, damping: 15)
+    /// It says nothing: what it feels shows over its head (`BuddyThought` to the effect).
+    private let _emotes: [String: String] = [
+        BuddyThought.curious: BuddyEffectKind.question, BuddyThought.lonely: BuddyEffectKind.heart,
+        BuddyThought.ignored: BuddyEffectKind.sweat, BuddyThought.nope: BuddyEffectKind.anger, BuddyThought.hmph: BuddyEffectKind.anger,
+        BuddyThought.forgiven: BuddyEffectKind.heart, BuddyThought.idea: BuddyEffectKind.idea,
+    ]
+    private var _pendingEmotes: [String] = []
+    /// Sulking: turned its back (on this side), and how far round it is.
+    private var _sulkSide: Float = 1
+    private var _wasSulking = false
+    private var _sulkTurn = BuddySpring(stiffness: 45, damping: 11)
 
     init(rig: BuddyFigureRig, effects: BuddyEffects, kinematics: BuddyKinematics, gestures: [BuddyGesture],
-         onAffection: @escaping (Float) -> Void) {
+         props: BuddyProjectProps, onAffection: @escaping (Float) -> Void) {
         _rig = rig
         _effects = effects
+        _props = props
         _poses = BuddyActivityPoses()
+        _projectPoses = BuddyProjectPoses(poses: _poses)
         _kinematics = kinematics
         _secondary = BuddySecondaryMotion(kinematics: kinematics)
         _player = BuddyGesturePlayer(gestures: gestures, effects: effects)
@@ -171,6 +192,16 @@ final class BuddyPoser {
     }
 
     // MARK: - Activities
+
+    /// The project on the go, when it is `kind`.
+    private func project(_ kind: String) -> BuddyProjectTimeline? {
+        _project?.kind == kind ? _project : nil
+    }
+
+    /// The painting it is about to paint: the easel gets a blank canvas for it.
+    func startPainting(_ plan: BuddyPaintingPlan) {
+        _props.startPainting(plan)
+    }
 
     private func retarget(_ activity: String) {
         guard activity != _target else { return }
@@ -235,6 +266,12 @@ final class BuddyPoser {
         case BuddyActivity.fallen:
             p = _poses.fallen(localTime(activity), side: body.fallSide, start: Float(body.tumble), c: c)
         case BuddyActivity.float: p = _poses.float(c, style: s)
+        case BuddyActivity.paint:
+            let timeline = project(BuddyProject.paint)
+            p = _projectPoses.paint(timeline?.time(at: c) ?? localTime(activity), progress: timeline?.progress(at: c) ?? 0, c: c)
+        case BuddyActivity.build:
+            p = project(BuddyProject.tower).map { _projectPoses.build($0, clock: c, c: c) } ?? _poses.stand(c)
+        case BuddyActivity.read: p = _projectPoses.read(localTime(activity), c: c)
         default: p = _poses.stand(c, style: s)
         }
         return style.isMirrored ? p.mirrored() : p
@@ -354,6 +391,15 @@ final class BuddyPoser {
                 _squash.kick(3)
             case BuddyBodyEventKind.catchItem:
                 caught(isNew: event.amount > 0)
+            case BuddyBodyEventKind.thought:
+                if let emote = _emotes[event.name] { _pendingEmotes.append(emote) }
+            case BuddyBodyEventKind.found:
+                _pendingEmotes.append(BuddyEffectKind.exclaim)
+            case BuddyBodyEventKind.project:
+                _project = BuddyProjectTimeline(kind: event.name, start: _clock, length: Float(event.amount))
+            case BuddyBodyEventKind.projectEnded:
+                // A tower that was finished still falls over; anything else is put away.
+                if event.amount < 0.5 || event.name != BuddyProject.tower { _project = nil }
             case BuddyBodyEventKind.meal:
                 if event.name.isEmpty {
                     // Stopped mid-meal: the rest of the dish goes.
@@ -404,6 +450,19 @@ final class BuddyPoser {
             let breath = _clock.wave(3.6)
             setArms(&pose, left: (1.08 + 0.03 * breath, -0.32), right: (1.08 + 0.03 * breath, -0.32), amount: hold)
         }
+        // A find in its right hand, held up in front (picking it up and packing it away move the arm themselves).
+        if let carrying = body.carrying, carrying != _carried { _carried = carrying }
+        _carryShown.step(towards: body.carrying != nil ? 1 : 0, dt: dt)
+        if body.carrying == nil, _carryShown.value < 0.01 { _carried = nil }
+        let handling = [BuddyGestureKind.pickUp, BuddyGestureKind.pack, BuddyGestureKind.rummage].contains(_player.playing ?? "")
+        let carry = _carryShown.value.clamped01 * (handling ? 0 : 1) * (1 - weight(BuddyActivity.held))
+        if carry > 0.001 {
+            pose.armRightSwing += (1.05 - pose.armRightSwing) * carry
+            pose.armRightRaise += (-0.38 - pose.armRightRaise) * carry
+        }
+        // Sulking: arms folded.
+        let sulk = (abs(_sulkTurn.value) / 2.4).clamped01
+        if sulk > 0.001 { setArms(&pose, left: (1.12, -0.72), right: (1.0, -0.78), amount: sulk) }
         let reach = max(0, min(1.1, _reach.value))
         if reach > 0.001 {
             let grab = sin(_clock * 10)
@@ -442,6 +501,15 @@ final class BuddyPoser {
         if body.activity == BuddyActivity.air && body.airMood != BuddyAirMood.jump { target *= 0.4 }
         _facing.step(towards: target, dt: dt)
         pose.facing += _facing.value
+        // Cross: it turns its back on you, and peeks back over its shoulder now and then.
+        if body.isSulking != _wasSulking {
+            _wasSulking = body.isSulking
+            if body.isSulking { _sulkSide = Bool.random() ? 1 : -1 }
+        }
+        _sulkTurn.step(towards: body.isSulking ? _sulkSide * 2.4 : 0, dt: dt)
+        pose.facing += _sulkTurn.value
+        let peek = body.isSulking ? (_clock.cycle(6.5) * 6.5).window(4.2, 4.5, 5.2, 5.6) : 0
+        pose.headYaw -= _sulkSide * 0.95 * peek
     }
 
     private func applyReactions(_ pose: inout BuddyPose, body: BuddyBody, dt: Float) {
@@ -485,7 +553,8 @@ final class BuddyPoser {
         let table: [String: Float] = [
             BuddyActivity.stand: 1, BuddyActivity.walk: 0.6, BuddyActivity.sit: 1, BuddyActivity.work: 0.15,
             BuddyActivity.workout: 0.4, BuddyActivity.held: 0.7, BuddyActivity.air: 0.3, BuddyActivity.land: 0.6,
-            BuddyActivity.crouch: 0.8, BuddyActivity.float: 0.5, BuddyActivity.fallen: 0.25,
+            BuddyActivity.crouch: 0.8, BuddyActivity.float: 0.5, BuddyActivity.fallen: 0.25, BuddyActivity.paint: 0.12,
+            BuddyActivity.build: 0.2, BuddyActivity.read: 0.08,
         ]
         for (activity, _) in _weights { strength += (table[activity] ?? 0) * weight(activity) }
         return min(1, strength)
@@ -600,8 +669,16 @@ final class BuddyPoser {
             return _styles[BuddyActivity.held]?.index == 1 ? BuddyExpression.content : BuddyExpression.joy
         case BuddyActivity.fallen: return fallenExpression(body)
         case BuddyActivity.float: return BuddyExpression.joy
+        case BuddyActivity.paint:
+            if let project = project(BuddyProject.paint) {
+                return _projectPoses.paintFace(project.time(at: _clock), progress: project.progress(at: _clock))
+            }
+        case BuddyActivity.build:
+            if let project = project(BuddyProject.tower) { return _projectPoses.buildFace(project, clock: _clock) }
+        case BuddyActivity.read: return _projectPoses.readFace(localTime(BuddyActivity.read))
         default: break
         }
+        if body.isSulking || body.grumpy > 0.55 { return BuddyExpression.grumpy }
         if _affection.value > 0.45 { return BuddyExpression.content }
         if body.isHovered { return BuddyExpression.smile }
         return _life.restingFace
@@ -674,6 +751,9 @@ final class BuddyPoser {
                 _nextTrail = _clock + 0.22
             }
         }
+        updateProjectProps(dt: dt)
+        showEmotes(pose: pose)
+        _props.setBackpack(skin: _skin, shown: pose.bag, lid: pose.bagLid)
         _rig.setBellMics(left: pose.bells, right: max(pose.bells, pose.mic))
         _rig.setDragonProps(scroll: pose.scroll, coin: pose.coin, mug: pose.mug)
         updateMeal(pose: pose, body: body)
@@ -711,6 +791,46 @@ final class BuddyPoser {
     }
 
     private var _meal: BuddyFood?
+
+    /// What it feels, over its head: a mark that pops up and goes (hearts come in twos and threes, sweat flies off).
+    private func showEmotes(pose: BuddyPose) {
+        guard !_pendingEmotes.isEmpty else { return }
+        for emote in _pendingEmotes {
+            switch emote {
+            case BuddyEffectKind.heart:
+                for (index, x) in [Float(-0.3), 0.25, -0.05].enumerated() {
+                    _effects.spawn(BuddyEffectCue(kind: emote, position: _kinematics.headPoint(pose, SIMD3(x, 1.9 + Float(index) * 0.12, 0.35)),
+                                                  size: 0.2))
+                }
+            case BuddyEffectKind.sweat:
+                _effects.spawn(BuddyEffectCue(kind: emote, position: _kinematics.headPoint(pose, SIMD3(0.55, 1.5, 0.35)), size: 1))
+            default:
+                // Beside the top of its head, clear of horns, plumes and tufts.
+                _effects.spawn(BuddyEffectCue(kind: emote, position: _kinematics.headPoint(pose, SIMD3(0.95, 2.05, 0.4)), size: 0.68))
+            }
+        }
+        _pendingEmotes.removeAll()
+    }
+
+    /// The easel and its painting, the brush and palette, the tower, the book, and the find in its hand.
+    private func updateProjectProps(dt: Float) {
+        let paint = weight(BuddyActivity.paint)
+        _props.setEasel(shown: paint, progress: project(BuddyProject.paint)?.painted(at: _clock) ?? 0)
+        _props.setTools(brush: paint, palette: paint)
+        let build = weight(BuddyActivity.build)
+        var blocks = 0, pop: Float = 1, carried: Float = 0, topple: Float = 0
+        if let tower = project(BuddyProject.tower) {
+            topple = tower.topple(at: _clock)
+            blocks = tower.blocksPlaced(at: _clock)
+            carried = _projectPoses.carriedBlock(tower, clock: _clock) * build
+            let step = tower.blockStep(at: _clock)
+            pop = step.index < 6 && step.u > 0.47 ? ((step.u - 0.47) / 0.12).clamped01 : 1
+            if tower.time(at: _clock) > tower.pushTime + 3.2 { _project = nil }
+        }
+        _props.setTower(shown: topple > 0 ? 1 : build, blocks: blocks, pop: pop, carried: carried, topple: topple, dt: dt)
+        _props.setBook(shown: weight(BuddyActivity.read))
+        _props.setFind(_carried, shown: _carryShown.value)
+    }
 
     /// The forest fairy's wings: a fast beat while flying, a flutter at the top of a jump, frantic flapping when it
     /// falls or is thrown, a buzz while dangling from the pointer, folded back while it sleeps, and now and then a

@@ -113,3 +113,27 @@ final class MemoryStatsStore: BuddyStatsStoring {
         _minutes[day, default: 0] += minutes
     }
 }
+
+/// What the buddy keeps between launches, in the app's preferences.
+final class DefaultsLifeStore: BuddyLifeStoring {
+    private let _defaults: UserDefaults
+    private let _findsKey = "finds."
+    private let _concertKey = "lastConcert"
+
+    init(defaults: UserDefaults) {
+        _defaults = defaults
+    }
+
+    func finds(skin: String) -> [String] {
+        _defaults.stringArray(forKey: _findsKey + skin) ?? []
+    }
+
+    func addFind(_ id: String, skin: String) {
+        _defaults.set(finds(skin: skin) + [id], forKey: _findsKey + skin)
+    }
+
+    var lastConcert: String? {
+        get { _defaults.string(forKey: _concertKey) }
+        set { _defaults.set(newValue, forKey: _concertKey) }
+    }
+}

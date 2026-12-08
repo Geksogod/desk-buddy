@@ -1945,6 +1945,754 @@
    ],
    "parent": null,
    "kind": "free"
+  },
+  "backpack.classic": {
+   "matrix": [
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ],
+   "parent": null,
+   "kind": "free"
+  },
+  "backpackLid.classic": {
+   "matrix": [
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ],
+   "parent": null,
+   "kind": "free"
+  },
+  "backpack.forestFairy": {
+   "matrix": [
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ],
+   "parent": null,
+   "kind": "free"
+  },
+  "backpackLid.forestFairy": {
+   "matrix": [
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ],
+   "parent": null,
+   "kind": "free"
+  },
+  "backpack.bellplume": {
+   "matrix": [
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ],
+   "parent": null,
+   "kind": "free"
+  },
+  "backpackLid.bellplume": {
+   "matrix": [
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ],
+   "parent": null,
+   "kind": "free"
+  },
+  "backpack.dragonPrince": {
+   "matrix": [
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ],
+   "parent": null,
+   "kind": "free"
+  },
+  "backpackLid.dragonPrince": {
+   "matrix": [
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ],
+   "parent": null,
+   "kind": "free"
+  },
+  "trinket.keycapBlue": {
+   "matrix": [
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ],
+   "parent": null,
+   "kind": "free"
+  },
+  "trinket.keycapPink": {
+   "matrix": [
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ],
+   "parent": null,
+   "kind": "free"
+  },
+  "trinket.keycapGold": {
+   "matrix": [
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ],
+   "parent": null,
+   "kind": "free"
+  },
+  "trinket.marble": {
+   "matrix": [
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ],
+   "parent": null,
+   "kind": "free"
+  },
+  "trinket.acorn": {
+   "matrix": [
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ],
+   "parent": null,
+   "kind": "free"
+  },
+  "trinket.daisy": {
+   "matrix": [
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ],
+   "parent": null,
+   "kind": "free"
+  },
+  "trinket.mushroom": {
+   "matrix": [
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ],
+   "parent": null,
+   "kind": "free"
+  },
+  "trinket.goldLeaf": {
+   "matrix": [
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ],
+   "parent": null,
+   "kind": "free"
+  },
+  "trinket.bell": {
+   "matrix": [
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ],
+   "parent": null,
+   "kind": "free"
+  },
+  "trinket.bow": {
+   "matrix": [
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ],
+   "parent": null,
+   "kind": "free"
+  },
+  "trinket.starCharm": {
+   "matrix": [
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ],
+   "parent": null,
+   "kind": "free"
+  },
+  "trinket.pearl": {
+   "matrix": [
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ],
+   "parent": null,
+   "kind": "free"
+  },
+  "trinket.coin": {
+   "matrix": [
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ],
+   "parent": null,
+   "kind": "free"
+  },
+  "trinket.ruby": {
+   "matrix": [
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ],
+   "parent": null,
+   "kind": "free"
+  },
+  "trinket.ring": {
+   "matrix": [
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ],
+   "parent": null,
+   "kind": "free"
+  },
+  "easel": {
+   "matrix": [
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ],
+   "parent": null,
+   "kind": "free"
+  },
+  "brush": {
+   "matrix": [
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ],
+   "parent": null,
+   "kind": "free"
+  },
+  "palette": {
+   "matrix": [
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ],
+   "parent": null,
+   "kind": "free"
+  },
+  "block.0": {
+   "matrix": [
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ],
+   "parent": null,
+   "kind": "free"
+  },
+  "block.1": {
+   "matrix": [
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ],
+   "parent": null,
+   "kind": "free"
+  },
+  "block.2": {
+   "matrix": [
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ],
+   "parent": null,
+   "kind": "free"
+  },
+  "block.3": {
+   "matrix": [
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ],
+   "parent": null,
+   "kind": "free"
+  },
+  "book": {
+   "matrix": [
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ],
+   "parent": null,
+   "kind": "free"
+  },
+  "emote.exclaim": {
+   "matrix": [
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ],
+   "parent": null,
+   "kind": "free"
+  },
+  "emote.anger": {
+   "matrix": [
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ],
+   "parent": null,
+   "kind": "free"
+  },
+  "emote.idea": {
+   "matrix": [
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ],
+   "parent": null,
+   "kind": "free"
   }
  },
  "parts": [
@@ -8318,6 +9066,1231 @@
    "triangles": {
     "offset": 86608832,
     "length": 15504
+   },
+   "outfit": null
+  },
+  {
+   "name": "backpack.classic.food",
+   "anchor": "backpack.classic",
+   "group": null,
+   "shading": "food",
+   "vertexCount": 686,
+   "triangleCount": 1352,
+   "positions": {
+    "offset": 86624336,
+    "length": 8232
+   },
+   "normals": {
+    "offset": 86632576,
+    "length": 8232
+   },
+   "paint": {
+    "offset": 86640816,
+    "length": 10976
+   },
+   "triangles": {
+    "offset": 86651792,
+    "length": 16224
+   },
+   "outfit": null
+  },
+  {
+   "name": "backpack.classic.foodGloss",
+   "anchor": "backpack.classic",
+   "group": null,
+   "shading": "foodGloss",
+   "vertexCount": 282,
+   "triangleCount": 560,
+   "positions": {
+    "offset": 86668016,
+    "length": 3384
+   },
+   "normals": {
+    "offset": 86671408,
+    "length": 3384
+   },
+   "paint": {
+    "offset": 86674800,
+    "length": 4512
+   },
+   "triangles": {
+    "offset": 86679312,
+    "length": 6720
+   },
+   "outfit": null
+  },
+  {
+   "name": "backpackLid.classic.food",
+   "anchor": "backpackLid.classic",
+   "group": null,
+   "shading": "food",
+   "vertexCount": 444,
+   "triangleCount": 880,
+   "positions": {
+    "offset": 86686032,
+    "length": 5328
+   },
+   "normals": {
+    "offset": 86691360,
+    "length": 5328
+   },
+   "paint": {
+    "offset": 86696688,
+    "length": 7104
+   },
+   "triangles": {
+    "offset": 86703792,
+    "length": 10560
+   },
+   "outfit": null
+  },
+  {
+   "name": "backpackLid.classic.foodGloss",
+   "anchor": "backpackLid.classic",
+   "group": null,
+   "shading": "foodGloss",
+   "vertexCount": 482,
+   "triangleCount": 960,
+   "positions": {
+    "offset": 86714352,
+    "length": 5784
+   },
+   "normals": {
+    "offset": 86720144,
+    "length": 5784
+   },
+   "paint": {
+    "offset": 86725936,
+    "length": 7712
+   },
+   "triangles": {
+    "offset": 86733648,
+    "length": 11520
+   },
+   "outfit": null
+  },
+  {
+   "name": "backpack.forestFairy.food",
+   "anchor": "backpack.forestFairy",
+   "group": null,
+   "shading": "food",
+   "vertexCount": 686,
+   "triangleCount": 1352,
+   "positions": {
+    "offset": 86745168,
+    "length": 8232
+   },
+   "normals": {
+    "offset": 86753408,
+    "length": 8232
+   },
+   "paint": {
+    "offset": 86761648,
+    "length": 10976
+   },
+   "triangles": {
+    "offset": 86772624,
+    "length": 16224
+   },
+   "outfit": null
+  },
+  {
+   "name": "backpack.forestFairy.foodGloss",
+   "anchor": "backpack.forestFairy",
+   "group": null,
+   "shading": "foodGloss",
+   "vertexCount": 282,
+   "triangleCount": 560,
+   "positions": {
+    "offset": 86788848,
+    "length": 3384
+   },
+   "normals": {
+    "offset": 86792240,
+    "length": 3384
+   },
+   "paint": {
+    "offset": 86795632,
+    "length": 4512
+   },
+   "triangles": {
+    "offset": 86800144,
+    "length": 6720
+   },
+   "outfit": null
+  },
+  {
+   "name": "backpackLid.forestFairy.food",
+   "anchor": "backpackLid.forestFairy",
+   "group": null,
+   "shading": "food",
+   "vertexCount": 802,
+   "triangleCount": 1556,
+   "positions": {
+    "offset": 86806864,
+    "length": 9624
+   },
+   "normals": {
+    "offset": 86816496,
+    "length": 9624
+   },
+   "paint": {
+    "offset": 86826128,
+    "length": 12832
+   },
+   "triangles": {
+    "offset": 86838960,
+    "length": 18672
+   },
+   "outfit": null
+  },
+  {
+   "name": "backpack.bellplume.food",
+   "anchor": "backpack.bellplume",
+   "group": null,
+   "shading": "food",
+   "vertexCount": 686,
+   "triangleCount": 1352,
+   "positions": {
+    "offset": 86857632,
+    "length": 8232
+   },
+   "normals": {
+    "offset": 86865872,
+    "length": 8232
+   },
+   "paint": {
+    "offset": 86874112,
+    "length": 10976
+   },
+   "triangles": {
+    "offset": 86885088,
+    "length": 16224
+   },
+   "outfit": null
+  },
+  {
+   "name": "backpack.bellplume.foodGloss",
+   "anchor": "backpack.bellplume",
+   "group": null,
+   "shading": "foodGloss",
+   "vertexCount": 282,
+   "triangleCount": 560,
+   "positions": {
+    "offset": 86901312,
+    "length": 3384
+   },
+   "normals": {
+    "offset": 86904704,
+    "length": 3384
+   },
+   "paint": {
+    "offset": 86908096,
+    "length": 4512
+   },
+   "triangles": {
+    "offset": 86912608,
+    "length": 6720
+   },
+   "outfit": null
+  },
+  {
+   "name": "backpackLid.bellplume.food",
+   "anchor": "backpackLid.bellplume",
+   "group": null,
+   "shading": "food",
+   "vertexCount": 444,
+   "triangleCount": 880,
+   "positions": {
+    "offset": 86919328,
+    "length": 5328
+   },
+   "normals": {
+    "offset": 86924656,
+    "length": 5328
+   },
+   "paint": {
+    "offset": 86929984,
+    "length": 7104
+   },
+   "triangles": {
+    "offset": 86937088,
+    "length": 10560
+   },
+   "outfit": null
+  },
+  {
+   "name": "backpackLid.bellplume.foodGloss",
+   "anchor": "backpackLid.bellplume",
+   "group": null,
+   "shading": "foodGloss",
+   "vertexCount": 294,
+   "triangleCount": 580,
+   "positions": {
+    "offset": 86947648,
+    "length": 3528
+   },
+   "normals": {
+    "offset": 86951184,
+    "length": 3528
+   },
+   "paint": {
+    "offset": 86954720,
+    "length": 4704
+   },
+   "triangles": {
+    "offset": 86959424,
+    "length": 6960
+   },
+   "outfit": null
+  },
+  {
+   "name": "backpack.dragonPrince.food",
+   "anchor": "backpack.dragonPrince",
+   "group": null,
+   "shading": "food",
+   "vertexCount": 686,
+   "triangleCount": 1352,
+   "positions": {
+    "offset": 86966384,
+    "length": 8232
+   },
+   "normals": {
+    "offset": 86974624,
+    "length": 8232
+   },
+   "paint": {
+    "offset": 86982864,
+    "length": 10976
+   },
+   "triangles": {
+    "offset": 86993840,
+    "length": 16224
+   },
+   "outfit": null
+  },
+  {
+   "name": "backpack.dragonPrince.foodGloss",
+   "anchor": "backpack.dragonPrince",
+   "group": null,
+   "shading": "foodGloss",
+   "vertexCount": 282,
+   "triangleCount": 560,
+   "positions": {
+    "offset": 87010064,
+    "length": 3384
+   },
+   "normals": {
+    "offset": 87013456,
+    "length": 3384
+   },
+   "paint": {
+    "offset": 87016848,
+    "length": 4512
+   },
+   "triangles": {
+    "offset": 87021360,
+    "length": 6720
+   },
+   "outfit": null
+  },
+  {
+   "name": "backpackLid.dragonPrince.food",
+   "anchor": "backpackLid.dragonPrince",
+   "group": null,
+   "shading": "food",
+   "vertexCount": 444,
+   "triangleCount": 880,
+   "positions": {
+    "offset": 87028080,
+    "length": 5328
+   },
+   "normals": {
+    "offset": 87033408,
+    "length": 5328
+   },
+   "paint": {
+    "offset": 87038736,
+    "length": 7104
+   },
+   "triangles": {
+    "offset": 87045840,
+    "length": 10560
+   },
+   "outfit": null
+  },
+  {
+   "name": "backpackLid.dragonPrince.foodGloss",
+   "anchor": "backpackLid.dragonPrince",
+   "group": null,
+   "shading": "foodGloss",
+   "vertexCount": 964,
+   "triangleCount": 1920,
+   "positions": {
+    "offset": 87056400,
+    "length": 11568
+   },
+   "normals": {
+    "offset": 87067968,
+    "length": 11568
+   },
+   "paint": {
+    "offset": 87079536,
+    "length": 15424
+   },
+   "triangles": {
+    "offset": 87094960,
+    "length": 23040
+   },
+   "outfit": null
+  },
+  {
+   "name": "trinket.keycapBlue.food",
+   "anchor": "trinket.keycapBlue",
+   "group": null,
+   "shading": "food",
+   "vertexCount": 162,
+   "triangleCount": 320,
+   "positions": {
+    "offset": 87118000,
+    "length": 1944
+   },
+   "normals": {
+    "offset": 87119952,
+    "length": 1944
+   },
+   "paint": {
+    "offset": 87121904,
+    "length": 2592
+   },
+   "triangles": {
+    "offset": 87124496,
+    "length": 3840
+   },
+   "outfit": null
+  },
+  {
+   "name": "trinket.keycapBlue.foodGloss",
+   "anchor": "trinket.keycapBlue",
+   "group": null,
+   "shading": "foodGloss",
+   "vertexCount": 194,
+   "triangleCount": 384,
+   "positions": {
+    "offset": 87128336,
+    "length": 2328
+   },
+   "normals": {
+    "offset": 87130672,
+    "length": 2328
+   },
+   "paint": {
+    "offset": 87133008,
+    "length": 3104
+   },
+   "triangles": {
+    "offset": 87136112,
+    "length": 4608
+   },
+   "outfit": null
+  },
+  {
+   "name": "trinket.keycapPink.food",
+   "anchor": "trinket.keycapPink",
+   "group": null,
+   "shading": "food",
+   "vertexCount": 162,
+   "triangleCount": 320,
+   "positions": {
+    "offset": 87140720,
+    "length": 1944
+   },
+   "normals": {
+    "offset": 87142672,
+    "length": 1944
+   },
+   "paint": {
+    "offset": 87144624,
+    "length": 2592
+   },
+   "triangles": {
+    "offset": 87147216,
+    "length": 3840
+   },
+   "outfit": null
+  },
+  {
+   "name": "trinket.keycapPink.foodGloss",
+   "anchor": "trinket.keycapPink",
+   "group": null,
+   "shading": "foodGloss",
+   "vertexCount": 194,
+   "triangleCount": 384,
+   "positions": {
+    "offset": 87151056,
+    "length": 2328
+   },
+   "normals": {
+    "offset": 87153392,
+    "length": 2328
+   },
+   "paint": {
+    "offset": 87155728,
+    "length": 3104
+   },
+   "triangles": {
+    "offset": 87158832,
+    "length": 4608
+   },
+   "outfit": null
+  },
+  {
+   "name": "trinket.keycapGold.food",
+   "anchor": "trinket.keycapGold",
+   "group": null,
+   "shading": "food",
+   "vertexCount": 162,
+   "triangleCount": 320,
+   "positions": {
+    "offset": 87163440,
+    "length": 1944
+   },
+   "normals": {
+    "offset": 87165392,
+    "length": 1944
+   },
+   "paint": {
+    "offset": 87167344,
+    "length": 2592
+   },
+   "triangles": {
+    "offset": 87169936,
+    "length": 3840
+   },
+   "outfit": null
+  },
+  {
+   "name": "trinket.keycapGold.foodGloss",
+   "anchor": "trinket.keycapGold",
+   "group": null,
+   "shading": "foodGloss",
+   "vertexCount": 194,
+   "triangleCount": 384,
+   "positions": {
+    "offset": 87173776,
+    "length": 2328
+   },
+   "normals": {
+    "offset": 87176112,
+    "length": 2328
+   },
+   "paint": {
+    "offset": 87178448,
+    "length": 3104
+   },
+   "triangles": {
+    "offset": 87181552,
+    "length": 4608
+   },
+   "outfit": null
+  },
+  {
+   "name": "trinket.marble.foodGloss",
+   "anchor": "trinket.marble",
+   "group": null,
+   "shading": "foodGloss",
+   "vertexCount": 314,
+   "triangleCount": 624,
+   "positions": {
+    "offset": 87186160,
+    "length": 3768
+   },
+   "normals": {
+    "offset": 87189936,
+    "length": 3768
+   },
+   "paint": {
+    "offset": 87193712,
+    "length": 5024
+   },
+   "triangles": {
+    "offset": 87198736,
+    "length": 7488
+   },
+   "outfit": null
+  },
+  {
+   "name": "trinket.acorn.food",
+   "anchor": "trinket.acorn",
+   "group": null,
+   "shading": "food",
+   "vertexCount": 88,
+   "triangleCount": 168,
+   "positions": {
+    "offset": 87206224,
+    "length": 1056
+   },
+   "normals": {
+    "offset": 87207280,
+    "length": 1056
+   },
+   "paint": {
+    "offset": 87208336,
+    "length": 1408
+   },
+   "triangles": {
+    "offset": 87209744,
+    "length": 2016
+   },
+   "outfit": null
+  },
+  {
+   "name": "trinket.acorn.foodGloss",
+   "anchor": "trinket.acorn",
+   "group": null,
+   "shading": "foodGloss",
+   "vertexCount": 222,
+   "triangleCount": 440,
+   "positions": {
+    "offset": 87211760,
+    "length": 2664
+   },
+   "normals": {
+    "offset": 87214432,
+    "length": 2664
+   },
+   "paint": {
+    "offset": 87217104,
+    "length": 3552
+   },
+   "triangles": {
+    "offset": 87220656,
+    "length": 5280
+   },
+   "outfit": null
+  },
+  {
+   "name": "trinket.daisy.food",
+   "anchor": "trinket.daisy",
+   "group": null,
+   "shading": "food",
+   "vertexCount": 372,
+   "triangleCount": 700,
+   "positions": {
+    "offset": 87225936,
+    "length": 4464
+   },
+   "normals": {
+    "offset": 87230400,
+    "length": 4464
+   },
+   "paint": {
+    "offset": 87234864,
+    "length": 5952
+   },
+   "triangles": {
+    "offset": 87240816,
+    "length": 8400
+   },
+   "outfit": null
+  },
+  {
+   "name": "trinket.mushroom.food",
+   "anchor": "trinket.mushroom",
+   "group": null,
+   "shading": "food",
+   "vertexCount": 50,
+   "triangleCount": 96,
+   "positions": {
+    "offset": 87249216,
+    "length": 600
+   },
+   "normals": {
+    "offset": 87249824,
+    "length": 600
+   },
+   "paint": {
+    "offset": 87250432,
+    "length": 800
+   },
+   "triangles": {
+    "offset": 87251232,
+    "length": 1152
+   },
+   "outfit": null
+  },
+  {
+   "name": "trinket.mushroom.foodGloss",
+   "anchor": "trinket.mushroom",
+   "group": null,
+   "shading": "foodGloss",
+   "vertexCount": 170,
+   "triangleCount": 336,
+   "positions": {
+    "offset": 87252384,
+    "length": 2040
+   },
+   "normals": {
+    "offset": 87254432,
+    "length": 2040
+   },
+   "paint": {
+    "offset": 87256480,
+    "length": 2720
+   },
+   "triangles": {
+    "offset": 87259200,
+    "length": 4032
+   },
+   "outfit": null
+  },
+  {
+   "name": "trinket.goldLeaf.foodGloss",
+   "anchor": "trinket.goldLeaf",
+   "group": null,
+   "shading": "foodGloss",
+   "vertexCount": 674,
+   "triangleCount": 1344,
+   "positions": {
+    "offset": 87263232,
+    "length": 8088
+   },
+   "normals": {
+    "offset": 87271328,
+    "length": 8088
+   },
+   "paint": {
+    "offset": 87279424,
+    "length": 10784
+   },
+   "triangles": {
+    "offset": 87290208,
+    "length": 16128
+   },
+   "outfit": null
+  },
+  {
+   "name": "trinket.bell.foodGloss",
+   "anchor": "trinket.bell",
+   "group": null,
+   "shading": "foodGloss",
+   "vertexCount": 294,
+   "triangleCount": 580,
+   "positions": {
+    "offset": 87306336,
+    "length": 3528
+   },
+   "normals": {
+    "offset": 87309872,
+    "length": 3528
+   },
+   "paint": {
+    "offset": 87313408,
+    "length": 4704
+   },
+   "triangles": {
+    "offset": 87318112,
+    "length": 6960
+   },
+   "outfit": null
+  },
+  {
+   "name": "trinket.bow.food",
+   "anchor": "trinket.bow",
+   "group": null,
+   "shading": "food",
+   "vertexCount": 1180,
+   "triangleCount": 2340,
+   "positions": {
+    "offset": 87325072,
+    "length": 14160
+   },
+   "normals": {
+    "offset": 87339232,
+    "length": 14160
+   },
+   "paint": {
+    "offset": 87353392,
+    "length": 18880
+   },
+   "triangles": {
+    "offset": 87372272,
+    "length": 28080
+   },
+   "outfit": null
+  },
+  {
+   "name": "trinket.starCharm.foodGloss",
+   "anchor": "trinket.starCharm",
+   "group": null,
+   "shading": "foodGloss",
+   "vertexCount": 842,
+   "triangleCount": 1680,
+   "positions": {
+    "offset": 87400352,
+    "length": 10104
+   },
+   "normals": {
+    "offset": 87410464,
+    "length": 10104
+   },
+   "paint": {
+    "offset": 87420576,
+    "length": 13472
+   },
+   "triangles": {
+    "offset": 87434048,
+    "length": 20160
+   },
+   "outfit": null
+  },
+  {
+   "name": "trinket.pearl.foodGloss",
+   "anchor": "trinket.pearl",
+   "group": null,
+   "shading": "foodGloss",
+   "vertexCount": 222,
+   "triangleCount": 440,
+   "positions": {
+    "offset": 87454208,
+    "length": 2664
+   },
+   "normals": {
+    "offset": 87456880,
+    "length": 2664
+   },
+   "paint": {
+    "offset": 87459552,
+    "length": 3552
+   },
+   "triangles": {
+    "offset": 87463104,
+    "length": 5280
+   },
+   "outfit": null
+  },
+  {
+   "name": "trinket.coin.foodGloss",
+   "anchor": "trinket.coin",
+   "group": null,
+   "shading": "foodGloss",
+   "vertexCount": 802,
+   "triangleCount": 1600,
+   "positions": {
+    "offset": 87468384,
+    "length": 9624
+   },
+   "normals": {
+    "offset": 87478016,
+    "length": 9624
+   },
+   "paint": {
+    "offset": 87487648,
+    "length": 12832
+   },
+   "triangles": {
+    "offset": 87500480,
+    "length": 19200
+   },
+   "outfit": null
+  },
+  {
+   "name": "trinket.ruby.foodGloss",
+   "anchor": "trinket.ruby",
+   "group": null,
+   "shading": "foodGloss",
+   "vertexCount": 26,
+   "triangleCount": 48,
+   "positions": {
+    "offset": 87519680,
+    "length": 312
+   },
+   "normals": {
+    "offset": 87520000,
+    "length": 312
+   },
+   "paint": {
+    "offset": 87520320,
+    "length": 416
+   },
+   "triangles": {
+    "offset": 87520736,
+    "length": 576
+   },
+   "outfit": null
+  },
+  {
+   "name": "trinket.ring.foodGloss",
+   "anchor": "trinket.ring",
+   "group": null,
+   "shading": "foodGloss",
+   "vertexCount": 386,
+   "triangleCount": 768,
+   "positions": {
+    "offset": 87521312,
+    "length": 4632
+   },
+   "normals": {
+    "offset": 87525952,
+    "length": 4632
+   },
+   "paint": {
+    "offset": 87530592,
+    "length": 6176
+   },
+   "triangles": {
+    "offset": 87536768,
+    "length": 9216
+   },
+   "outfit": null
+  },
+  {
+   "name": "easel.food",
+   "anchor": "easel",
+   "group": null,
+   "shading": "food",
+   "vertexCount": 558,
+   "triangleCount": 1088,
+   "positions": {
+    "offset": 87545984,
+    "length": 6696
+   },
+   "normals": {
+    "offset": 87552688,
+    "length": 6696
+   },
+   "paint": {
+    "offset": 87559392,
+    "length": 8928
+   },
+   "triangles": {
+    "offset": 87568320,
+    "length": 13056
+   },
+   "outfit": null
+  },
+  {
+   "name": "brush.food",
+   "anchor": "brush",
+   "group": null,
+   "shading": "food",
+   "vertexCount": 86,
+   "triangleCount": 168,
+   "positions": {
+    "offset": 87581376,
+    "length": 1032
+   },
+   "normals": {
+    "offset": 87582416,
+    "length": 1032
+   },
+   "paint": {
+    "offset": 87583456,
+    "length": 1376
+   },
+   "triangles": {
+    "offset": 87584832,
+    "length": 2016
+   },
+   "outfit": null
+  },
+  {
+   "name": "brush.foodGloss",
+   "anchor": "brush",
+   "group": null,
+   "shading": "foodGloss",
+   "vertexCount": 44,
+   "triangleCount": 80,
+   "positions": {
+    "offset": 87586848,
+    "length": 528
+   },
+   "normals": {
+    "offset": 87587376,
+    "length": 528
+   },
+   "paint": {
+    "offset": 87587904,
+    "length": 704
+   },
+   "triangles": {
+    "offset": 87588608,
+    "length": 960
+   },
+   "outfit": null
+  },
+  {
+   "name": "palette.food",
+   "anchor": "palette",
+   "group": null,
+   "shading": "food",
+   "vertexCount": 514,
+   "triangleCount": 1024,
+   "positions": {
+    "offset": 87589568,
+    "length": 6168
+   },
+   "normals": {
+    "offset": 87595744,
+    "length": 6168
+   },
+   "paint": {
+    "offset": 87601920,
+    "length": 8224
+   },
+   "triangles": {
+    "offset": 87610144,
+    "length": 12288
+   },
+   "outfit": null
+  },
+  {
+   "name": "palette.foodGloss",
+   "anchor": "palette",
+   "group": null,
+   "shading": "foodGloss",
+   "vertexCount": 310,
+   "triangleCount": 600,
+   "positions": {
+    "offset": 87622432,
+    "length": 3720
+   },
+   "normals": {
+    "offset": 87626160,
+    "length": 3720
+   },
+   "paint": {
+    "offset": 87629888,
+    "length": 4960
+   },
+   "triangles": {
+    "offset": 87634848,
+    "length": 7200
+   },
+   "outfit": null
+  },
+  {
+   "name": "block.0.food",
+   "anchor": "block.0",
+   "group": null,
+   "shading": "food",
+   "vertexCount": 322,
+   "triangleCount": 640,
+   "positions": {
+    "offset": 87642048,
+    "length": 3864
+   },
+   "normals": {
+    "offset": 87645920,
+    "length": 3864
+   },
+   "paint": {
+    "offset": 87649792,
+    "length": 5152
+   },
+   "triangles": {
+    "offset": 87654944,
+    "length": 7680
+   },
+   "outfit": null
+  },
+  {
+   "name": "block.1.food",
+   "anchor": "block.1",
+   "group": null,
+   "shading": "food",
+   "vertexCount": 322,
+   "triangleCount": 640,
+   "positions": {
+    "offset": 87662624,
+    "length": 3864
+   },
+   "normals": {
+    "offset": 87666496,
+    "length": 3864
+   },
+   "paint": {
+    "offset": 87670368,
+    "length": 5152
+   },
+   "triangles": {
+    "offset": 87675520,
+    "length": 7680
+   },
+   "outfit": null
+  },
+  {
+   "name": "block.2.food",
+   "anchor": "block.2",
+   "group": null,
+   "shading": "food",
+   "vertexCount": 322,
+   "triangleCount": 640,
+   "positions": {
+    "offset": 87683200,
+    "length": 3864
+   },
+   "normals": {
+    "offset": 87687072,
+    "length": 3864
+   },
+   "paint": {
+    "offset": 87690944,
+    "length": 5152
+   },
+   "triangles": {
+    "offset": 87696096,
+    "length": 7680
+   },
+   "outfit": null
+  },
+  {
+   "name": "block.3.food",
+   "anchor": "block.3",
+   "group": null,
+   "shading": "food",
+   "vertexCount": 322,
+   "triangleCount": 640,
+   "positions": {
+    "offset": 87703776,
+    "length": 3864
+   },
+   "normals": {
+    "offset": 87707648,
+    "length": 3864
+   },
+   "paint": {
+    "offset": 87711520,
+    "length": 5152
+   },
+   "triangles": {
+    "offset": 87716672,
+    "length": 7680
+   },
+   "outfit": null
+  },
+  {
+   "name": "book.food",
+   "anchor": "book",
+   "group": null,
+   "shading": "food",
+   "vertexCount": 670,
+   "triangleCount": 1320,
+   "positions": {
+    "offset": 87724352,
+    "length": 8040
+   },
+   "normals": {
+    "offset": 87732400,
+    "length": 8040
+   },
+   "paint": {
+    "offset": 87740448,
+    "length": 10720
+   },
+   "triangles": {
+    "offset": 87751168,
+    "length": 15840
+   },
+   "outfit": null
+  },
+  {
+   "name": "book.foodGloss",
+   "anchor": "book",
+   "group": null,
+   "shading": "foodGloss",
+   "vertexCount": 482,
+   "triangleCount": 960,
+   "positions": {
+    "offset": 87767008,
+    "length": 5784
+   },
+   "normals": {
+    "offset": 87772800,
+    "length": 5784
+   },
+   "paint": {
+    "offset": 87778592,
+    "length": 7712
+   },
+   "triangles": {
+    "offset": 87786304,
+    "length": 11520
+   },
+   "outfit": null
+  },
+  {
+   "name": "emote.exclaim.foodGloss",
+   "anchor": "emote.exclaim",
+   "group": null,
+   "shading": "foodGloss",
+   "vertexCount": 532,
+   "triangleCount": 1056,
+   "positions": {
+    "offset": 87797824,
+    "length": 6384
+   },
+   "normals": {
+    "offset": 87804208,
+    "length": 6384
+   },
+   "paint": {
+    "offset": 87810592,
+    "length": 8512
+   },
+   "triangles": {
+    "offset": 87819104,
+    "length": 12672
+   },
+   "outfit": null
+  },
+  {
+   "name": "emote.anger.foodGloss",
+   "anchor": "emote.anger",
+   "group": null,
+   "shading": "foodGloss",
+   "vertexCount": 552,
+   "triangleCount": 1088,
+   "positions": {
+    "offset": 87831776,
+    "length": 6624
+   },
+   "normals": {
+    "offset": 87838400,
+    "length": 6624
+   },
+   "paint": {
+    "offset": 87845024,
+    "length": 8832
+   },
+   "triangles": {
+    "offset": 87853856,
+    "length": 13056
+   },
+   "outfit": null
+  },
+  {
+   "name": "emote.idea.foodGloss",
+   "anchor": "emote.idea",
+   "group": null,
+   "shading": "foodGloss",
+   "vertexCount": 726,
+   "triangleCount": 1416,
+   "positions": {
+    "offset": 87866912,
+    "length": 8712
+   },
+   "normals": {
+    "offset": 87875632,
+    "length": 8712
+   },
+   "paint": {
+    "offset": 87884352,
+    "length": 11616
+   },
+   "triangles": {
+    "offset": 87895968,
+    "length": 16992
    },
    "outfit": null
   }

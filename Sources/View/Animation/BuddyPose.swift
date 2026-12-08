@@ -56,13 +56,16 @@ struct BuddyPose {
     var coin: Float = 0
     var mug: Float = 0
     var tailSwish: Float = 0
+    /// Its backpack, set down beside it (0 away, 1 there), and its lid (0 shut, 1 open).
+    var bag: Float = 0
+    var bagLid: Float = 0
 
     private static let channels: [WritableKeyPath<BuddyPose, Float>] = [
         \.shiftX, \.shiftY, \.facing, \.spin, \.tumble, \.flip, \.lift, \.squash, \.pitch, \.twist, \.roll,
         \.headPitch, \.headYaw, \.headRoll, \.headSquash, \.armLeftSwing, \.armLeftRaise, \.armRightSwing, \.armRightRaise,
         \.legLeftSwing, \.legLeftSpread, \.legRightSwing, \.legRightSpread, \.eyeOpen, \.lookX, \.lookY, \.shadow,
         \.wingBeat, \.wingSpread, \.tailSpread, \.tailFlap, \.bells, \.mic, \.meal, \.mealEaten, \.utensil, \.bite,
-        \.scroll, \.coin, \.mug, \.tailSwish,
+        \.scroll, \.coin, \.mug, \.tailSwish, \.bag, \.bagLid,
     ]
 
     func mixed(with other: BuddyPose, amount: Float) -> BuddyPose {

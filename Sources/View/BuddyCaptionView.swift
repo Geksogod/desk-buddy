@@ -57,6 +57,9 @@ final class BuddyCaptionView: NSView {
         CATransaction.commit()
     }
 
+    /// How tall the pill is.
+    var pillHeight: CGFloat { _height }
+
     func setBottom(_ bottom: CGFloat) {
         _bottom = bottom
         arrange()

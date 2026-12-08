@@ -8,7 +8,7 @@ import SceneKit
 final class BuddyStageView: NSView, BuddyViewing {
     var onFrame: ((Double) -> Void)?
     var onClick: (() -> Void)?
-    var onGrab: ((Double, Double) -> Void)?
+    var onGrab: ((Double, Double) -> Bool)?
     var onRelease: (() -> Void)?
     var onHover: ((Bool) -> Void)?
     var onOffer: ((Bool) -> Void)?
@@ -81,11 +81,32 @@ final class BuddyStageView: NSView, BuddyViewing {
         if abs(origin.x - window.frame.minX) > 0.01 || abs(origin.y - window.frame.minY) > 0.01 {
             window.setFrameOrigin(origin)
         }
+        placeCaption(in: window)
     }
 
     func showBubble(_ text: String?) {
         _caption.show(text)
+        if let window { placeCaption(in: window) }
     }
+
+    /// The caption goes under the buddy's feet, unless that is hidden: standing on the bottom of the screen, under its
+    /// feet is the Dock (always drawn over the buddy) or the screen's edge. Then it goes above its head instead.
+    private func placeCaption(in window: NSWindow) {
+        let below = max(2, window.frame.height * groundFraction - 26)
+        var bottom = below
+        if let screen = window.screen ?? NSScreen.main, window.frame.minY + below < screen.visibleFrame.minY + 1,
+           let head = _stage.figure.bones["head"] {
+            let centre = screenPoint(head.simdConvertPosition(SIMD3(0, 0.55, 0), to: nil), in: window.frame)
+            let top = centre.y + 0.62 * pointsPerUnit - window.frame.minY
+            bottom = min(window.frame.height - _caption.pillHeight - 2, max(below, top))
+        }
+        if abs(bottom - _captionBottom) > 0.5 {
+            _captionBottom = bottom
+            _caption.setBottom(bottom)
+        }
+    }
+
+    private var _captionBottom: CGFloat = -1
 
     func setHeldItems(_ items: [URL]) {
         _heldItems = items
@@ -108,11 +129,16 @@ final class BuddyStageView: NSView, BuddyViewing {
         } else {
             setFrameSize(size)
         }
-        _caption.setBottom(max(2, size.height * groundFraction - 26))
+        _captionBottom = -1
+        if let window { placeCaption(in: window) } else { _caption.setBottom(max(2, size.height * groundFraction - 26)) }
     }
 
     func setSkin(_ skin: String, animated: Bool) {
         _poser.setSkin(skin, animated: animated)
+    }
+
+    func startPainting(_ plan: BuddyPaintingPlan) {
+        _poser.startPainting(plan)
     }
 
     func setVisible(_ isVisible: Bool) {
@@ -358,9 +384,11 @@ final class BuddyStageView: NSView, BuddyViewing {
         guard !_isCarrying, hypot(point.x - start.x, point.y - start.y) > 4 else { return }
         if _mouseDownOnItem {
             handOver(with: event)
-        } else {
+        } else if onGrab?(Double(start.x), Double(start.y)) ?? false {
             _isCarrying = true
-            onGrab?(Double(start.x), Double(start.y))
+        } else {
+            // It hopped out of the way: this press is over, and is not a click either.
+            _mouseDownAt = nil
         }
     }
 

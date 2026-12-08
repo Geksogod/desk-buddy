@@ -17,7 +17,8 @@
 
 `tests/run.sh` compiles the model with the scenario tests and runs them. They cover throwing and bouncing, riding and
 falling off windows, roaming, petting and clicks, moving between screens, sleep and focus modes, holding files, the time
-of day, falls and getting up, meal times and menus, and a half-hour simulation of a misbehaving desktop (windows moved, resized and hidden,
+of day, falls and getting up, meal times and menus, its wants (finding things and packing them in its backpack, coming to
+the pointer to knock, sulking and being won back, seeing projects through), and a half-hour simulation of a misbehaving desktop (windows moved, resized and hidden,
 the Dock showing and hiding) that fails on any frame in which the buddy would jump from place to place.
 
 ## Off-screen probe
@@ -44,9 +45,13 @@ DB_SCENE_OUT=/tmp/scene DB_SCENE=tour "build/Desk Buddy.app/Contents/MacOS/DeskB
 | `dragon` | The Dragon Prince: its gestures, thinking, walking, flying on its wings, a jump, sitting, working, celebrating and sleeping |
 | `meals` | every dish of every outfit, held and being eaten |
 | `meal-long` | a long meal of each kind (45 s): rounds of bites with rests between |
+| `life` | knocking, huffing, sulking, picking up a find, carrying it, packing it in the backpack, looking through the backpack (in each outfit), sighing, hungry, and painting, a tower and reading from start to finish |
+| `paintings` | paintings of each motif, light and weather, as the gallery saves them |
 | `show-…` | the README animations: `show-hello`, `show-walk`, `show-jump`, `show-fall`, `show-hold`, `show-focus`, `show-sleep`, `show-pet`, `show-party` (25 frames a second) |
 
-`DB_SCENE_SIZE=720` sets the picture size in pixels (480 by default). `DB_SKIN=forestFairy` (or `bellplume`, `dragonPrince`) shows any scene in another outfit.
+`DB_SCENE_SIZE=720` sets the picture size in pixels (480 by default). `DB_PROBE_POINTS=1` also prints, for every shot,
+where the hands and the head are and how near each is to the camera, to check what is drawn in front of what (a hand
+reaching for the easel or the backpack, the head over the book). `DB_SKIN=forestFairy` (or `bellplume`, `dragonPrince`) shows any scene in another outfit.
 
 A still of the character from Blender (`--outfit fairy` for the forest fairy, `--outfit bellplume` for Bellplume, `--outfit dragon` for the Dragon Prince,
 `--turn 180` from behind):
@@ -65,6 +70,7 @@ A still of the character from Blender (`--outfit fairy` for the forest fairy, `-
 | `DB_HOLD=/a:/b` | Drops those files on it 2 s after start, as if dragged there. |
 | `DB_WEATHER=rain:12` | Replaces the real weather (`clear`, `cloudy`, `fog`, `rain`, `snow`, `storm`, then °C). |
 | `DB_SECONDS_PER_MINUTE=1` | Makes a "25 minute" focus session last 25 seconds. |
+| `DB_LIFE_PACE=6` | Lives faster, for a demo: its wants build up six times as fast and its projects take a sixth of the time. |
 
 ## README media
 

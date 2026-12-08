@@ -28,6 +28,10 @@ final class AppCoordinator: NSObject, NSApplicationDelegate {
         }
         let model = BuddyModel(stats: DefaultsStatsStore(defaults: defaults), rules: rules, calendar: .current)
         let brain = BuddyBrain(random: SystemRandom())
+        if let pace = environment["DB_LIFE_PACE"].flatMap(Double.init) {
+            // A demo: its wants build up this many times faster and its projects are as much shorter.
+            brain.pace = pace
+        }
 
         let materials = BuddyMatcapMaterials(assets: assets)
         let figure = BuddyFigure(assets: assets, materials: materials)
@@ -36,8 +40,10 @@ final class AppCoordinator: NSObject, NSApplicationDelegate {
         let rig = BuddyFigureRig(figure: figure, shadow: stage.shadow, heldItem: heldItem)
         let effects = BuddyEffects(figure: figure, parent: stage.scene.rootNode)
         let kinematics = BuddyKinematics(torsoPivot: figure.pivots["torso"] ?? .zero, headPivot: figure.pivots["head"] ?? .zero)
+        let painter = BuddyCanvasPainter()
+        let props = BuddyProjectProps(figure: figure, painter: painter)
         let poser = BuddyPoser(rig: rig, effects: effects, kinematics: kinematics, gestures: BuddyGestureLibrary().gestures(),
-                               onAffection: { materials.setBlush($0) })
+                               props: props, onAffection: { materials.setBlush($0) })
         let view = BuddyStageView(stage: stage, poser: poser, menuRenderer: BuddyMenuRenderer(), heldItem: heldItem,
                                   pictures: BuddyItemPictures())
         let panel = BuddyPanel(contentView: view)
@@ -48,6 +54,8 @@ final class AppCoordinator: NSObject, NSApplicationDelegate {
                                        ticker: SecondTicker(), settings: DefaultsSettingsStore(defaults: defaults),
                                        loginItem: LoginItemService(), chime: SystemChime(), files: WorkspaceFiles(),
                                        weather: weatherSource(environment), dayMood: BuddyDayMood(calendar: .current),
+                                       life: DefaultsLifeStore(defaults: defaults),
+                                       gallery: PaintingGallery(renderer: painter), planner: BuddyPaintingPlanner(random: SystemRandom()),
                                        onQuit: { NSApp.terminate(nil) })
         _panel = panel
         _statusItemView = statusItemView
@@ -61,6 +69,7 @@ final class AppCoordinator: NSObject, NSApplicationDelegate {
                               body.velocityX, body.velocityY, body.facing, body.lookAt == nil ? "-" : "pointer", brain.debugWorld)
                     + String(format: " holding %d energy %.2f %@", body.holding, body.mood.energy,
                              body.mood.weather.map { "\($0.sky) \(Int($0.celsius))C" } ?? "no weather")
+                    + " | " + brain.debugMind
             }
         }
         if let path = environment["DB_HOLD"] {
