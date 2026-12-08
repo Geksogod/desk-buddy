@@ -22,6 +22,7 @@ from buddy import anatomy, materials, space  # noqa: E402
 from buddy.character import Character  # noqa: E402
 from buddy.fairy import FairyOutfit, WING_LOBES, wing_matrix  # noqa: E402
 from buddy.bellplume import BellplumeOutfit  # noqa: E402
+from buddy.dragon import DragonOutfit  # noqa: E402
 from buddy.foods import Meals  # noqa: E402
 from buddy.props import Props  # noqa: E402
 from buddy.studio import Studio  # noqa: E402
@@ -61,6 +62,7 @@ studio = Studio(scene, collection)
 props = Props(character, studio, collection)
 fairy = FairyOutfit(character, cell=0.02)
 bellplume = BellplumeOutfit(character, cell=0.02)
+dragon = DragonOutfit(character, cell=0.02)
 meals = Meals(collection)
 studio.frame_ortho(FRAME_WIDTH, GROUND_FRACTION)
 props.bubble.scale = (1, 1, 1)
@@ -111,7 +113,8 @@ def mesh_of(obj, depsgraph):
 
 def add_part(name, objects, anchor, shading, group=None, paint=None, emission=None, outfit=None):
     """One drawable piece. Its vertices are stored in the anchor's own frame. A part of one outfit ("classic",
-    "forestFairy", "bellplume") shows only while the buddy wears it; parts without an outfit are always there."""
+    "forestFairy", "bellplume", "dragonPrince") shows only while the buddy wears it, a part of "!dragonPrince" in every
+    outfit but that one; parts without an outfit are always there."""
     depsgraph = bpy.context.evaluated_depsgraph_get()
     all_positions, all_normals, all_triangles = [], [], []
     base = 0
@@ -235,6 +238,7 @@ classic_wearing = {"Scarf", "Pearl", "Strap", "Pouch"} | {child.name for pivot i
 skin_part("skin", character.skin, classic_wearing, "skin", "classic")
 skin_part("fairySkin", fairy.skin, {obj.name for obj in fairy.worn()}, "skinFairy", "forestFairy")
 skin_part("bellplumeSkin", bellplume.skin, {obj.name for obj in bellplume.worn()}, "skinBellplume", "bellplume")
+skin_part("dragonSkin", dragon.skin, {obj.name for obj in dragon.worn()}, "skinDragon", "dragonPrince")
 depsgraph = bpy.context.evaluated_depsgraph_get()
 
 # ---- face -----------------------------------------------------------------------------------
@@ -262,7 +266,11 @@ for side in ("Left", "Right"):
     group = bpy.data.objects["EyeOpen" + side]
     ball = bpy.data.objects["EyeBall" + side]
     shines = [child for child in group.children if child is not ball]
-    add_part("eyeBall" + side, [ball], "eye" + side, "eye", group="eyeOpen" + side, emission=eye_glow)
+    add_part("eyeBall" + side, [ball], "eye" + side, "eye", group="eyeOpen" + side, emission=eye_glow, outfit="!dragonPrince")
+    # The Dragon Prince's eyes are ruby red, under a fierce black lash line.
+    add_part("eyeBallDragon" + side, [ball], "eye" + side, "eyeRuby", group="eyeOpen" + side, emission=eye_glow,
+             outfit="dragonPrince")
+    add_part("eyeLidDragon" + side, [dragon.lids[side]], "eye" + side, "ink", group="eyeOpen" + side, outfit="dragonPrince")
     add_part("eyeShine" + side, shines, "eye" + side, "white", group="eyeOpen" + side)
     add_part("eyeUp" + side, [bpy.data.objects["EyeUp" + side]], "eye" + side, "ink", group="eyeUp" + side)
     add_part("eyeDown" + side, [bpy.data.objects["EyeDown" + side]], "eye" + side, "ink", group="eyeDown" + side)
@@ -277,6 +285,7 @@ for key, obj_name in (("smile", "MouthSmile"), ("big", "MouthBig")):
     tongue = bpy.data.objects[obj_name + "Tongue"]
     add_part("mouth." + key, [shape], "mouth", "mouth", group="mouth." + key)
     add_part("mouth." + key + ".tongue", [tongue], "mouth", "tongue", group="mouth." + key)
+    add_part("mouth." + key + ".fangs", [dragon.fangs[key]], "mouth", "white", group="mouth." + key, outfit="dragonPrince")
 for key, obj_name, shading in (("line", "MouthLine", "mouth"), ("flat", "MouthFlat", "ink"), ("dot", "MouthDot", "mouth"),
                                ("o", "MouthO", "mouth"), ("wide", "MouthWide", "mouth")):
     add_part("mouth." + key, [bpy.data.objects[obj_name]], "mouth", shading, group="mouth." + key)
@@ -401,6 +410,47 @@ add_part("bellUnderskirt", [bellplume.underskirt], "torsoRest", "peach", outfit=
 add_part("bellPeplum", [bellplume.peplum], "torsoRest", "mulberry", outfit="bellplume")
 add_part("bellPeplumPiping", [bellplume.peplum_piping, bellplume.flourish], "torsoRest", "gold", outfit="bellplume")
 
+# ---- the vicious dragon prince ----------------------------------------------------------------
+
+
+def dragon_hair_paint(local, model):
+    """Silver white, a cool lavender in the shadows low down and at the back."""
+    shade = np.clip((1.62 - model[:, 1]) / 0.75, 0, 1) * 0.5 + np.clip(-model[:, 2] / 0.6, 0, 1) * 0.2
+    return gradient(shade)
+
+
+DRAGON = "dragonPrince"
+add_part("dragonHair", dragon.hair, "headRest", "hairDragon", outfit=DRAGON, paint=dragon_hair_paint)
+add_part("dragonHorns", dragon.horns, "headRest", "obsidian", outfit=DRAGON)
+add_part("dragonHornBands", dragon.horn_bands, "headRest", "antiqueGold", outfit=DRAGON)
+add_part("dragonCrown", [dragon.crown], "headRest", "antiqueGold", outfit=DRAGON)
+add_part("dragonCrownInlay", [dragon.crown_inlay], "headRest", "obsidian", outfit=DRAGON)
+add_part("dragonCrownGems", dragon.crown_gems, "headRest", "ruby", outfit=DRAGON)
+add_part("dragonMantle", dragon.mantle, "torsoRest", "obsidian", outfit=DRAGON)
+add_part("dragonMantleRims", dragon.mantle_rims, "torsoRest", "antiqueGold", outfit=DRAGON)
+add_part("dragonCollar", [dragon.collar], "torsoRest", "crimson", outfit=DRAGON,
+         paint=lambda local, model: gradient(np.full(len(local), 0.15)))
+add_part("dragonGold", [dragon.collar_trim, dragon.clasp, dragon.cape_trim, dragon.pouch_gold], "torsoRest", "antiqueGold",
+         outfit=DRAGON)
+add_part("dragonClaspGem", [dragon.clasp_gem], "torsoRest", "ruby", outfit=DRAGON)
+add_part("dragonCape", [dragon.cape], "torsoRest", "crimson", outfit=DRAGON,
+         paint=lambda local, model: gradient(dragon.cape_paint(model)))
+add_part("dragonPouch", [dragon.strap, dragon.pouch], "torsoRest", "dragonLeather", outfit=DRAGON)
+for side_sign, side in ((1, "Left"), (-1, "Right")):
+    wing = dragon.wings[side_sign]
+    # The membrane is a ruby red, shading to maroon along the bones and where it grows from the arm.
+    add_part("dragonWingFilm" + side, [wing["film"]], "wing" + side, "wingMembrane", outfit=DRAGON,
+             paint=lambda local, model: gradient(dragon.wing_paint(local)))
+    add_part("dragonWingBones" + side, [wing["bones"]], "wing" + side, "obsidian", outfit=DRAGON)
+    add_part("dragonWingClaws" + side, [wing["claws"]], "wing" + side, "antiqueGold", outfit=DRAGON)
+tail_root = np.eye(4)
+tail_root[:3, 3] = dragon.tail_root()
+add_anchor("dragonTail", tail_root, "torso", "bone")
+# The tail matches the wings: ruby, maroon in the grooves between its rings and where it grows from the body.
+add_part("dragonTail", [dragon.tail], "dragonTail", "wingMembrane", outfit=DRAGON,
+         paint=lambda local, model: gradient(dragon.tail_paint(model)))
+add_part("dragonTailSpade", [dragon.tail_spade], "dragonTail", "antiqueGold", outfit=DRAGON)
+
 # ---- props ----------------------------------------------------------------------------------
 
 for index, hand in enumerate(character.hands):
@@ -416,6 +466,14 @@ for index, hand in enumerate(character.hands):
     add_part("bellMicHandle" + side, [mic["handle"]], "hand" + side, "mulberry", group="bellMic" + side)
     add_part("bellMicHead" + side, [mic["head"]], "hand" + side, "gold", group="bellMic" + side)
     add_part("bellMicPearl" + side, [mic["pearl"]], "hand" + side, "bellPearl", group="bellMic" + side)
+
+# The Dragon Prince's props: the checklist scroll in its left hand, the gold coin and the mug in its right.
+for prop, name, side in ((dragon.scroll, "dragonScroll", "Left"), (dragon.coin, "dragonCoin", "Right"),
+                         (dragon.mug, "dragonMug", "Right")):
+    for shading, obj in prop.items():
+        shading = {"gold": "antiqueGold"}.get(shading, shading)
+        add_part(f"{name}.{shading}", [obj], "hand" + side, shading, group=name,
+                 paint=(lambda local, model: gradient(np.zeros(len(local)))) if shading == "crimson" else None)
 
 # Meals: each dish hangs on its own anchor in the hand that holds it (so it pops and shrinks about its middle),
 # coloured by its vertex paint over a white matcap. The fork and spoon hang in the right hand, a bite on their tip.
@@ -444,10 +502,14 @@ for food_id, objects in meals.bites.items():
 
 add_anchor("laptop", model_matrix(props.laptop), None, "free")
 add_anchor("laptopLid", model_matrix(props.lid), "laptop", "anchor")
-add_part("laptopBase", [bpy.data.objects["LaptopBase"]], "laptop", "laptopShell", group="laptop")
-add_part("laptopLid", [bpy.data.objects["LaptopLidShell"]], "laptopLid", "laptopShell", group="laptop")
+add_part("laptopBase", [bpy.data.objects["LaptopBase"]], "laptop", "laptopShell", group="laptop", outfit="!dragonPrince")
+add_part("laptopLid", [bpy.data.objects["LaptopLidShell"]], "laptopLid", "laptopShell", group="laptop", outfit="!dragonPrince")
+# The Dragon Prince's laptop is black, its gold dragon on the lid.
+add_part("laptopBaseDragon", [bpy.data.objects["LaptopBase"]], "laptop", "laptopBlack", group="laptop", outfit="dragonPrince")
+add_part("laptopLidDragon", [bpy.data.objects["LaptopLidShell"]], "laptopLid", "laptopBlack", group="laptop", outfit="dragonPrince")
 add_part("laptopScreen", [bpy.data.objects["LaptopScreen"]], "laptopLid", "screen", group="laptop")
-add_part("laptopMark", [bpy.data.objects["LaptopMark"]], "laptopLid", "white", group="laptop")
+add_part("laptopMark", [bpy.data.objects["LaptopMark"]], "laptopLid", "white", group="laptop", outfit="!dragonPrince")
+add_part("laptopMarkDragon", dragon.laptop_mark, "laptopLid", "antiqueGold", group="laptop", outfit="dragonPrince")
 
 
 def free_part(name, obj, shading):
@@ -465,6 +527,7 @@ free_part("glyph.z", props.letters["z"][0], "letter")
 free_part("glyph.Z", props.letters["Z"][0], "letter")
 free_part("glyph.question", props.question, "letter")
 free_part("sparkle", props.sparkles[0], "sparkle")
+free_part("flame", props.flame, "sparkle")
 free_part("drop", props.drops[0], "sweat")
 free_part("confetti", props.confetti[0], "matte")
 free_part("heart", props.heart, "heart")
@@ -511,6 +574,7 @@ MATCAPS = {
     "tailViolet": lambda: materials.solid("mTailViolet", materials.SCARF_VIOLET, materials.TAIL, emission=True),
     "tailBlue": lambda: materials.solid("mTailBlue", materials.SCARF_BLUE, materials.TAIL, emission=True),
     "laptopShell": lambda: materials.soft("mLaptop", (0.80, 0.80, 0.90, 1), roughness=0.3),
+    "laptopBlack": lambda: materials.soft("mLaptopBlack", (0.018, 0.017, 0.022, 1), roughness=0.3),
     "dumbbell": lambda: materials.glossy("mDumbbell", (0.40, 0.42, 0.98, 1), coat=0.6),
     "letter": lambda: bpy.data.materials["Letterz"],
     "sweat": lambda: materials.glossy("mSweat", (0.55, 0.80, 1.0, 1), coat=1.0),
@@ -540,6 +604,18 @@ MATCAPS = {
     "bellPearl": lambda: materials.glossy("mBellPearl", materials.BELL_PEARL, coat=1.0),
     "plumeGold": lambda: materials.solid("mPlumeGold", materials.BELL_PLUME, materials.FILM, emission=True),
     "plumeLight": lambda: materials.solid("mPlumeLight", materials.BELL_PLUME_LIGHT, materials.FILM, emission=True),
+    "hairSilver": lambda: materials.solid("mHairSilver", materials.DRAGON_SILVER, materials.HAIR),
+    "hairShade": lambda: materials.solid("mHairShade", materials.DRAGON_SILVER_SHADE, materials.HAIR),
+    "crimson": lambda: materials.soft("mCrimson", materials.DRAGON_CRIMSON, roughness=0.45, sheen=0.6),
+    "crimsonDark": lambda: materials.soft("mCrimsonDark", materials.DRAGON_CRIMSON_DARK, roughness=0.5, sheen=0.5),
+    "wingRuby": lambda: materials.soft("mWingRuby", materials.DRAGON_WING_RUBY, roughness=0.36),
+    "wingShadow": lambda: materials.soft("mWingShadow", materials.DRAGON_WING_SHADOW, roughness=0.4),
+    "obsidian": lambda: materials.glossy("mObsidian", materials.DRAGON_OBSIDIAN, coat=0.8),
+    "antiqueGold": lambda: materials.gold("mAntiqueGold", materials.DRAGON_GOLD),
+    "ruby": lambda: materials.glossy("mRuby", materials.DRAGON_RUBY, coat=1.0),
+    "eyeRuby": lambda: materials.solid("mEyeRuby", materials.DRAGON_EYE, dict(Roughness=0.05, Coat_Weight=1.0, Coat_Roughness=0.02)),
+    "dragonLeather": lambda: materials.soft("mDragonLeather", materials.DRAGON_LEATHER, roughness=0.55),
+    "parchment": lambda: materials.soft("mParchment", materials.DRAGON_PARCHMENT, roughness=0.6, subsurface=0.2),
     # White balls for the meals: the dishes carry their own colours in the vertex paint.
     "food": lambda: materials.soft("mFood", (0.86, 0.86, 0.86, 1), roughness=0.55, sheen=0.2, subsurface=0.15),
     "foodGloss": lambda: materials.glossy("mFoodGloss", (0.86, 0.86, 0.86, 1), coat=0.8),

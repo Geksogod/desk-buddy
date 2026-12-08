@@ -26,6 +26,7 @@ final class BuddyMatcapMaterials {
     float occlusionStrength;
     float crop;
     float eyeGlow;
+    float eyeRed;
     float blushBoost;
     float albedoPaint;
     float4 tint;
@@ -49,8 +50,8 @@ final class BuddyMatcapMaterials {
     float3 colour = base.rgb * occlusion * tint.rgb;
     if (eyeGlow > 0.0) {
         float h = clamp((in.height / 0.142 + 1.0) * 0.5, 0.0, 1.0);
-        float3 warm = float3(0.95, 0.42, 0.10);
-        float3 plum = float3(0.30, 0.10, 0.30);
+        float3 warm = mix(float3(0.95, 0.42, 0.10), float3(1.0, 0.16, 0.12), eyeRed);
+        float3 plum = mix(float3(0.30, 0.10, 0.30), float3(0.42, 0.02, 0.05), eyeRed);
         float3 glow = h < 0.30 ? mix(warm, plum, h / 0.30) : mix(plum, float3(0.0), clamp((h - 0.30) / 0.25, 0.0, 1.0));
         colour += glow * eyeGlow;
     }
@@ -76,7 +77,8 @@ final class BuddyMatcapMaterials {
         setTexture(material, "matcapC", c ?? b ?? a)
         material.setValue(NSNumber(value: occlusion), forKey: "occlusionStrength")
         material.setValue(NSNumber(value: _assets.manifest.matcapCrop), forKey: "crop")
-        material.setValue(NSNumber(value: shading == "eye" ? 1.6 : 0), forKey: "eyeGlow")
+        material.setValue(NSNumber(value: shading == "eye" || shading == "eyeRuby" ? 1.6 : 0), forKey: "eyeGlow")
+        material.setValue(NSNumber(value: shading == "eyeRuby" ? 1 : 0), forKey: "eyeRed")
         material.setValue(NSNumber(value: 1), forKey: "blushBoost")
         material.setValue(NSNumber(value: shading == "food" || shading == "foodGloss" ? 1.16 : 0), forKey: "albedoPaint")
         let colour = (tint ?? flatColour(for: shading) ?? .white).usingColorSpace(.sRGB) ?? .white
@@ -94,7 +96,7 @@ final class BuddyMatcapMaterials {
 
     /// Pinker cheeks while the buddy is being petted: 0 is normal, 1 is fully flushed.
     func setBlush(_ amount: Float) {
-        for skin in ["skin", "skinFairy", "skinBellplume"] {
+        for skin in ["skin", "skinFairy", "skinBellplume", "skinDragon"] {
             _cache[skin]?.setValue(NSNumber(value: 1 + amount * 0.8), forKey: "blushBoost")
         }
     }
@@ -105,7 +107,11 @@ final class BuddyMatcapMaterials {
         case "skin": return ("skinWhite", "skinCool", "skinBlush", 0.75)
         case "skinFairy": return ("skinWhite", "skinCream", "skinBlush", 0.75)
         case "skinBellplume": return ("skinWhite", "skinWhite", "skinBlush", 0.75)
+        case "skinDragon": return ("skinWhite", "skinWhite", "skinBlush", 0.75)
         case "hair": return ("hairPink", "hairPeach", "hairGold", 0)
+        case "hairDragon": return ("hairSilver", "hairShade", nil, 0)
+        case "crimson": return ("crimson", "crimsonDark", nil, 0)
+        case "wingMembrane": return ("wingRuby", "wingShadow", nil, 0)
         case "plume": return ("plumeGold", "plumeLight", nil, 0)
         case "leaf": return ("leafDark", "leafLight", nil, 0)
         case "wing": return ("wingFilm", "wingGlow", nil, 0)

@@ -34,8 +34,17 @@ struct BuddySkin {
     /// Bellplume, a magical idol: pink curls fading to gold, chime plumes, bells, a mulberry capelet and a bell mic;
     /// it dances, sings and rings its bells.
     static let bellplume = "bellplume"
+    /// The Vicious Dragon Prince: spiky silver hair, obsidian horns, a spiked ruby crown, bat wings it flies on and a scaled
+    /// tail; a mantle of black and gold scales over a crimson cape. It plans, tracks its progress, takes coffee breaks
+    /// and shows off its wings.
+    static let dragonPrince = "dragonPrince"
     /// In the order the menu lists them.
-    static let all = [classic, forestFairy, bellplume]
+    static let all = [classic, forestFairy, bellplume, dragonPrince]
+
+    /// Outfits with real wings, which fly on them.
+    static func hasWings(_ skin: String) -> Bool {
+        skin == forestFairy || skin == dragonPrince
+    }
 
     private init() {}
 }
@@ -89,6 +98,16 @@ struct BuddyGestureKind {
     static let sing = "sing"
     /// Bellplume: twirls round on the spot so its twin tails fly out.
     static let tailTwirl = "tailTwirl"
+    /// Dragon Prince: unrolls its checklist scroll and ticks off three goals, one by one, pleased with itself.
+    static let planScroll = "planScroll"
+    /// Dragon Prince: admires a gold coin from its hoard, bites it to check it is real, and lifts it high, proud.
+    static let hoardCount = "hoardCount"
+    /// Dragon Prince: a coffee break: sips from its dragon mug, eyes closed, steam curling up.
+    static let coffeeBreak = "coffeeBreak"
+    /// Dragon Prince: throws its wings wide, chin up, tail swishing: proud and relentless.
+    static let wingFlare = "wingFlare"
+    /// Dragon Prince: glares, draws a huge breath and roars a long blast of fire off to one side, then huffs smoke.
+    static let fireBreath = "fireBreath"
     /// Meal time: eats something held up to its mouth in both hands, bite by bite (`BuddyEatStyle.nibble`).
     static let eatNibble = "eatNibble"
     /// Meal time: blows on a cup of soup and sips it (`BuddyEatStyle.sip`).

@@ -21,7 +21,8 @@ final class BuddyBrain {
     private(set) var body = BuddyBody()
     /// When off, the buddy never wanders or jumps on its own.
     var isRoaming = true
-    /// The outfit it wears (`BuddySkin`): the forest fairy flies more; it and Bellplume have gestures of their own.
+    /// The outfit it wears (`BuddySkin`): the winged ones fly more; the fairy, Bellplume and the dragon prince have
+    /// gestures of their own.
     var skin = BuddySkin.classic
     /// The files the buddy holds in its arms, in the order it caught them.
     private(set) var heldItems: [URL] = []
@@ -694,6 +695,13 @@ final class BuddyBrain {
                 : [BuddyGestureKind.idolDance, BuddyGestureKind.listenMusic, BuddyGestureKind.ringBells, BuddyGestureKind.sing,
                    BuddyGestureKind.tailTwirl, BuddyGestureKind.idolDance, BuddyGestureKind.ringBells, BuddyGestureKind.listenMusic]
         }
+        if skin == BuddySkin.dragonPrince {
+            // Plans, tracks, breaks, and never misses a chance to show off. Coffee and planning when tired.
+            choices += _mood.isTired
+                ? [BuddyGestureKind.coffeeBreak, BuddyGestureKind.coffeeBreak, BuddyGestureKind.planScroll]
+                : [BuddyGestureKind.planScroll, BuddyGestureKind.hoardCount, BuddyGestureKind.coffeeBreak, BuddyGestureKind.wingFlare,
+                   BuddyGestureKind.fireBreath, BuddyGestureKind.planScroll, BuddyGestureKind.wingFlare, BuddyGestureKind.hoardCount]
+        }
         if let weather = _mood.weather {
             if weather.isHot { choices += [BuddyGestureKind.fan, BuddyGestureKind.fan] }
             if weather.isCold { choices += [BuddyGestureKind.shiver, BuddyGestureKind.shiver, BuddyGestureKind.sneeze] }
@@ -782,10 +790,10 @@ final class BuddyBrain {
         }
     }
 
-    /// The forest fairy has real wings: it flies up onto anything more than a hop above it, and now and then
-    /// flies even where it could jump.
+    /// The forest fairy and the dragon prince have real wings: they fly up onto anything more than a hop above them,
+    /// and now and then fly even where they could jump.
     private func prefersWings(rise: Double, dx: Double) -> Bool {
-        guard skin == BuddySkin.forestFairy else { return false }
+        guard BuddySkin.hasWings(skin) else { return false }
         return rise > _bodyHeight * 1.2 || abs(dx) > _bodyHeight * 4 || _random.next() < 0.35
     }
 
@@ -1117,6 +1125,8 @@ final class BuddyBrain {
         BuddyGestureKind.fairyDust: 3.1, BuddyGestureKind.wingStretch: 2.9,
         BuddyGestureKind.idolDance: 6.1, BuddyGestureKind.listenMusic: 6.1, BuddyGestureKind.ringBells: 5.7,
         BuddyGestureKind.sing: 5.3, BuddyGestureKind.tailTwirl: 3.5,
+        BuddyGestureKind.planScroll: 6.4, BuddyGestureKind.hoardCount: 6.0, BuddyGestureKind.coffeeBreak: 7.2,
+        BuddyGestureKind.wingFlare: 4.2, BuddyGestureKind.fireBreath: 4.6,
     ]
 
     private func event(_ kind: String, amount: Double) {

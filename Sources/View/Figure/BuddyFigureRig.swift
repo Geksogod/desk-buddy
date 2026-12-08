@@ -29,6 +29,8 @@ struct BuddyExpression {
     static let neutral = "neutral"
     /// Brows up, eyes a little wider, a small mouth.
     static let curious = "curious"
+    /// Brows down hard, eyes narrowed, mouth open in a snarl (the Dragon Prince's fangs show).
+    static let angry = "angry"
 
     private init() {}
 }
@@ -58,6 +60,7 @@ final class BuddyFigureRig {
         BuddyExpression.yawn: Face(eyes: "Down", mouth: "wide", browTilt: nil, browRaise: 0, eyeSize: 1),
         BuddyExpression.neutral: Face(eyes: "Open", mouth: "dot", browTilt: nil, browRaise: 0, eyeSize: 1),
         BuddyExpression.curious: Face(eyes: "Open", mouth: "dot", browTilt: 0.16, browRaise: 0.05, eyeSize: 1.08),
+        BuddyExpression.angry: Face(eyes: "Open", mouth: "big", browTilt: -0.6, browRaise: -0.03, eyeSize: 0.86),
     ]
     private let _mouths = ["smile", "big", "line", "flat", "dot", "o", "wide"]
     private var _expression = ""
@@ -85,6 +88,7 @@ final class BuddyFigureRig {
         setOutfit(BuddySkin.classic)
         setWings(sweep: 0, lift: 0)
         setBellMics(left: 0, right: 0)
+        setDragonProps(scroll: 0, coin: 0, mug: 0)
         setLaptop(scale: 0, lid: 0, facing: 0)
         setDumbbells(0)
         setBubble(0)
@@ -175,21 +179,23 @@ final class BuddyFigureRig {
 
     // MARK: - Outfit
 
-    /// Shows the parts of one outfit (`BuddySkin`) and hides the others'.
+    /// Shows the parts of one outfit (`BuddySkin`) and hides the others'. A part may belong to several outfits
+    /// ("classic|dragonPrince") or to every outfit but one ("!dragonPrince").
     func setOutfit(_ skin: String) {
         for (outfit, nodes) in _figure.outfits {
-            for node in nodes { node.isHidden = outfit != skin }
+            let worn = outfit.hasPrefix("!") ? String(outfit.dropFirst()) != skin : outfit.split(separator: "|").contains { $0 == skin }
+            for node in nodes { node.isHidden = !worn }
         }
     }
 
     /// The forest fairy's wings, turned at their roots: `sweep` folds them back behind the body (negative opens them
     /// forward), `lift` raises their tips.
-    func setWings(sweep: Float, lift: Float) {
+    func setWings(sweep: Float, lift: Float, scale: Float = 1) {
         for (name, side) in [("wingLeft", Float(1)), ("wingRight", Float(-1))] {
             guard let node = _figure.anchors[name], let rest = _rest[name] else { continue }
             // Each wing's frame has x out along the span and y up: both turn the same way on either side.
             let turn = simd_quatf(angle: sweep * side, axis: SIMD3(0, 1, 0)) * simd_quatf(angle: lift, axis: SIMD3(0, 0, 1))
-            node.simdTransform = rest * simd_float4x4(turn)
+            node.simdTransform = rest * simd_float4x4(turn) * simd_float4x4(diagonal: SIMD4(scale, scale, scale, 1))
         }
     }
 
@@ -203,7 +209,23 @@ final class BuddyFigureRig {
         }
     }
 
+    /// The Dragon Prince's tail, turned at its root: `swing` sweeps it round to its left, `lift` raises the tip.
+    func setDragonTail(swing: Float, lift: Float) {
+        guard let node = _figure.anchors["dragonTail"], let rest = _rest["dragonTail"] else { return }
+        let turn = simd_quatf(angle: swing, axis: SIMD3(0, 1, 0)) * simd_quatf(angle: lift, axis: SIMD3(1, 0, 0))
+        node.simdTransform = rest * simd_float4x4(turn)
+    }
+
     // MARK: - Props
+
+    /// The Dragon Prince's checklist scroll, gold coin and mug: each pops in and out with a little overshoot.
+    func setDragonProps(scroll: Float, coin: Float, mug: Float) {
+        for (group, amount) in [("dragonScroll", scroll), ("dragonCoin", coin), ("dragonMug", mug)] {
+            guard let node = _figure.groups[group] else { continue }
+            node.isHidden = amount <= 0.002
+            node.simdScale = SIMD3(repeating: max(0.001, amount.overshoot))
+        }
+    }
 
     /// Bellplume's bell mics, one for each hand: they pop in and out with a little overshoot.
     func setBellMics(left: Float, right: Float) {

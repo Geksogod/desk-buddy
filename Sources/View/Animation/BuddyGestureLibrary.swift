@@ -6,6 +6,7 @@ final class BuddyGestureLibrary {
          DozeGesture(), TiltGesture(), PeekGesture(), ClapGesture(), BounceGesture(), SneezeGesture(),
          FlutterGesture(), CatchLeafGesture(), ButterflyGesture(), FairyDustGesture(), WingStretchGesture(),
          IdolDanceGesture(), ListenMusicGesture(), RingBellsGesture(), SingGesture(), TailTwirlGesture(),
+         PlanScrollGesture(), HoardCountGesture(), CoffeeBreakGesture(), WingFlareGesture(), FireBreathGesture(),
          EatNibbleGesture(), EatSipGesture(), EatSpoonGesture(), EatForkGesture()]
     }
 }

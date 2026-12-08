@@ -3,8 +3,9 @@ import Metal
 import SceneKit
 
 /// Plays a scripted scene through the real poser off screen and saves frames, to check motion without a window.
-///   DB_SCENE_OUT=/folder DB_SCENE=tour|gestures|look|fly|hold|mood|fall|variety|fairy|bellplume|meals|meal-long "…/DeskBuddy"
-/// DB_SKIN=forestFairy or bellplume dresses it in another outfit (the fairy and bellplume scenes wear theirs anyway).
+///   DB_SCENE_OUT=/folder DB_SCENE=tour|gestures|look|fly|hold|mood|fall|variety|fairy|bellplume|dragon|meals|meal-long "…/DeskBuddy"
+/// DB_SKIN=forestFairy, bellplume or dragonPrince dresses it in another outfit (the fairy, bellplume and dragon scenes
+/// wear theirs anyway).
 /// The hold scene shows the icons of the files in DB_HOLD (paths separated by ":"). DB_SCENE_SIZE sets the
 /// picture size in pixels (480). The show-… scenes (show-hello, show-walk, show-jump, show-fall, show-hold,
 /// show-focus, show-sleep, show-pet, show-party) save 25 frames a second, for the animations in the README.
@@ -44,7 +45,8 @@ final class BuddyScenarioProbe {
         let kinematics = BuddyKinematics(torsoPivot: figure.pivots["torso"] ?? .zero, headPivot: figure.pivots["head"] ?? .zero)
         let poser = BuddyPoser(rig: rig, effects: effects, kinematics: kinematics, gestures: BuddyGestureLibrary().gestures(),
                                onAffection: { materials.setBlush($0) })
-        let skin = scene == "fairy" ? BuddySkin.forestFairy : scene == "bellplume" ? BuddySkin.bellplume : (environment["DB_SKIN"] ?? BuddySkin.classic)
+        let skin = ["fairy": BuddySkin.forestFairy, "bellplume": BuddySkin.bellplume, "dragon": BuddySkin.dragonPrince][scene]
+            ?? environment["DB_SKIN"] ?? BuddySkin.classic
         poser.setSkin(BuddySkin.all.contains(skin) ? skin : BuddySkin.classic, animated: false)
         let renderer = SCNRenderer(device: MTLCreateSystemDefaultDevice(), options: nil)
         renderer.scene = stage.scene
@@ -369,6 +371,28 @@ final class BuddyScenarioProbe {
                 b.activity = BuddyActivity.air; b.airMood = BuddyAirMood.jump; b.velocityY = 520 - 1500 * t }))
             steps.append(Step(label: "dangle", duration: 1.4, shots: 2, setup: { b, t in
                 b.activity = BuddyActivity.held; b.velocityY = 0; b.x = 600 + 30 * sin(t * 3) }))
+            steps.append(Step(label: "sit", duration: 1.6, shots: 1, setup: { b, _ in b.activity = BuddyActivity.sit; b.x = 0 }))
+            steps.append(Step(label: "work", duration: 7.0, shots: 2, setup: { b, _ in b.activity = BuddyActivity.work }))
+            steps.append(Step(label: "celebrate", duration: 2.5, shots: 3, setup: stand, events: gesture(BuddyGestureKind.celebrate)))
+            steps.append(Step(label: "deep", duration: 3.5, shots: 1, setup: { b, _ in b.activity = BuddyActivity.deepSleep }))
+            return steps
+        case "dragon":
+            let stand: (inout BuddyBody, Double) -> Void = { b, _ in
+                b.activity = BuddyActivity.stand; b.velocityX = 0; b.velocityY = 0; b.facing = 0; b.x = 0; b.y = 0
+            }
+            var steps = [Step(label: "stand", duration: 1.5, shots: 1, setup: stand)]
+            for (kind, length, shots) in [(BuddyGestureKind.planScroll, 6.5, 8), (BuddyGestureKind.hoardCount, 6.1, 12),
+                                          (BuddyGestureKind.coffeeBreak, 7.3, 7), (BuddyGestureKind.wingFlare, 4.3, 5),
+                                          (BuddyGestureKind.fireBreath, 4.7, 10), (BuddyGestureKind.think, 3.5, 2)] {
+                steps.append(Step(label: kind, duration: length, shots: shots, setup: stand, events: gesture(kind)))
+            }
+            steps.append(Step(label: "walk", duration: 1.2, shots: 2, setup: { b, _ in
+                b.activity = BuddyActivity.walk; b.velocityX = 100; b.facing = 1 }))
+            steps.append(Step(label: "fly", duration: 1.6, shots: 4, setup: { b, _ in
+                b.activity = BuddyActivity.float; b.facing = 1; b.velocityX = 0 }))
+            steps.append(Step(label: "fly-front", duration: 1.2, shots: 2, setup: { b, _ in b.activity = BuddyActivity.float; b.facing = 0 }))
+            steps.append(Step(label: "jump", duration: 0.7, shots: 2, setup: { b, t in
+                b.activity = BuddyActivity.air; b.airMood = BuddyAirMood.jump; b.velocityY = 520 - 1500 * t }))
             steps.append(Step(label: "sit", duration: 1.6, shots: 1, setup: { b, _ in b.activity = BuddyActivity.sit; b.x = 0 }))
             steps.append(Step(label: "work", duration: 7.0, shots: 2, setup: { b, _ in b.activity = BuddyActivity.work }))
             steps.append(Step(label: "celebrate", duration: 2.5, shots: 3, setup: stand, events: gesture(BuddyGestureKind.celebrate)))
