@@ -30,6 +30,7 @@ final class BuddyProjectProps {
     private var _blocks: [SCNNode] = []
     private var _blockTurns: [Float] = []
     private var _fall: [(position: SIMD3<Float>, velocity: SIMD3<Float>, spin: SIMD3<Float>, turn: simd_quatf)] = []
+    private var _towerPutAway = false
     private var _finds: [String: SCNNode] = [:]
     private var _shownFind: SCNNode?
     /// Each outfit's backpack and its lid; and where it is set down, beside the buddy (screen left), turned to it.
@@ -81,6 +82,7 @@ final class BuddyProjectProps {
 
     /// The easel shown by `shown` (0 gone, 1 there), its picture painted up to `progress`.
     func setEasel(shown: Float, progress: Double) {
+        if shown <= 0.002, _easel.isHidden { return }
         show(_easel, shown)
         guard shown > 0.002, let canvas = _canvas, let picture = canvas.paint(to: progress) else { return }
         _canvasMaterial.diffuse.contents = picture
@@ -88,6 +90,7 @@ final class BuddyProjectProps {
 
     /// The brush in the right hand and the palette in the left, upright whatever the arms do.
     func setTools(brush: Float, palette: Float) {
+        if brush <= 0.002, palette <= 0.002, _brush.isHidden, _palette.isHidden { return }
         show(_brush, brush)
         show(_palette, palette)
         let body = _figure.ground.simdWorldOrientation
@@ -105,6 +108,9 @@ final class BuddyProjectProps {
     /// The tower: `blocks` stacked (the newest popping in by `pop`), and once `topple` starts it falls over and the
     /// blocks tumble away.
     func setTower(shown: Float, blocks: Int, pop: Float, carried: Float, topple: Float, dt: Float) {
+        let isAway = shown <= 0.002 && topple <= 0.001
+        if isAway, _towerPutAway { return }
+        _towerPutAway = isAway
         if topple <= 0.001 { _fall.removeAll() }
         for (index, node) in _blocks.enumerated() {
             if index == blocks, carried > 0.002, topple <= 0.001, let hands = handsMiddle() {
@@ -171,6 +177,7 @@ final class BuddyProjectProps {
 
     /// The book, open in both hands, tipped towards its face.
     func setBook(shown: Float) {
+        if shown <= 0.002, _book.isHidden { return }
         show(_book, shown)
         guard shown > 0.002, let hands = handsMiddle() else { return }
         // Low and well out in front: its big head stays above and behind the book.
@@ -188,6 +195,7 @@ final class BuddyProjectProps {
 
     /// The find in its right hand (a trinket id), upright, shown by `shown`; nil: none.
     func setFind(_ id: String?, shown: Float) {
+        if id == nil, _shownFind == nil { return }
         let node = id.map { find(for: $0) }
         if let shownFind = _shownFind, shownFind !== node { shownFind.isHidden = true }
         _shownFind = node

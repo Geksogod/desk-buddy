@@ -123,11 +123,13 @@ final class BuddyPresenter {
     // MARK: - Every frame
 
     private func frame(_ dt: Double) {
-        if let window = _brain.standingWindow {
-            _brain.moveStandingWindow(to: _world.windowTop(window))
-        }
+        _clock += dt
+        followStandingWindow(dt)
         _worldAge += dt
-        if _worldAge >= 0.25 {
+        // Asking the window server about every window is costly: four times a second while the buddy is on the move,
+        // less than twice a second while it stays put.
+        let isStill = _brain.state == BuddyMotionState.grounded && abs(_brain.body.velocityX) < 1
+        if _worldAge >= (isStill ? 0.6 : 0.25) {
             _worldAge = 0
             _brain.updateWorld(_world.world(bodyHeight: Double(_settings.bodyHeight)))
         }
@@ -136,6 +138,32 @@ final class BuddyPresenter {
         handleLife(events)
         _view.render(body: _brain.body, events: events, dt: dt)
     }
+
+    /// The window it stands on: asked about every frame while it moves (so the buddy rides along smoothly), and only
+    /// a few times a second while it is still. Each question is a round trip to the window server.
+    private func followStandingWindow(_ dt: Double) {
+        guard let window = _brain.standingWindow else {
+            _polledWindow = nil
+            return
+        }
+        _windowPollAge += dt
+        let isMoving = _clock - _windowMovedAt < 0.6
+        guard window != _polledWindow || isMoving || _windowPollAge >= 0.08 else { return }
+        _windowPollAge = 0
+        let top = _world.windowTop(window)
+        if window != _polledWindow || top.map({ $0.minX != _polledTop?.minX || $0.y != _polledTop?.y || $0.maxX != _polledTop?.maxX }) ?? true {
+            if window == _polledWindow { _windowMovedAt = _clock }
+        }
+        _polledWindow = window
+        _polledTop = top
+        _brain.moveStandingWindow(to: top)
+    }
+
+    private var _clock: Double = 0
+    private var _polledWindow: Int?
+    private var _polledTop: (minX: Double, maxX: Double, y: Double)?
+    private var _windowPollAge: Double = 0
+    private var _windowMovedAt: Double = -10
 
     private func tick() {
         let now = Date()
@@ -181,7 +209,7 @@ final class BuddyPresenter {
     private func startedProject(_ project: String) {
         if project == BuddyProject.paint {
             let plan = _planner.plan(skin: _settings.skin, hour: Calendar.current.component(.hour, from: Date()),
-                                     sky: _weather?.sky ?? BuddySky.clear)
+                                     sky: _weather?.sky ?? BuddySky.clear, finds: _brain.collection, food: _brain.lastFood?.id)
             _painting = plan
             _view.startPainting(plan)
         }

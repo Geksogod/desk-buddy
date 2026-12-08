@@ -46,7 +46,7 @@ DB_SCENE_OUT=/tmp/scene DB_SCENE=tour "build/Desk Buddy.app/Contents/MacOS/DeskB
 | `meals` | every dish of every outfit, held and being eaten |
 | `meal-long` | a long meal of each kind (45 s): rounds of bites with rests between |
 | `life` | knocking, huffing, sulking, picking up a find, carrying it, packing it in the backpack, looking through the backpack (in each outfit), sighing, hungry, and painting, a tower and reading from start to finish |
-| `paintings` | paintings of each motif, light and weather, as the gallery saves them |
+| `paintings` | every subject in every style on one sheet (`all.png`: a row per subject, a column per style), a showcase of the twenty subjects (`showcase.png`, the picture in the features), and a few full-size paintings |
 | `show-…` | the README animations: `show-hello`, `show-walk`, `show-jump`, `show-fall`, `show-hold`, `show-focus`, `show-sleep`, `show-pet`, `show-party` (25 frames a second) |
 
 `DB_SCENE_SIZE=720` sets the picture size in pixels (480 by default). `DB_PROBE_POINTS=1` also prints, for every shot,
@@ -71,6 +71,18 @@ A still of the character from Blender (`--outfit fairy` for the forest fairy, `-
 | `DB_WEATHER=rain:12` | Replaces the real weather (`clear`, `cloudy`, `fog`, `rain`, `snow`, `storm`, then °C). |
 | `DB_SECONDS_PER_MINUTE=1` | Makes a "25 minute" focus session last 25 seconds. |
 | `DB_LIFE_PACE=6` | Lives faster, for a demo: its wants build up six times as fast and its projects take a sixth of the time. |
+
+## Staying light
+
+The buddy runs all day, so it keeps its cost down:
+
+- **Frame rate follows what it is doing**: every refresh while it is carried (it keeps up with the pointer), 60 a second
+  while it moves or gestures, 30 at rest, 20 asleep (`BuddyStageView.pace`).
+- **Only the worn outfit is built**: `BuddyFigure.wear` builds the parts of the outfit being worn (its body, clothes and
+  dishes) and lets the others go; changing outfit builds the new one.
+- **The window server is asked as little as it can be**: the window it stands on is followed every frame only while it
+  moves, a dozen times a second otherwise; all windows are looked at four times a second on the move, less often at rest.
+- **Nothing is set when nothing changed**: the blush, the dishes and the project props are left alone when idle.
 
 ## README media
 

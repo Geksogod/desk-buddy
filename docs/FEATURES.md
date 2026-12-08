@@ -56,10 +56,19 @@ leaves (fairy), bells, bows, star charms and pearls (Bellplume), gold coins, rub
 
 Now and then it takes up something of its own for minutes at a time, and you can watch it through:
 
-- **Painting** at an easel: a naive landscape of its outfit's kind (its camp, a mushroom meadow, a stage, a castle),
-  in the light of the hour and the weather outside, appears stroke by stroke. It glances at you as it works, then steps
-  back to admire it. Finished paintings are kept in a gallery (**Open Gallery** in the menu), each titled after what
-  it shows ("Sunset Camp", "Moonlit Mushroom Meadow in the Snow").
+- **Painting** at an easel, stroke by stroke. It glances at you as it works, then steps back to admire it.
+  - **Twenty subjects**: its camp, a mushroom meadow, a stage, a castle, the seaside, a mountain lake, a forest, a city,
+    a village, a garden, a still life, a self-portrait, outer space, under the sea, the desert, winter, a rainbow, its
+    desk, a still life of the treasures in its backpack, and a picnic with the dish it ate last. Each outfit has its
+    favourites, but it paints them all.
+  - **Ten styles**, any subject in any style: gouache, dots, watercolour, crayon, pastel, blue monochrome, pop art,
+    mosaic, pencil sketch and stained glass.
+  - Every picture is painted in the light of the hour and the weather outside, and never the same subject or style
+    twice in a row.
+  - Finished paintings are kept in a gallery (**Open Gallery** in the menu), each titled after what it shows
+    ("Watercolour Seaside at Sunset", "Mosaic Castle by Night in the Snow").
+
+  <img src="media/paintings.png" alt="Twenty of its paintings: each subject in a different style" width="100%">
 - **A tower of blocks**: block by block, then it admires it and pushes it over with a giggle.
 - **Reading** a book, turning the pages, looking up wide-eyed at the exciting bits (more often when tired).
 - The fairy makes **flowers bloom** round it with its fairy dust.

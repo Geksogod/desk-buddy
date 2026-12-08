@@ -100,23 +100,56 @@ final class BuddyScenarioProbe {
         print("posed \(frames) frames, saved \(shot) shots in \(String(format: "%.1f", seconds)) s")
     }
 
-    /// Paintings of every motif, light and weather, as the gallery keeps them.
+    /// Every subject in every style on one sheet (`all.png`: a row per subject, a column per style), and a few
+    /// paintings full size in different light and weather, as the gallery keeps them.
     private func runPaintings(directory: String) {
         let painter = BuddyCanvasPainter()
-        let planner = BuddyPaintingPlanner(random: SystemRandom())
         try? FileManager.default.createDirectory(atPath: directory, withIntermediateDirectories: true)
-        // Paintings of every motif, light and weather.
-        for (index, (skin, hour, sky)) in [(BuddySkin.classic, 8, BuddySky.clear), (BuddySkin.forestFairy, 13, BuddySky.clear),
-                                           (BuddySkin.bellplume, 21, BuddySky.clear), (BuddySkin.dragonPrince, 18, BuddySky.clear),
-                                           (BuddySkin.classic, 14, BuddySky.rain), (BuddySkin.forestFairy, 22, BuddySky.snow)].enumerated() {
-            let plan = planner.plan(skin: skin, hour: hour, sky: sky)
-            guard let image = painter.image(for: plan, size: CGSize(width: 760, height: 600)) else { continue }
-            let bitmap = NSBitmapImageRep(cgImage: image)
-            if let png = bitmap.representation(using: .png, properties: [:]) {
-                try? png.write(to: URL(fileURLWithPath: String(format: "%@/painting-%d-%@.png", directory, index, plan.title)))
+        let cell = CGSize(width: 190, height: 150)
+        let lights = [BuddyLight.dawn, BuddyLight.day, BuddyLight.dusk, BuddyLight.night]
+        let skins = [BuddySkin.classic, BuddySkin.forestFairy, BuddySkin.bellplume, BuddySkin.dragonPrince]
+        let finds = ["coin", "ruby", "ring", "keycapBlue", "acorn", "bell", "starCharm"]
+        guard let sheet = painter.makeContext(size: CGSize(width: cell.width * 10, height: cell.height * 20)) else { return }
+        let started = Date()
+        for (row, subject) in BuddySubject.all.enumerated() {
+            for (column, style) in BuddyPaintStyle.all.enumerated() {
+                let plan = BuddyPaintingPlan(seed: UInt64(row * 97 + column * 13 + 5), skin: skins[(row + column) % 4], subject: subject,
+                                             style: style, light: lights[(row + column) % 4], sky: BuddySky.clear,
+                                             items: subject == BuddySubject.treasure ? finds : ["eggMuffin"], title: "\(subject) \(style)")
+                guard let image = painter.image(for: plan, size: cell) else { continue }
+                sheet.draw(image, in: CGRect(x: CGFloat(column) * cell.width, y: CGFloat(19 - row) * cell.height, width: cell.width - 4,
+                                             height: cell.height - 4))
             }
         }
-        print("saved the paintings")
+        print(String(format: "200 paintings in %.2f s", Date().timeIntervalSince(started)))
+        save(sheet.makeImage(), to: "\(directory)/all.png")
+        // A showcase: each subject in a different style, five across.
+        let big = CGSize(width: 380, height: 300)
+        guard let showcase = painter.makeContext(size: CGSize(width: big.width * 5 + 24, height: big.height * 4 + 18)) else { return }
+        showcase.setFillColor(CGColor(srgbRed: 0.36, green: 0.41, blue: 0.53, alpha: 1))
+        showcase.fill(CGRect(x: 0, y: 0, width: big.width * 5 + 24, height: big.height * 4 + 18))
+        for (index, subject) in BuddySubject.all.enumerated() {
+            let style = BuddyPaintStyle.all[(index * 3) % BuddyPaintStyle.all.count]
+            let plan = BuddyPaintingPlan(seed: UInt64(index * 31 + 7), skin: skins[index % 4], subject: subject, style: style,
+                                         light: lights[(index + 1) % 4], sky: index % 7 == 3 ? BuddySky.snow : BuddySky.clear,
+                                         items: subject == BuddySubject.treasure ? Array(finds.prefix(5)) : ["eggMuffin"], title: subject)
+            guard let image = painter.image(for: plan, size: big) else { continue }
+            let column = index % 5, row = index / 5
+            showcase.draw(image, in: CGRect(x: 4 + CGFloat(column) * (big.width + 4), y: 4 + CGFloat(3 - row) * (big.height + 3.5),
+                                            width: big.width, height: big.height))
+        }
+        save(showcase.makeImage(), to: "\(directory)/showcase.png")
+        let planner = BuddyPaintingPlanner(random: SystemRandom())
+        for (index, (skin, hour, sky)) in [(BuddySkin.classic, 8, BuddySky.clear), (BuddySkin.forestFairy, 13, BuddySky.rain),
+                                           (BuddySkin.bellplume, 21, BuddySky.clear), (BuddySkin.dragonPrince, 18, BuddySky.snow)].enumerated() {
+            let plan = planner.plan(skin: skin, hour: hour, sky: sky, finds: finds, food: "eggMuffin")
+            save(painter.image(for: plan, size: CGSize(width: 760, height: 600)), to: "\(directory)/painting-\(index)-\(plan.title).png")
+        }
+    }
+
+    private func save(_ image: CGImage?, to path: String) {
+        guard let image, let png = NSBitmapImageRep(cgImage: image).representation(using: .png, properties: [:]) else { return }
+        try? png.write(to: URL(fileURLWithPath: path))
     }
 
     /// For checking what is in front of what: the hands and the middle of the head in the figure's space, and how

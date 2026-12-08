@@ -859,6 +859,30 @@ do {
     results.append(("projects: \(seen.sorted().joined(separator: ", "))", s.failures))
 }
 
+// Paintings: twenty subjects in ten styles, an outfit's favourites most often, never the same twice in a row.
+do {
+    var s = Scenario()
+    let planner = BuddyPaintingPlanner(random: SeededRandom(31))
+    var subjects: [String: Int] = [:]
+    var styles: Set<String> = []
+    var last: BuddyPaintingPlan?
+    var repeats = 0
+    for index in 0..<2000 {
+        let plan = planner.plan(skin: BuddySkin.dragonPrince, hour: index % 24, sky: BuddySky.clear, finds: index < 1000 ? [] : ["coin", "ruby"])
+        subjects[plan.subject, default: 0] += 1
+        styles.insert(plan.style)
+        if let last, last.subject == plan.subject || last.style == plan.style { repeats += 1 }
+        if index < 1000, plan.subject == BuddySubject.treasure { s.expect(false, "no treasure still life with an empty backpack") }
+        if plan.subject == BuddySubject.treasure { s.expect(plan.items == ["ruby", "coin"], "paints its finds, \(plan.items)") }
+        last = plan
+    }
+    s.expect(subjects.count == 20, "all twenty subjects, saw \(subjects.count)")
+    s.expect(styles.count == 10, "all ten styles, saw \(styles.count)")
+    s.expect(repeats == 0, "never the same subject or style twice in a row, \(repeats)")
+    s.expect((subjects[BuddySubject.castle] ?? 0) > 2 * (subjects[BuddySubject.city] ?? 0), "the dragon's favourites come up more")
+    results.append(("paintings: \(subjects.count) subjects × \(styles.count) styles", s.failures))
+}
+
 var failed = 0
 for (name, failures) in results {
     if failures.isEmpty {
